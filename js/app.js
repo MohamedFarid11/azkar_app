@@ -330,6 +330,7 @@ function Customize() {
   return `<div class="top"><div><a class="sub" href="#/more">${icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} المزيد</a><h1>تخصيص الصفحات</h1></div></div>
   <div class="seg cseg" role="tablist"><button role="tab" data-ct="home" aria-pressed="${isH}">الرئيسية</button><button role="tab" data-ct="more" aria-pressed="${!isH}">المزيد</button></div>
   ${isH ? `<div class="cfix card"><span class="cl">${icon('clock')}</span><span class="grow"><b>الصلاة القادمة وأوقات اليوم</b><small>ثابتة في أعلى الرئيسية</small></span><span class="cs">${icon('shield')}</span></div>` : ''}
+  <div class="cprev" aria-label="معاينة مباشرة"><div class="cph"><div class="cpn" aria-hidden="true"></div><div class="cpb" id="cprev"></div></div><div class="grow"><b>معاينة مباشرة</b><p class="sub">شكل تقريبي لصفحة ${isH ? 'الرئيسية' : 'المزيد'} بترتيبك الحالي. تتغير فور أي تعديل.</p></div></div>
   <div class="clist" id="clist">${cfg.o.map((k) => `<div class="citem" data-k="${k}"><button class="cdrag" aria-label="اسحب لإعادة الترتيب: ${nm[k]}">${icon('more')}</button><span class="grow"><b>${nm[k]}</b></span>${lock.includes(k) ? `<span class="cs">${icon('shield')}</span>` : `<button class="tgl" role="switch" aria-checked="${!cfg.h.includes(k)}" aria-label="إظهار ${nm[k]}"><i></i></button>`}</div>`).join('')}</div>
   ${isH ? `<h3 style="margin:20px 4px 4px">الوصول السريع</h3><p class="sub" style="margin:0 4px 10px">اختر حتى 8 اختصارات بالترتيب الذي تضغطها به. إن لم تختر، تُرتّب الاختصارات حسب استخدامك.</p><div class="qpick" id="qpick">${QCAT.map(([h, l, i]) => { const n = DB.get('hq', []).indexOf(h); return `<button data-h="${h}" aria-pressed="${n >= 0}"><span class="qi">${icon(i)}</span><small>${l}</small>${n >= 0 ? `<em>${n + 1}</em>` : ''}</button>`; }).join('')}</div>` : ''}
   <p class="sub" style="margin:10px 4px">اسحب المقبض لتغيير الترتيب، وأوقف المفتاح لإخفاء القسم. يُحفظ اختيارك على جهازك.</p>
@@ -337,7 +338,10 @@ function Customize() {
 }
 function bindCustomize() {
   const isH = DB.get('ctab', 'home') !== 'more', key = isH ? 'hc' : 'mc', get = () => (isH ? homeCfg() : moreCfg()), list = $('#clist');
-  const save = (c) => { DB.set(key, c); };
+  const names = Object.fromEntries((isH ? HOME_KEYS : MORE_KEYS)), pv = $('#cprev');
+  const draw = () => { const c = get(), vis = c.o.filter((k) => !c.h.includes(k)), nq = Math.min(8, (DB.get('hq', []).length || 8)); pv.innerHTML = (isH ? `<i class="cpf"></i>` : '') + vis.map((k) => `<i class="cpk ${k === 'quick' || k === 'qa' ? 'cpq' : ''}"><em>${names[k]}</em></i>`).join('') || '<i class="cpk"><em>لا أقسام ظاهرة</em></i>'; };
+  const save = (c) => { DB.set(key, c); draw(); };
+  draw();
   document.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => { DB.set('ctab', b.dataset.ct); route(); });
   list.querySelectorAll('.tgl').forEach((b) => b.onclick = () => { const k = b.closest('.citem').dataset.k, c = get(); c.h = c.h.includes(k) ? c.h.filter((x) => x !== k) : [...c.h, k]; save(c); b.setAttribute('aria-checked', String(!c.h.includes(k))); });
   document.querySelectorAll('#qpick [data-h]').forEach((b) => b.onclick = () => { const h = b.dataset.h, q = DB.get('hq', []); if (q.includes(h)) DB.set('hq', q.filter((x) => x !== h)); else if (q.length >= 8) { toast('الحد الأقصى 8 اختصارات'); return; } else DB.set('hq', [...q, h]); if (!DB.get('hq', []).length) DB.del('hq'); route(); });

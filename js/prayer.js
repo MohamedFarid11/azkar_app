@@ -111,7 +111,8 @@ export function qibla() {
   const q = Qibla(new Coordinates(c.lat, c.lon)), km = dist(c.lat, c.lon, 21.4225, 39.8262), src = c.gps || c.label === 'موقعي الحالي' ? 'من GPS' : c.label === 'موقع مخصّص' ? 'إحداثيات يدوية' : 'مدينة محددة';
   const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'], dn = dirs[Math.round(q / 45) % 8];
   return `<div class="top"><div><h1>القبلة</h1><p class="sub">${esc(c.label || 'موقع مخصّص')}</p></div></div>${tabs('qibla')}
-  <div class="card" style="text-align:center"><p id="st" class="sub">${nf(Math.round(q))}° ${dn} من الشمال الحقيقي</p>
+  <div class="card qmap"><div id="qmap" class="qmapb"><button class="btn" id="qmapb">عرض الخريطة</button><small class="sub">تُحمَّل الخريطة من الإنترنت</small></div></div>
+  <div class="card" style="text-align:center;margin-top:12px"><p id="st" class="sub">${nf(Math.round(q))}° ${dn} من الشمال الحقيقي</p>
   <div id="cmp" class="cdial"><span class="cmark" aria-hidden="true">▼</span><div id="dial" style="position:absolute;inset:0;transition:transform .15s linear"><span class="cd n">ش</span><span class="cd e">ق</span><span class="cd s">ج</span><span class="cd w">غ</span><div id="needle" style="position:absolute;inset:0;transform:rotate(${q}deg)"><div class="kaaba" aria-label="الكعبة"></div><div style="position:absolute;left:50%;top:15%;width:3px;height:35%;margin-left:-1.5px;background:linear-gradient(var(--gold),transparent);border-radius:3px"></div></div></div><div class="cmid"><b>${nf(Math.round(q))}°</b><small>${dn}</small></div></div>
   <p id="hd" class="sub"></p><button class="btn" id="cstart">تفعيل البوصلة</button><p class="sub" style="margin-top:8px">ضع الهاتف مستويًا على كفّك بعيدًا عن المعادن، وأدِره حتى تصير الكعبة تحت العلامة في الأعلى. بدون تفعيل البوصلة اتجاه القبلة الرقمي صحيح.</p></div>
   <div class="card" style="margin-top:12px"><b>مسار القبلة</b><p class="sub" style="margin:4px 0 8px">مخطط مركزه موقعك: الخط هو أقصر مسار على سطح الأرض نحو الكعبة، فكل ما على امتداده في اتجاه القبلة.</p>${routeSvg(q, km)}<small class="sub">مخطط اتجاهي بمقياس متساوي المسافة، وليس خريطة جغرافية.</small></div>
@@ -119,8 +120,25 @@ export function qibla() {
   <div class="card" style="margin-top:14px"><b>معايرة البوصلة</b><p class="sub">حرّك الهاتف على شكل رقم ٨ في الهواء عدة مرات، وابتعد عن المعادن والمغناطيس. الحساسات غير دقيقة داخل المباني أحيانًا، فتحقق من اتجاه المسجد القريب إن لزم.</p></div>`;
 }
 const dist = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(x)); };
+const loadScript = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+async function showMap(c) {
+  const box = document.getElementById('qmap'), K = [21.4225, 39.8262];
+  try {
+    if (!window.L) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/vendor/leaflet/leaflet.css'; document.head.appendChild(l); await loadScript('js/vendor/leaflet/leaflet.js'); }
+    box.innerHTML = ''; box.classList.add('on');
+    const L = window.L, map = L.map(box, { zoomControl: true, attributionControl: true, worldCopyJump: false }), me = [c.lat, c.lon];
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    const f1 = c.lat * Math.PI / 180, l1 = c.lon * Math.PI / 180, f2 = K[0] * Math.PI / 180, l2 = K[1] * Math.PI / 180, d = 2 * Math.asin(Math.sqrt(Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin((l2 - l1) / 2) ** 2)), pts = [];
+    for (let i = 0; i <= 60; i++) { const t = i / 60, A = Math.sin((1 - t) * d) / Math.sin(d), B = Math.sin(t * d) / Math.sin(d), x = A * Math.cos(f1) * Math.cos(l1) + B * Math.cos(f2) * Math.cos(l2), y = A * Math.cos(f1) * Math.sin(l1) + B * Math.cos(f2) * Math.sin(l2), z = A * Math.sin(f1) + B * Math.sin(f2); pts.push([Math.atan2(z, Math.sqrt(x * x + y * y)) * 180 / Math.PI, Math.atan2(y, x) * 180 / Math.PI]); }
+    L.polyline(pts, { color: '#d2b072', weight: 4, dashArray: '8 8' }).addTo(map);
+    L.marker(me, { icon: L.divIcon({ className: '', html: '<span class="qpin me"></span>', iconSize: [18, 18] }) }).addTo(map);
+    L.marker(K, { icon: L.divIcon({ className: '', html: '<span class="qpin kb"><i></i></span>', iconSize: [34, 34] }) }).addTo(map);
+    map.fitBounds(L.latLngBounds([me, K]), { padding: [30, 30] }); setTimeout(() => map.invalidateSize(), 200);
+  } catch { box.innerHTML = '<small class="sub">تعذّر تحميل الخريطة. تحقق من الاتصال، أو استخدم المخطط أدناه.</small>'; }
+}
 export function bindQibla() {
   const c = cfg(); if (!hasLoc(c)) return;
+  document.getElementById('qmapb').onclick = () => showMap(c);
   const q = Qibla(new Coordinates(c.lat, c.lon)), st = document.getElementById('st'), hd = document.getElementById('hd'), dial = document.getElementById('dial');
   document.getElementById('cstart').onclick = async () => {
     if (typeof DeviceOrientationEvent === 'undefined') { st.textContent = 'جهازك لا يدعم حساسات الاتجاه. استخدم الزاوية الرقمية أعلاه مع بوصلة خارجية.'; return; }
