@@ -326,7 +326,7 @@ a.dev:active{transform:scale(.97)}
  .nav .home-btn svg{width:28px;height:28px;padding:14px;box-sizing:content-box;margin-top:-26px;border-radius:50%;background:var(--primary);color:var(--on-primary);border:4px solid var(--surface);box-shadow:0 6px 16px rgba(18,61,50,.35)}
  .nav .home-btn{justify-content:flex-end;padding-bottom:7px}
  .nav a[aria-current=page]{color:var(--primary)}
- :root[data-theme=dark] .nav a[aria-current=page],.dark .nav a[aria-current=page]{color:var(--sage)}
+ :root[data-theme=dark] .nav a[aria-current=page],.dark .nav a[aria-current=page]{color:var(--primary)}
  .nav a[aria-current=page] svg{transform:none}
  .nav .home-btn[aria-current=page] svg{transform:none}
  main{padding-bottom:calc(var(--nav-h) + 32px + env(safe-area-inset-bottom))}
@@ -534,7 +534,7 @@ body.welcome #nav,body.welcome .appbar{display:none}
  .nav a.home-btn svg,.nav a svg{width:24px;height:24px;padding:5px 15px;box-sizing:content-box;margin:0;border:0;border-radius:14px;background:transparent;box-shadow:none;color:inherit;transition:background-color .2s}
  .nav a.home-btn{justify-content:center;padding:0}
  .nav a[aria-current=page] svg,.nav a.home-btn[aria-current=page] svg{background:rgba(var(--primary-rgb),0.14);background:color-mix(in srgb,var(--primary) 14%,transparent);transform:none}
- [data-theme=dark] .nav a[aria-current=page] svg{background:rgba(var(--sage-rgb),0.2);background:color-mix(in srgb,var(--sage) 20%,transparent)}
+ [data-theme=dark] .nav a[aria-current=page] svg{background:rgba(var(--primary-rgb),0.18);background:color-mix(in srgb,var(--primary) 18%,transparent)}
  .nav a{gap:0;font-size:.72rem}
 }
 @media(max-width:380px){.nav a svg,.nav a.home-btn svg{padding:5px 11px}}

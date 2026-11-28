@@ -118,7 +118,7 @@ export async function bind() {
   try { await sdk(); } catch { msg('تعذّر تحميل خدمة الحساب، تحقق من الاتصال'); return; }
   const { au, auth, fs, db } = fb; let on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   const go = (f) => async () => { try { localStorage.setItem('azsync:on', '1'); await f(); } catch (e) { msg(err(e)); } };
-  on('ac-in', go(async () => { await au.signInWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); }));
+  on('ac-in', go(async () => { if (!$('ac-e').value.trim()) throw Object.assign(new Error('e'), { code: 'auth/missing-email' }); await au.signInWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); }));
   { const ni = document.getElementById('ac-n'); if (ni) { ni.value = C.DB.get('name', '') || ''; const up = () => { const v = ni.value.trim().slice(0, 30); document.getElementById('wnn').textContent = v ? '، ' + v : ''; if (v) C.DB.set('name', v); else C.DB.del('name'); }; ni.oninput = up; up(); } }
   on('ac-up', go(async () => { const r = await au.createUserWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); await au.sendEmailVerification(r.user); }));
   on('ac-rst', go(async () => { await au.sendPasswordResetEmail(auth, $('ac-e').value.trim()); msg('أرسلنا رابط إعادة التعيين إن كان الإيميل مسجّلًا'); }));
