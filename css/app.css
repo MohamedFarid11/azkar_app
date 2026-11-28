@@ -941,3 +941,5 @@ body.mushaf .nav{display:flex!important}
 .fbseg[data-sel=idea] .fbpill{transform:translateX(100%)}
 [dir=rtl] .fbseg[data-sel=idea] .fbpill,:root[dir=rtl] .fbseg[data-sel=idea] .fbpill{transform:translateX(-100%)}
 @media(prefers-reduced-motion:reduce){.fbpill,.fbseg button{transition:none}}
+
+.rw2{margin-top:12px;grid-template-columns:1fr 1fr;gap:12px}.rwc{display:flex;flex-direction:column;gap:6px;padding:14px;min-height:104px;text-decoration:none;color:inherit}.rwc .nic{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:rgba(var(--gold-rgb),.16);color:var(--gold)}.rwc .nic svg{width:20px;height:20px}.rwc b{font-size:1rem}.rwc .meta{font-size:.8rem;color:var(--muted)}.rwc .bar{margin-top:auto}
