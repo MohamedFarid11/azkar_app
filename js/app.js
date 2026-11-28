@@ -3,6 +3,7 @@ import { NAVIC } from './navicons.js';
 import * as Native from './native.js';
 import { icon } from './icons.js';
 import * as Quran from './quran.js';
+import * as Wird from './wird.js';
 import * as Prayer from './prayer.js';
 import * as Cal from './calendar.js';
 import * as Health from './health.js';
@@ -56,7 +57,7 @@ function applyPrefs() {
 }
 
 const ctx = { shiftH: (d) => Cal.shiftH(d), today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
-[Quran, Prayer, Cal, Extra, Health, Learn, Account].forEach((m) => m.init(ctx));
+[Quran, Wird, Prayer, Cal, Extra, Health, Learn, Account].forEach((m) => m.init(ctx));
 ctx.widget = () => { try { Native.saveWidget(Prayer.widgetData((d) => Cal.hijriLabel(d))); } catch {} };
 function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
@@ -64,7 +65,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
+  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -280,7 +281,7 @@ function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
   const S = (cls, t, d, ic, rows, open) => `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`;
   return `<div class="top"><h1>المزيد</h1></div>
-  ${S('s-green', 'القرآن', 'القراءة والاستماع والختمة', 'quran', [R('/quran', 'المصحف', 'quran', '١١٤ سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/stats', 'تقدّم الختمة', 'chart', 'من قراءتك الفعلية')], true)}
+  ${S('s-green', 'القرآن', 'القراءة والاستماع والختمة', 'quran', [R('/quran', 'المصحف', 'quran', '١١٤ سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/wird', 'الورد اليومي', 'fire', 'هدف صفحاتك كل يوم'), R('/khatma', 'الختمة', 'book', 'خطة بمدة تختارها'), R('/hifz', 'الحفظ والمراجعة', 'star', 'سورك وجدول المراجعة'), R('/quran/notes', 'ملاحظاتي', 'copy', 'على الآيات'), R('/stats', 'إحصاءاتك', 'chart', 'من قراءتك الفعلية')], true)}
   ${S('s-blue', 'العبادات والدعاء', 'الأذكار والتسبيح والتذكير', 'heart', [R('/adhkar', 'الأذكار', 'book', nf(DATA.items.length) + ' ذكرًا'), R('/duas', 'الأدعية', 'heart', 'مرتبة بالمواضيع'), R('/tasbeeh', 'المسبحة', 'beads', 'عدّاد وأهداف'), R('/reminders', 'التذكيرات', 'clock', 'صباح ومساء ونوم')], true)}
   ${S('s-gold', 'الوقت والمكان', 'المواقيت والقبلة والتقويم', 'clock', [R('/prayer', 'مواقيت الصلاة', 'clock', 'حسب موقعك'), R('/prayer/qibla', 'القبلة', 'compass', 'بوصلة واتجاه'), R('/prayer/track', 'متابعة الصلاة', 'chart', 'سجّل صلواتك'), R('/calendar', 'التقويم الهجري', 'cal', 'مناسبات وتحويل')], false)}
   ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/profile', 'رحلتك', 'user', 'ملفك وإنجازك'), R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/learn', 'تعلّم وتعبّد', 'book', 'الصلاة والحج والأسرة'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
@@ -378,6 +379,10 @@ async function route() {
     else if (b === 'l') { html = Quran.surah(+c, +path.split('/')[4] || 0); after = () => Quran.bindSurah(+c, +path.split('/')[4] || 0); }
     else if (b === 'listen') html = Quran.listen();
     else { html = Quran.home(b || 'surahs'); after = Quran.bindHome; }
+  }
+  else if (a === 'wird' || a === 'khatma' || a === 'hifz') {
+    try { await Quran.load(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل المصحف. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
+    if (a === 'wird') { html = Wird.daily(); after = Wird.bindDaily; } else if (a === 'khatma') { html = Wird.khatma(); after = Wird.bindKhatma; } else { html = Wird.hifz(); after = Wird.bindHifz; }
   }
   else if (a === 'prayer' && b === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'prayer' && b === 'adhan') { html = Prayer.adhan(); after = Prayer.bindAdhan; }

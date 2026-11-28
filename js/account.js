@@ -2,7 +2,7 @@ import { FIREBASE } from './fbconfig.js';
 let C, fb = null, user = null, busy = false, timer = 0, applying = false;
 const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 // only these keys leave the device. Location, prayer log, family tracker, adhan sound and reminders stay local.
-const SYNC = /^(fav|cols|note:.+|q:bm|q:last|q:hide|theme|fs|fr|fu|name|photo|haptic|trate|rauto|tsb:.+|tot:.+|c:.+|qr:.+|qu|lh)$/;
+const SYNC = /^(fav|cols|note:.+|q:bm|q:last|qn:.+|kh|khh|wg|wp:.+|mz|q:hide|theme|fs|fr|fu|name|photo|haptic|trate|rauto|tsb:.+|tot:.+|c:.+|qr:.+|qu|lh)$/;
 const TK = 'azsync:t', LK = 'azsync:last';
 const T = () => { try { return JSON.parse(localStorage.getItem(TK) || '{}'); } catch { return {}; } };
 const setT = (t) => { try { localStorage.setItem(TK, JSON.stringify(t)); } catch {} };
