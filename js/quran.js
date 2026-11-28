@@ -11,6 +11,7 @@ export async function load() {
 }
 async function loadTr() { if (!TR) TR = await (await fetch('data/quran_en.json')).json(); }
 export const total = () => 6236;
+export const verse = (s, v) => (Q ? Q[s - 1].v[v - 1] : null);
 export const surahName = (n) => Q[n - 1].a;
 export function searchSurahs(t) { const v = nz(t); return Q.filter((s) => nz(s.a).includes(v) || s.t.toLowerCase().includes(t.toLowerCase())).slice(0, 5); }
 export const readCount = () => C.DB.keys().filter((k) => k.startsWith('qr:')).reduce((a, k) => a + C.DB.get(k).length, 0);

@@ -381,7 +381,7 @@ async function route() {
   }
   else if (a === 'prayer' && b === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'prayer' && b === 'adhan') { html = Prayer.adhan(); after = Prayer.bindAdhan; }
-  else if (a === 'prayer' && b === 'track') { html = Prayer.track(); after = Prayer.bindTrack; }
+  else if (a === 'prayer' && b === 'track') { try { await Quran.load(); } catch {} html = Prayer.track(Quran.verse); after = Prayer.bindTrack; }
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'learn') { html = b ? await Learn.page(b) : await Learn.hub(); after = () => Learn.bind(b); }

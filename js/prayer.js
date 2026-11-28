@@ -44,7 +44,7 @@ const bell = (on) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none
 const dayDate = () => { const d = new Date(); d.setDate(d.getDate() + off); return d; };
 const ALK = 'p:alerts';
 export const alerts = () => ({ on: false, m: { fajr: 'notify', dhuhr: 'notify', asr: 'notify', maghrib: 'notify', isha: 'notify' }, ...C.DB.get(ALK, {}) });
-export function leave() { clearInterval(tick); stopCompass(); }
+export function leave() { clearInterval(tick); clearInterval(trTick); stopCompass(); }
 export function prayer() {
   const c = cfg(), { esc, nf, icon } = C; if (!/prayer$/.test(location.hash)) off = 0;
   const head = `<div class="top"><div><h1>الصلاة</h1><p class="sub">${hasLoc(c) ? esc(c.label || 'موقع مخصّص') : 'حدّد موقعك لعرض المواقيت'}</p></div></div>${tabs('')}`;
@@ -145,35 +145,145 @@ export function widgetData(hijriOf) {
 }
 export const placeLabel = () => cfg().label || '';
 export function tabs(cur) {
-  return `<div class="chips" style="margin-bottom:14px;justify-content:flex-start">${[['', 'المواقيت'], ['adhan', 'التنبيهات'], ['qibla', 'القبلة'], ['track', 'المتابعة']].map(([k, l]) => `<a class="chip" href="#/prayer${k ? '/' + k : ''}" aria-pressed="${cur === k}">${l}</a>`).join('')}</div>`;
+  const I = { '': C.icon('clock'), adhan: bell(true), qibla: C.icon('compass'), track: CHK };
+  return `<nav class="ptabs" aria-label="أقسام الصلاة">${[['', 'المواقيت'], ['adhan', 'الأذان'], ['qibla', 'القبلة'], ['track', 'المتابعة']].map(([k, l]) => `<a href="#/prayer${k ? '/' + k : ''}" aria-current="${cur === k ? 'page' : 'false'}">${I[k].replace('<svg', '<svg width="18" height="18"')}<span>${l}</span></a>`).join('')}</nav>`;
 }
+
 const FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const jam = (d) => C.DB.get('pjam:' + d, []);
-function stats() {
-  const { DB } = C; let cur = 0, best = 0, run = 0, tot = 0, days = 0;
-  for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); const n = DB.get('ptrack:' + DB.dayKey(d), []).length; if (n === 5) { run++; best = Math.max(best, run); if (i === cur) cur++; } else { run = 0; if (i === 0 && n < 5) cur = 0; } if (i < 30) { tot += n; days++; } }
-  // current streak: consecutive full days ending today or yesterday
-  let st = 0; for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); const n = DB.get('ptrack:' + DB.dayKey(d), []).length; if (n === 5) st++; else if (i === 0) continue; else break; }
-  return { st, best, pct: Math.round(tot / (days * 5) * 100) };
+const pst = (k) => C.DB.get('pst:' + k, {});
+const ICO = { fajr: 'sunrise', dhuhr: 'sun', asr: 'clock', maghrib: 'sunset', isha: 'moon' };
+const LATN = (n) => String(n);
+// status of one prayer on one day: j congregation, o in time, q late (qada), d logged without timing, '' none
+function status(k, p) { const D = C.DB; if (!D.get('ptrack:' + k, []).includes(p)) return ''; if (jam(k).includes(p)) return 'j'; return pst(k)[p] || 'd'; }
+function setStatus(k, p, s) {
+  const D = C.DB; let tr = D.get('ptrack:' + k, []).filter((x) => x !== p), jm = jam(k).filter((x) => x !== p); const st = { ...pst(k) }; delete st[p];
+  if (s) { tr = [...tr, p]; if (s === 'j') { jm = [...jm, p]; st[p] = 'o'; } else st[p] = s; }
+  D.set('ptrack:' + k, tr); D.set('pjam:' + k, jm); D.set('pst:' + k, st);
 }
-export function track() {
-  const { nf, DB, icon } = C, day = C.today(), cur = DB.get('ptrack:' + day, []), jm = jam(day), c = cfg(), now = new Date(), t = hasLoc(c) ? calc(c, now) : null;
-  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([DB.dayKey(d), new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(d)]); }
-  const due = FIVE.find((k) => !cur.includes(k) && (!t || t[k] <= now)) || FIVE.find((k) => !cur.includes(k)), S = stats();
-  return `<div class="top"><div><h1>متابعة الصلاة</h1><p class="sub">سجّل ما صلّيته اليوم. يُحفظ على جهازك فقط.</p></div></div>${tabs('track')}
-  <div class="card hero-lite"><p class="sub">يومك مع الصلاة</p><h1 style="font-size:1.8rem">${nf(cur.length)} من ${nf(5)} صلوات</h1>
-  <div class="pcircles">${FIVE.map((k) => `<button data-p="${k}" class="pc${cur.includes(k) ? ' done' : ''}${jm.includes(k) ? ' jam' : ''}" aria-pressed="${cur.includes(k)}" aria-label="${NAMES[k]}">${cur.includes(k) ? '✓' : ''}<small>${NAMES[k]}</small>${t ? `<em>${fmt(t[k], c)}</em>` : ''}</button>`).join('')}</div>
-  ${due ? `<div class="row" style="gap:8px;margin-top:14px"><button class="btn" id="pdone" data-k="${due}" style="flex:1">صلّيت ${NAMES[due]}</button><button class="btn ghost" id="pjam" data-k="${due}">في جماعة</button></div>` : '<p style="margin-top:12px"><b>أتممت صلوات اليوم. تقبّل الله منك.</b></p>'}
-  <div class="week" style="height:90px;margin-top:16px">${days.map(([k, w], i) => { const n = DB.get('ptrack:' + k, []).length; return `<div class="${i === 6 ? 'today' : ''}"><span class="pdots">${[1, 2, 3, 4, 5].map((x) => `<b class="${x <= n ? 'on' : ''}"></b>`).join('')}</span>${w}</div>`; }).join('')}</div></div>
-  <div class="grid" style="margin-top:12px"><div class="card"><small class="sub">السلسلة الحالية</small><br><b style="font-size:1.4rem">${nf(S.st)} يوم</b></div><div class="card"><small class="sub">أطول سلسلة</small><br><b style="font-size:1.4rem">${nf(S.best)} يوم</b></div></div>
-  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><div><small class="sub">المحافظة آخر ٣٠ يومًا</small><br><b style="font-size:1.4rem">${nf(S.pct)}٪</b></div><small class="sub">نسبة الصلوات المسجّلة</small></div><div class="bar" style="margin-top:8px"><i style="width:${S.pct}%"></i></div></div>`;
+function endOf(p, now) {
+  const c = cfg(); if (!hasLoc(c)) return null; const t = calc(c, now);
+  if (p === 'fajr') return t.sunrise; if (p === 'dhuhr') return t.asr; if (p === 'asr') return t.maghrib; if (p === 'maghrib') return t.isha;
+  const n = new Date(now); n.setDate(n.getDate() + 1); return calc(c, n).fajr;
+}
+// timing of a prayer marked right now: 'o' inside its time, 'q' after it ended, '' unknown (no location)
+function timingNow(p) { const c = cfg(); if (!hasLoc(c)) return ''; const now = new Date(), e = endOf(p, now); return e && now > e ? 'q' : 'o'; }
+function firstDay() { let f = null; for (const k of C.DB.keys()) if (k.startsWith('ptrack:') && (C.DB.get(k, []).length)) { const d = k.slice(7); if (!f || d < f) f = d; } return f; }
+function metrics(n = 30) {
+  const D = C.DB, fd = firstDay(), c = cfg(), now = new Date(), t = hasLoc(c) ? calc(c, now) : null, per = {}; FIVE.forEach((p) => per[p] = { done: 0, exp: 0, jam: 0 });
+  let days = 0;
+  for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); const k = D.dayKey(d); if (!fd || k < fd) continue; days++;
+    for (const p of FIVE) { const st = status(k, p); const expected = i > 0 || (t ? t[p] <= now : !!st); if (expected) per[p].exp++; if (st) { per[p].done++; if (!expected) per[p].exp++; } if (st === 'j') per[p].jam++; } }
+  const tot = FIVE.reduce((a, p) => ({ done: a.done + per[p].done, exp: a.exp + per[p].exp, jam: a.jam + per[p].jam }), { done: 0, exp: 0, jam: 0 });
+  return { per, tot, days };
+}
+function streaks() {
+  const D = C.DB; let best = 0, run = 0, st = 0, inRun = true;
+  for (let i = 0; i < 730; i++) { const d = new Date(); d.setDate(d.getDate() - i); const full = D.get('ptrack:' + D.dayKey(d), []).length === 5;
+    if (full) { run++; best = Math.max(best, run); if (inRun) st++; } else { run = 0; if (i > 0) inRun = false; } }
+  return { st, best };
+}
+function lifetime() { const D = C.DB; let jamN = 0, fajrOn = 0; for (const k of D.keys()) { if (k.startsWith('pjam:')) jamN += D.get(k, []).length; else if (k.startsWith('pst:')) { const d = k.slice(4); if (D.get('ptrack:' + d, []).includes('fajr') && D.get(k, {}).fajr === 'o') fajrOn++; } } return { jamN, fajrOn }; }
+const BADGES = [
+  ['streak', 'المحافظة على الخمس', 'fire', 'ptk-b-fire', [[1, 'يوم كامل'], [3, 'ثلاثة أيام'], [7, 'أسبوع'], [14, 'أسبوعان'], [30, 'شهر'], [100, 'مئة يوم']], (S) => S.best, 'يوم'],
+  ['jam', 'الصلاة في جماعة', 'grp', 'ptk-b-jam', [[1, 'أول جماعة'], [10, 'عشر جماعات'], [27, 'سبع وعشرون'], [100, 'مئة جماعة'], [500, 'خمسمئة']], (S, L) => L.jamN, 'صلاة'],
+  ['fajr', 'الفجر في وقته', 'sunrise', 'ptk-b-fajr', [[3, 'ثلاثة أفجار'], [7, 'أسبوع الفجر'], [14, 'أسبوعان'], [30, 'شهر الفجر'], [100, 'مئة فجر']], (S, L) => L.fajrOn, 'فجر']
+];
+const QUOTES = [
+  { t: 'أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ، فَأَكْثِرُوا الدُّعَاءَ', s: 'رواه مسلم (482)' },
+  { t: 'مَثَلُ الصَّلَوَاتِ الْخَمْسِ كَمَثَلِ نَهَرٍ جَارٍ غَمْرٍ عَلَى بَابِ أَحَدِكُمْ يَغْتَسِلُ مِنْهُ كُلَّ يَوْمٍ خَمْسَ مَرَّاتٍ', s: 'رواه مسلم (668)' },
+  { t: 'صَلَاةُ الْجَمَاعَةِ تَفْضُلُ صَلَاةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً', s: 'رواه البخاري (645)' },
+  { t: 'مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ', s: 'رواه البخاري (574)' },
+  { t: 'لَنْ يَلِجَ النَّارَ أَحَدٌ صَلَّى قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا', s: 'رواه مسلم (634)' },
+  { a: [23, 2], s: 'سورة المؤمنون، آية 2' }, { a: [20, 14], s: 'سورة طه، آية 14' }, { a: [2, 45], s: 'سورة البقرة، آية 45' }
+];
+let ptm = 0, qoff = 0, trTick = null;
+const GRP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15.5 14.8c3 0 5.5 1.8 5.5 5"/></svg>';
+const CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const STLAB = { j: 'في جماعة', o: 'في وقتها', q: 'قضاء', d: 'صلّيت' };
+export function track(verse) {
+  const { nf, DB, icon, esc } = C, day = C.today(), cur = DB.get('ptrack:' + day, []), c = cfg(), now = new Date(), t = hasLoc(c) ? calc(c, now) : null;
+  const wd = new Intl.DateTimeFormat('ar', { weekday: 'short' }), days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([DB.dayKey(d), wd.format(d), d.getDate()]); }
+  const passed = (k) => !t || t[k] <= now;
+  const due = FIVE.find((k) => !cur.includes(k) && passed(k));
+  const nxt = t ? FIVE.find((k) => t[k] > now) : null; let nxAt = null, nxK = nxt; if (t && !nxt) { const tm = new Date(now); tm.setDate(tm.getDate() + 1); nxAt = calc(c, tm).fajr; nxK = 'fajr'; } else if (nxt) nxAt = t[nxt];
+  const S = streaks(), L = lifetime(), M = metrics(30), pct = M.tot.exp ? Math.round(M.tot.done / M.tot.exp * 100) : null, miss = Math.max(0, M.tot.exp - M.tot.done);
+  const q = QUOTES[(Math.floor(Date.now() / 864e5) + qoff) % QUOTES.length], qt = q.t || (verse ? verse(...q.a) : null);
+  const row = FIVE.map((k) => { const st = status(day, k), fut = !passed(k) && !st; return `<button data-p="${k}" class="ptk-p${st ? ' done' : ''}${st === 'j' ? ' jam' : ''}${k === due ? ' due' : ''}${fut ? ' fut' : ''}" aria-pressed="${!!st}" aria-label="${NAMES[k]}"><i>${st ? CHK : ''}</i><b>${NAMES[k]}</b><em class="${st ? 'on' : ''}">${st ? STLAB[st] : t ? fmt(t[k], c) : ''}</em></button>`; }).join('');
+  return `<div class="top"><div><h1>متابعة الصلاة</h1></div></div>${tabs('track')}
+  <section class="ptk" aria-label="متابعة الصلاة">
+   <div class="ptk-head"><div class="ptk-t"><small>يومك مع الصلاة</small><h2>${LATN(cur.length)} من 5 صلوات</h2></div>
+    <div class="ptk-st" role="img" aria-label="${S.st ? 'سلسلتك ' + S.st + ' يوم' : 'لا سلسلة بعد'}"><span class="ptk-fl">${icon('fire')}<b>${LATN(S.st)}</b></span><small>${S.st ? 'أيام متتالية' : 'ابدأ سلسلتك'}</small></div></div>
+   <div class="ptk-row">${row}</div>
+   ${due ? `<div class="ptk-act"><button class="ptk-main" id="pdone" data-k="${due}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/></svg><span>صلّيت ${NAMES[due]}</span></button><button class="ptk-jam" id="pjam" data-k="${due}" aria-label="في جماعة">${GRP}<span>في جماعة</span></button></div>` : ''}
+   ${nxAt ? `<div class="ptk-next"><span class="ptk-nl">${icon('clock')}<span>${cur.length === 5 && !due ? 'أتممت اليوم. ' : ''}التالية: ${NAMES[nxK]} <span id="ptn" data-at="${+nxAt}">بعد ${countdown(nxAt)}</span></span></span><b>${fmt(nxAt, c)}</b></div>` : (cur.length === 5 ? '<p class="ptk-fin">أتممت صلوات اليوم. تقبّل الله منك.</p>' : '')}
+   ${!t ? '<p class="ptk-fin" style="font-weight:500;font-size:.85rem"><a href="#/prayer" style="color:#e9cf93">حدّد موقعك</a> لتظهر المواقيت وتُسجَّل الصلاة في وقتها.</p>' : ''}
+   <div class="ptk-week">${days.map(([k, w, n], i) => { const m = DB.get('ptrack:' + k, []).length; return `<div class="${i === 6 ? 'today' : ''}"><small>${w}</small><span class="pdots">${[1, 2, 3, 4, 5].map((x) => `<b class="${x <= m ? 'on' : ''}"></b>`).join('')}</span><em>${LATN(n)}</em></div>`; }).join('')}</div>
+  </section>
+  ${qt ? `<button class="ptk-q" id="ptq" aria-label="اقتباس آخر"><span class="ptk-qm" aria-hidden="true">”</span><span class="ptk-qt"><span class="ar">${q.a ? '﴿ ' : '«'}${esc(qt)}${q.a ? ' ﴾' : '»'}</span><small>${q.s}</small></span></button>` : ''}
+  <div class="ptk-stats">
+   <div class="card"><span class="ptk-ic">${icon('chart')}</span><small>المحافظة آخر 30 يومًا</small><b>${pct === null ? '—' : LATN(pct) + '%'}</b><u>${M.tot.exp ? LATN(M.tot.done) + ' من ' + LATN(M.tot.exp) + ' صلاة' : 'تبدأ مع أول صلاة تسجّلها'}</u></div>
+   <div class="card"><span class="ptk-ic">${icon('fire')}</span><small>أطول سلسلة</small><b>${LATN(S.best)}</b><u>يوم كامل</u></div>
+   <div class="card"><span class="ptk-ic ptk-blue">${GRP}</span><small>في جماعة</small><b>${LATN(M.tot.jam)}</b><u>آخر 30 يومًا</u></div>
+   <div class="card"><span class="ptk-ic ptk-grey">${icon('reset')}</span><small>فاتتك</small><b>${M.tot.exp ? LATN(miss) : '—'}</b><u>${!M.tot.exp ? 'لا بيانات بعد' : miss ? 'صلاة، يمكنك تسجيلها من التقويم' : 'لم تفتك صلاة'}</u></div>
+  </div>
+  ${calendar(now)}
+  ${perPrayer(M)}
+  ${badges(S, L)}
+  <p class="sub" style="margin:14px 4px;text-align:center">اضغط على دائرة الصلاة لتسجيلها. اضغط على أي يوم في التقويم لتعديله. يُحفظ سجلّك على جهازك فقط.</p>`;
+}
+function calendar(now) {
+  const { DB } = C, d0 = new Date(now.getFullYear(), now.getMonth() + ptm, 1), days = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), lead = (d0.getDay() + 1) % 7, tk = DB.dayKey(now);
+  const mn = new Intl.DateTimeFormat('ar', { month: 'long', year: 'numeric', numberingSystem: 'latn' }).format(d0), lab = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+  let cells = '', monthDone = 0;
+  for (let i = 0; i < lead; i++) cells += '<span></span>';
+  const COL = { j: '#4a7df0', o: '#3fb37f', q: '#e0a93b', d: '#6fae96', '': 'var(--line)' };
+  for (let n = 1; n <= days; n++) {
+    const d = new Date(d0.getFullYear(), d0.getMonth(), n), k = DB.dayKey(d), fut = k > tk, ss = FIVE.map((p) => status(k, p)); monthDone += ss.filter(Boolean).length;
+    const arcs = ss.map((s, i) => { const a0 = i * 72 + 6, a1 = (i + 1) * 72 - 6, r = 17, P = (a) => [20 + r * Math.sin(a * Math.PI / 180), 20 - r * Math.cos(a * Math.PI / 180)].map((v) => v.toFixed(2)); const [x0, y0] = P(a0), [x1, y1] = P(a1); return `<path d="M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${COL[s]}" fill="none" stroke-width="3" stroke-linecap="round"/>`; }).join('');
+    cells += `<button class="ptk-d${k === tk ? ' td' : ''}${fut ? ' fut' : ''}" data-day="${k}" ${fut ? 'disabled' : ''} aria-label="${n} ${mn}"><svg viewBox="0 0 40 40" aria-hidden="true">${arcs}</svg><span>${n}</span></button>`;
+  }
+  return `<section class="card ptk-cal"><div class="ptk-ch"><button class="ptk-nv" id="pcn" aria-label="الشهر السابق">${C.icon('back')}</button><div><b>${mn}</b><small>${monthDone ? 'سجّلت ' + monthDone + ' صلاة في هذا الشهر' : 'لا صلوات مسجّلة في هذا الشهر'}</small></div><button class="ptk-nv" id="pcp" aria-label="الشهر التالي" ${ptm >= 0 ? 'disabled' : ''}>${C.icon('fwd')}</button></div>
+   <div class="ptk-dl">${lab.map((x) => `<small>${x}</small>`).join('')}</div><div class="ptk-dg">${cells}</div>
+   <div class="ptk-lg"><span><i style="background:#4a7df0"></i>في جماعة</span><span><i style="background:#3fb37f"></i>في وقتها</span><span><i style="background:#e0a93b"></i>قضاء</span><span><i style="background:#6fae96"></i>مسجّلة</span></div></section>`;
+}
+function perPrayer(M) {
+  const { icon } = C; if (!M.days) return '';
+  const rows = FIVE.map((p) => { const r = M.per[p], pc = r.exp ? Math.round(r.done / r.exp * 100) : 0, jp = r.exp ? Math.round(r.jam / r.exp * 100) : 0; return `<div class="ptk-pr"><span class="ptk-pi">${icon(ICO[p])}</span><b>${NAMES[p]}</b><span class="ptk-bar"><i class="j" style="width:${jp}%"></i><i style="width:${Math.max(0, pc - jp)}%"></i></span><em>${LATN(pc)}%</em></div>`; }).join('');
+  let tip = '';
+  const rated = FIVE.filter((p) => M.per[p].exp > 0).map((p) => [p, M.per[p].done / M.per[p].exp]).sort((a, b) => b[1] - a[1]);
+  if (M.days >= 3 && rated.length > 1 && rated[0][1] > 0) { const best = rated[0], low = rated[rated.length - 1];
+    tip = `<div class="ptk-tip"><span class="ptk-tg">${icon('star')}</span><span>أكثر ما تحافظ عليه: صلاة ${NAMES[best[0]]}</span></div>${low[1] < best[1] ? `<div class="ptk-tip"><span class="ptk-tg r">${icon('heart')}</span><span>تحتاج اهتمامًا: صلاة ${NAMES[low[0]]}. فعّل لها تنبيهًا من <a href="#/prayer/adhan">تبويب الأذان</a>.</span></div>` : ''}`; }
+  return `<section class="card ptk-per"><h3>كل صلاة، آخر 30 يومًا</h3>${rows}<div class="ptk-lg"><span><i style="background:var(--primary)"></i>صلّيت</span><span><i style="background:#4a7df0"></i>في جماعة</span></div>${tip}</section>`;
+}
+function badges(S, L) {
+  const { icon, nf } = C;
+  return `<section class="card ptk-bd"><h3>${icon('star')} الأوسمة</h3>${BADGES.map(([id, title, ic, cls, tiers, val, unit]) => { const v = val(S, L), nx = tiers.find(([n]) => v < n), got = tiers.filter(([n]) => v >= n).length;
+    const prev = tiers[got - 1]?.[0] || 0, pc = nx ? Math.round((v - prev) / (nx[0] - prev) * 100) : 100;
+    return `<div class="ptk-bg ${cls}"><div class="ptk-bh"><span class="ptk-bi">${ic === 'grp' ? GRP : icon(ic)}</span><div><b>${title}</b><small>${nx ? `التالي: «${nx[1]}» ${LATN(v)} من ${LATN(nx[0])}` : 'اكتملت كل الأوسمة'}</small></div></div><div class="ptk-bp"><i style="width:${pc}%"></i></div>
+    <div class="ptk-bs">${tiers.map(([n, nm]) => `<div class="${v >= n ? 'on' : ''}"><span>${LATN(n)}</span><small>${nm}</small></div>`).join('')}</div></div>`; }).join('')}</section>`;
+}
+function dayEditor(k) {
+  const { DB } = C, d = document.createElement('dialog'), dt = new Date(k + 'T12:00:00'), now = new Date(), c = cfg(), t = k === C.today() && hasLoc(c) ? calc(c, now) : null;
+  const title = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' }).format(dt);
+  const opts = [['', 'لم أصلِّ'], ['q', 'قضاء'], ['o', 'في وقتها'], ['j', 'في جماعة']];
+  const draw = () => { d.innerHTML = `<h2 style="margin:0 0 4px">${title}</h2><p class="sub" style="margin:0 0 12px">اختر حال كل صلاة.</p><div class="ptk-ed">${FIVE.map((p) => { const cs = status(k, p), cur = cs === 'd' ? 'o' : cs, lock = t && t[p] > now; return `<div class="ptk-er"><b>${NAMES[p]}</b><div class="ptk-os">${opts.map(([v, l]) => `<button data-p="${p}" data-v="${v}" aria-pressed="${cur === v}" ${lock ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`; }).join('')}</div><div class="acts"><button class="btn" data-x="1">تم</button></div>`; };
+  d.className = 'phdlg'; document.body.appendChild(d); d.addEventListener('close', () => d.remove()); draw(); d.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { d.close(); C.route(); return; } if (b.dataset.p) { setStatus(k, b.dataset.p, b.dataset.v); C.markActive(); draw(); } };
+  d.showModal();
 }
 export function bindTrack() {
-  const day = C.today(), DB = C.DB, mark = (k, j) => { const cur = DB.get('ptrack:' + day, []); if (!cur.includes(k)) DB.set('ptrack:' + day, [...cur, k]); if (j) { const x = jam(day); if (!x.includes(k)) DB.set('pjam:' + day, [...x, k]); } C.markActive(); C.route(); };
-  document.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { const cur = DB.get('ptrack:' + day, []), k = b.dataset.p; DB.set('ptrack:' + day, cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]); if (cur.includes(k)) DB.set('pjam:' + day, jam(day).filter((x) => x !== k)); C.markActive(); C.route(); });
+  const day = C.today(), DB = C.DB, now = () => new Date(), c = cfg();
+  const mark = (p, j) => { const c0 = cfg(), t = hasLoc(c0) ? calc(c0, now()) : null; if (t && t[p] > now()) { C.toast('لم يحن وقت ' + NAMES[p] + ' بعد'); return; } const tm = timingNow(p); setStatus(day, p, j ? 'j' : (tm || 'd')); if (j && tm === 'q') { const st = pst(day); st[p] = 'q'; DB.set('pst:' + day, st); } else if (!j && !tm) { const st = { ...pst(day) }; delete st[p]; DB.set('pst:' + day, st); } C.markActive(); C.route(); };
+  document.querySelectorAll('.ptk-p').forEach((b) => b.onclick = () => { const p = b.dataset.p; if (status(day, p)) { setStatus(day, p, ''); C.route(); } else mark(p, false); });
   document.getElementById('pdone')?.addEventListener('click', (e) => mark(e.currentTarget.dataset.k, false));
   document.getElementById('pjam')?.addEventListener('click', (e) => mark(e.currentTarget.dataset.k, true));
+  document.getElementById('pcn')?.addEventListener('click', () => { if (ptm > -24) { ptm--; C.route(); } });
+  document.getElementById('pcp')?.addEventListener('click', () => { if (ptm < 0) { ptm++; C.route(); } });
+  document.querySelectorAll('.ptk-d:not([disabled])').forEach((b) => b.onclick = () => dayEditor(b.dataset.day));
+  document.getElementById('ptq')?.addEventListener('click', () => { qoff++; C.route(); });
+  const tn = document.getElementById('ptn'); if (tn) { clearInterval(trTick); trTick = setInterval(() => { const e = document.getElementById('ptn'); if (!e) return clearInterval(trTick); if (Date.now() >= +e.dataset.at) { clearInterval(trTick); return C.route(); } e.textContent = 'بعد ' + countdown(new Date(+e.dataset.at)); }, 20000); }
 }
+export const resetTrackView = () => { ptm = 0; };
 
 /* ---- alerts tab and scheduler (notifications only fire while the app is open or running) ---- */
 export function adhan() {
