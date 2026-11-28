@@ -13,6 +13,18 @@ import * as Learn from './learn.js';
 import * as Account from './account.js';
 import { BUILD } from './version.js';
 const $ = (s, r = document) => r.querySelector(s);
+const greeting = () => {
+  const now = Date.now(), dt = Prayer.dayTimes(), h = new Date().getHours();
+  if (!dt) return h < 12 ? 'صباح الخير' : 'مساء الخير';
+  const at = (k) => +dt.list.find((x) => x.k === k).at;
+  if (now < at('fajr')) return 'طابت ليلتك';
+  if (now < at('sunrise')) return 'بارك الله في فجرك';
+  if (now < at('dhuhr')) return 'صباح الخير';
+  if (now < at('asr')) return 'طاب يومك';
+  if (now < at('maghrib')) return 'عصرًا طيبًا';
+  if (now < at('isha')) return 'مساء الخير';
+  return 'طابت ليلتك';
+};
 const nf = (n) => Number(n).toLocaleString('ar-EG');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const view = $('#view');
@@ -120,7 +132,7 @@ async function Home() {
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
   const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), quick = sel.length ? sel : QCAT.slice(0, 8), quickSorted = sel.length ? sel : quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
-  return `<div class="home-head"><div><h1 style="font-size:1.7rem">${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
+  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}${homeSections({
     now: `<div class="grid" style="margin-top:12px"><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><small class="gold">${ap ? 'بعد صلاة ' + ap.label + ' الآن' : timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[cid].title)}</b><span class="meta">${nf(catDone(cid)[0])} / ${nf(cats[cid].count)} اليوم</span><span class="bar"><i style="width:${cats[cid].count ? catDone(cid)[0] / cats[cid].count * 100 : 0}%"></i></span></a><a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a></div>`,
     moon: `<div style="margin-top:12px">${moonCard}</div>`,
@@ -139,6 +151,7 @@ const HOME_KEYS = [['now', 'الذكر الحالي ومتابعة القراء�
 const homeCfg = () => { const c = DB.get('hc', {}), all = HOME_KEYS.map((x) => x[0]), o = (c.o || []).filter((k) => all.includes(k)); return { o: [...o, ...all.filter((k) => !o.includes(k))], h: (c.h || []).filter((k) => all.includes(k)) }; };
 function homeSections(S) { const c = homeCfg(); return c.o.filter((k) => !c.h.includes(k)).map((k) => S[k] || '').join(''); }
 function bindHome() {
+  { const g = $('#greet'); if (g) { const sfx = g.textContent.slice(greeting().length); clearInterval(window.__gt); window.__gt = setInterval(() => { const e = document.getElementById('greet'); if (!e) return clearInterval(window.__gt); const t = greeting() + sfx; if (e.textContent !== t) e.textContent = t; }, 30000); } }
   $('#tg2')?.addEventListener('click', () => { DB.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyPrefs(); route(); });
   document.querySelectorAll('[data-q]').forEach((el) => el.addEventListener('click', () => { const u = DB.get('qu', {}); u[el.dataset.q] = (u[el.dataset.q] || 0) + 1; DB.set('qu', u); }));
   const cd = $('#pcd'); if (cd) { const iv = setInterval(() => { const e = $('#pcd'); if (!e) return clearInterval(iv); if (Date.now() >= +e.dataset.at) { clearInterval(iv); return route(); } e.textContent = Prayer.countdown(new Date(+e.dataset.at)); }, 20000); }

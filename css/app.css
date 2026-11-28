@@ -741,3 +741,15 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .hero.pray .ptimes{margin-top:2px}
 .hero.pray .pnrow .pname{font-size:1.7rem}.hero.pray .ptimes>div{padding:5px 2px 4px;gap:2px}.hero.pray .ptimes svg{width:16px;height:16px}.hero.pray .bar-light{margin:6px 0!important}
 .hero.pray .ptimes+*{margin-top:6px}
+/* prayer tab: warm hero, soft rows */
+.hero.ptw{background:linear-gradient(135deg,#5a3a38 0%,#3c3a4a 55%,#27394f 100%);color:#f3ece2;border-radius:26px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+[data-theme=light] .hero.ptw{background:linear-gradient(135deg,#c98f72 0%,#b9877f 50%,#7d8aa6 100%);color:#fff}
+.hero.ptw .sub{color:#ecd9a8;opacity:1}.hero.ptw .bar i{background:#e9cf93}.hero.ptw::after{display:none}
+.prow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:14px 14px;gap:14px}
+.prow .pic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.prow .pic svg{width:22px;height:22px}
+.prow.dim{opacity:.7}.prow.on{border-radius:16px;margin:0 6px;background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.prow .icon-btn{background:color-mix(in srgb,var(--primary) 14%,transparent);border-radius:50%}
+.vt .vtg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.vt .vtg span{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 10%,transparent);text-align:center}
+.vt .vtg small{opacity:.75;font-size:.78rem}.vt .vtg b{font-size:.95rem}
