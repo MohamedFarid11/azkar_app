@@ -381,3 +381,4 @@ main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-i
 }
 @media(min-width:600px) and (max-width:899px){.rcard{height:clamp(360px,calc(100dvh - 420px),640px)}.zekr{font-size:calc(var(--fs)*1.1)}}
 .ptimes b{white-space:nowrap}@media(max-width:360px){.ptimes{gap:2px}.ptimes div{padding:8px 0}}
+.cdial{overflow:clip;overflow-clip-margin:14px}
