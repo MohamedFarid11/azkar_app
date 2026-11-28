@@ -573,3 +573,8 @@ body.welcome #nav,body.welcome .appbar{display:none}
  .nav a.home-btn svg,.nav a.home-btn[aria-current=page] svg{width:26px;height:26px;padding:14px;margin-top:-14px;border:0;box-shadow:0 6px 16px rgba(18,61,50,.28)}
  .nav a.home-btn{padding-bottom:6px;gap:2px}
 }
+@media(max-width:899px){
+ .nav a.home-btn svg,.nav a.home-btn[aria-current=page] svg{width:24px;height:24px;padding:5px;margin:0 15px;box-shadow:none;border:0;border-radius:50%}
+ .nav a.home-btn{justify-content:center;padding:0;gap:0}
+}
+@media(max-width:380px){.nav a.home-btn svg,.nav a.home-btn[aria-current=page] svg{margin:0 11px}}
