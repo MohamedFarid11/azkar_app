@@ -1,8 +1,6 @@
 name: Build Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [azkari-v3, main]
 permissions:
   contents: write
 jobs:

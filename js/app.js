@@ -310,6 +310,7 @@ async function route() {
     else { html = Quran.home(b || 'surahs'); after = Quran.bindHome; }
   }
   else if (a === 'prayer' && b === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
+  else if (a === 'prayer' && b === 'adhan') { html = Prayer.adhan(); after = Prayer.bindAdhan; }
   else if (a === 'prayer' && b === 'track') { html = Prayer.track(); after = Prayer.bindTrack; }
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
@@ -342,7 +343,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   route();
   await DB.init(); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
-  route(); Extra.schedule();
+  route(); Extra.schedule(); Prayer.schedule();
   if ('serviceWorker' in navigator) {
     const reg = await navigator.serviceWorker.register('sw.js').catch(() => null);
     if (reg) {

@@ -21,20 +21,27 @@ export function nextPrayer() {
   return { name: n === 'sunrise' ? 'sunrise' : n, label: NAMES[n], at: t[n] };
 }
 export const countdown = (at) => { let s = Math.max(0, Math.floor((at - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${C.nf(h)} س ${C.nf(m)} د`; };
-let tick;
+let tick, off = 0;
+const bell = (on) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>${on ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
+const dayDate = () => { const d = new Date(); d.setDate(d.getDate() + off); return d; };
+const ALK = 'p:alerts';
+export const alerts = () => ({ on: false, m: { fajr: 'notify', dhuhr: 'notify', asr: 'notify', maghrib: 'notify', isha: 'notify' }, ...C.DB.get(ALK, {}) });
 export function leave() { clearInterval(tick); stopCompass(); }
 export function prayer() {
-  const c = cfg(), { esc, nf, icon } = C;
+  const c = cfg(), { esc, nf, icon } = C; if (!/prayer$/.test(location.hash)) off = 0;
   const head = `<div class="top"><div><h1>الصلاة</h1><p class="sub">${hasLoc(c) ? esc(c.label || 'موقع مخصّص') : 'حدّد موقعك لعرض المواقيت'}</p></div></div>${tabs('')}`;
   const locBox = `<div class="card" style="margin-top:14px"><b>الموقع</b><p class="sub" style="margin:4px 0 10px">لا نرسل موقعك لأي جهة. يُحفظ على جهازك فقط ويُستخدم لحساب المواقيت والقبلة.</p>
    <button class="btn sm" id="gps">استخدم موقعي الحالي</button><p class="sub" id="gerr" style="color:#b3402f;margin-top:8px"></p>
    <label class="sub" style="display:block;margin:12px 0 6px" for="city">أو اختر مدينة</label><select id="city"><option value="">اختر</option>${CITIES.map((x, i) => `<option value="${i}">${x[0]}</option>`).join('')}</select>
    <details style="margin-top:10px"><summary class="sub">إدخال إحداثيات يدويًا</summary><div class="row" style="margin-top:8px"><input type="text" id="mla" inputmode="decimal" placeholder="خط العرض" aria-label="خط العرض"><input type="text" id="mlo" inputmode="decimal" placeholder="خط الطول" aria-label="خط الطول"><button class="btn sm" id="mset">حفظ</button></div></details></div>`;
   if (!hasLoc(c)) return head + locBox;
-  const t = calc(c), np = nextPrayer();
-  return head + `<section class="hero"><p class="sub">الصلاة القادمة</p><h1 style="font-size:2rem">${np.label} <span id="cd" style="font-size:1.1rem;font-weight:400"></span></h1><p class="sub">${fmt(np.at, c)}</p></section>
+  const dt = dayTimes(), t = calc(c, dayDate()), np = dt.next, al = alerts(), hij = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }), greg = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const title = off === 0 ? 'اليوم' : off === 1 ? 'غدًا' : off === -1 ? 'أمس' : greg.format(dayDate());
+  const IC = { fajr: 'sun', sunrise: 'sun', dhuhr: 'sun', asr: 'sun', maghrib: 'moon', isha: 'moon' };
+  return head + `<section class="hero"><div class="row" style="justify-content:space-between"><p class="sub">الصلاة القادمة</p><small class="sub">${esc(hij.format(new Date()))}</small></div><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:6px"><div><h1 style="font-size:2.2rem">${np.label}</h1><p class="sub">${dt.nextStr}</p></div><div style="text-align:end"><small class="sub">متبقٍّ</small><br><b id="cd" style="font-size:1.5rem;font-variant-numeric:tabular-nums"></b></div></div><div class="bar bar-light" style="margin:14px 0 6px"><i style="width:${dt.frac * 100}%"></i></div><small class="sub">مضى ${nf(Math.round(dt.frac * 100))}٪ من الوقت بين الصلاتين</small></section>
+  <div class="card" style="margin-top:14px;padding:6px 0"><div class="row" style="justify-content:space-between;padding:8px 12px"><button class="icon-btn" id="dprev" aria-label="اليوم السابق">›</button><div style="text-align:center"><b>${title}</b><br><small class="sub">${esc(greg.format(dayDate()))} · ${esc(hij.format(dayDate()))}</small></div><button class="icon-btn" id="dnext" aria-label="اليوم التالي">‹</button></div>
+  ${ORDER.map((k) => { const on = off === 0 && np.name === k; return `<div class="prow${on ? ' on' : ''}"><span class="pic">${icon(IC[k])}</span><span class="grow"><b>${NAMES[k]}</b>${on ? '<br><small style="color:var(--primary)">القادمة</small>' : ''}</span><span style="font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:600">${fmt(t[k], c)}</span>${k !== 'sunrise' ? `<button class="icon-btn" data-bell="${k}" aria-pressed="${al.on && al.m[k] !== 'off'}" aria-label="تنبيه ${NAMES[k]}">${bell(al.on && al.m[k] !== 'off')}</button>` : '<span style="width:44px"></span>'}</div>`; }).join('')}</div>
   <div class="grid" style="margin-top:12px"><div class="card"><small class="sub">منتصف الليل</small><br><b>${dayTimes().mid}</b></div><div class="card"><small class="sub">الثلث الأخير</small><br><b>${dayTimes().third}</b></div></div>
-  <div class="list" style="margin-top:14px">${ORDER.map((k) => `<div class="item" ${np.name === k ? 'style="border-color:var(--gold)"' : ''}><span class="grow"><b>${NAMES[k]}</b></span><span style="font-variant-numeric:tabular-nums">${fmt(t[k], c)}</span></div>`).join('')}</div>
   <p class="sub" style="margin-top:10px">محسوبة بمكتبة Adhan حسب الإحداثيات والطريقة المختارة. قد تختلف دقائق عن تقويم مسجدك المحلي، فاضبطها بالتعديل اليدوي إن لزم.</p>
   ${locBox}
   <h2>إعدادات الحساب</h2><div class="card">
@@ -54,7 +61,10 @@ export function bindPrayer() {
   document.getElementById('city').onchange = (e) => { const x = CITIES[e.target.value]; if (x) setLoc(x[1], x[2], x[0]); };
   document.getElementById('mset').onclick = () => { const la = parseFloat(document.getElementById('mla').value.replace(',', '.')), lo = parseFloat(document.getElementById('mlo').value.replace(',', '.')); if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) { err.textContent = 'إحداثيات غير صالحة.'; return; } setLoc(la, lo, 'موقع مخصّص'); };
   if (!hasLoc(c)) return;
-  const cd = document.getElementById('cd'), np = nextPrayer(); const u = () => { cd.textContent = '· بعد ' + countdown(np.at); if (np.at - Date.now() <= 0) C.route(); }; u(); tick = setInterval(u, 20000);
+  const cd = document.getElementById('cd'), np = nextPrayer(); const u = () => { cd.textContent = countdown(np.at); if (np.at - Date.now() <= 0) C.route(); }; u(); tick = setInterval(u, 20000);
+  document.getElementById('dprev').onclick = () => { off--; C.route(); };
+  document.getElementById('dnext').onclick = () => { off++; C.route(); };
+  document.querySelectorAll('[data-bell]').forEach((b) => b.onclick = async () => { const a = alerts(), k = b.dataset.bell; const on = !(a.on && a.m[k] !== 'off'); a.m = { ...a.m, [k]: on ? 'notify' : 'off' }; if (on) a.on = true; if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); C.DB.set(ALK, a); schedule(); C.route(); });
   document.getElementById('meth').onchange = (e) => { save({ ...cfg(), method: e.target.value }); C.route(); };
   document.querySelectorAll('[data-mad]').forEach((b) => b.onclick = () => { save({ ...cfg(), madhab: b.dataset.mad }); C.route(); });
   document.querySelectorAll('[data-h24]').forEach((b) => b.onclick = () => { save({ ...cfg(), h24: b.dataset.h24 === 'true' }); C.route(); });
@@ -66,14 +76,16 @@ function stopCompass() { if (handler) { removeEventListener('deviceorientationab
 export function qibla() {
   const c = cfg(), { nf, esc } = C;
   if (!hasLoc(c)) return `<div class="top"><div><h1>القبلة</h1></div></div>${tabs('qibla')}<div class="card empty"><p>نحتاج موقعك لحساب اتجاه القبلة.</p><a class="btn" href="#/prayer" style="margin-top:12px">تحديد الموقع</a></div>`;
-  const q = Qibla(new Coordinates(c.lat, c.lon));
+  const q = Qibla(new Coordinates(c.lat, c.lon)), km = dist(c.lat, c.lon, 21.4225, 39.8262), src = c.label === 'موقعي الحالي' ? 'من GPS' : c.label === 'موقع مخصّص' ? 'إحداثيات يدوية' : 'مدينة محددة';
+  const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'], dn = dirs[Math.round(q / 45) % 8];
   return `<div class="top"><div><h1>القبلة</h1><p class="sub">${esc(c.label || 'موقع مخصّص')}</p></div></div>${tabs('qibla')}
-  <div class="card" style="text-align:center"><p class="sub">اتجاه القبلة من الشمال الحقيقي</p><div class="stat">${nf(Math.round(q))}°</div>
-  <div id="cmp" style="position:relative;width:min(70vw,280px);aspect-ratio:1;margin:18px auto;border-radius:50%;border:2px solid var(--line);background:var(--bg)"><span style="position:absolute;top:6px;inset-inline:0;font-size:.8rem;color:var(--muted)">ش</span><div id="dial" style="position:absolute;inset:0;transition:transform .15s linear"><div id="needle" style="position:absolute;inset:0;transform:rotate(${q}deg)"><div style="position:absolute;left:50%;top:10%;width:4px;height:40%;margin-left:-2px;background:var(--gold);border-radius:4px"></div><div style="position:absolute;left:50%;top:6%;margin-left:-9px;width:0;height:0;border-inline:9px solid transparent;border-bottom:14px solid var(--gold)"></div></div></div></div>
-  <p id="hd" class="sub"></p><p id="st" class="sub" style="margin-top:6px">البوصلة غير مفعّلة. الاتجاه الرقمي أعلاه صحيح حتى بدون حساسات.</p>
-  <button class="btn" id="cstart">تفعيل البوصلة</button></div>
-  <div class="card" style="margin-top:14px"><b>معايرة البوصلة</b><p class="sub">حرّك الهاتف على شكل رقم ٨ في الهواء عدة مرات، وابتعد عن المعادن والمغناطيس. ضع الهاتف أفقيًا. الحساسات غير دقيقة داخل المباني أحيانًا، فتحقق من اتجاه المسجد القريب إن لزم.</p></div>`;
+  <div class="card" style="text-align:center"><p id="st" class="sub">${nf(Math.round(q))}° ${dn} من الشمال الحقيقي</p>
+  <div id="cmp" class="cdial"><span class="cmark" aria-hidden="true">▼</span><div id="dial" style="position:absolute;inset:0;transition:transform .15s linear"><span class="cd n">ش</span><span class="cd e">ق</span><span class="cd s">ج</span><span class="cd w">غ</span><div id="needle" style="position:absolute;inset:0;transform:rotate(${q}deg)"><div class="kaaba" aria-label="الكعبة"></div><div style="position:absolute;left:50%;top:15%;width:3px;height:35%;margin-left:-1.5px;background:linear-gradient(var(--gold),transparent);border-radius:3px"></div></div></div><div class="cmid"><b>${nf(Math.round(q))}°</b><small>${dn}</small></div></div>
+  <p id="hd" class="sub"></p><button class="btn" id="cstart">تفعيل البوصلة</button><p class="sub" style="margin-top:8px">ضع الهاتف مستويًا على كفّك بعيدًا عن المعادن، وأدِره حتى تصير الكعبة تحت العلامة في الأعلى. بدون تفعيل البوصلة اتجاه القبلة الرقمي صحيح.</p></div>
+  <div class="grid" style="margin-top:12px"><div class="card"><small class="sub">اتجاه القبلة</small><br><b>${nf(Math.round(q))}°</b><br><small class="sub">${dn}</small></div><div class="card"><small class="sub">المسافة إلى الكعبة</small><br><b>${nf(Math.round(km).toLocaleString('en'))} كم</b><br><small class="sub">بخط مستقيم</small></div><div class="card"><small class="sub">موقعك</small><br><b>${esc(c.label || 'موقع مخصّص')}</b><br><small class="sub">${src}</small></div><div class="card"><small class="sub">دقة البوصلة</small><br><b id="acc">غير مفعّلة</b><br><small class="sub">تظهر بعد التفعيل</small></div></div>
+  <div class="card" style="margin-top:14px"><b>معايرة البوصلة</b><p class="sub">حرّك الهاتف على شكل رقم ٨ في الهواء عدة مرات، وابتعد عن المعادن والمغناطيس. الحساسات غير دقيقة داخل المباني أحيانًا، فتحقق من اتجاه المسجد القريب إن لزم.</p></div>`;
 }
+const dist = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(x)); };
 export function bindQibla() {
   const c = cfg(); if (!hasLoc(c)) return;
   const q = Qibla(new Coordinates(c.lat, c.lon)), st = document.getElementById('st'), hd = document.getElementById('hd'), dial = document.getElementById('dial');
@@ -89,7 +101,7 @@ export function bindQibla() {
       got = true; dial.style.transform = `rotate(${-h}deg)`;
       const diff = Math.abs(((q - h + 540) % 360) - 180);
       hd.textContent = `اتجاه هاتفك: ${C.nf(Math.round(h))}°`;
-      st.textContent = warn ? 'تحذير: دقة الحساس ضعيفة، عايِر البوصلة قبل الاعتماد عليها.' : diff < 5 ? 'أنت متجه نحو القبلة ✓' : 'أدر الهاتف حتى تتجه السهم الذهبي لأعلى';
+      document.getElementById('acc').textContent = warn ? 'ضعيفة' : 'جيدة'; st.textContent = warn ? 'تحذير: دقة الحساس ضعيفة، عايِر البوصلة قبل الاعتماد عليها.' : diff < 5 ? 'أنت متجه نحو القبلة ✓' : 'أدر الهاتف حتى تصير الكعبة تحت العلامة';
       if (diff < 5 && !warn) navigator.vibrate?.(8);
     };
     addEventListener('deviceorientationabsolute', handler, true); addEventListener('deviceorientation', handler, true); document.getElementById('cstart').hidden = true;
@@ -107,16 +119,59 @@ export function dayTimes() {
 }
 export const placeLabel = () => cfg().label || '';
 export function tabs(cur) {
-  return `<div class="chips" style="margin-bottom:14px;justify-content:flex-start">${[['', 'المواقيت'], ['qibla', 'القبلة'], ['track', 'المتابعة']].map(([k, l]) => `<a class="chip" href="#/prayer${k ? '/' + k : ''}" aria-pressed="${cur === k}">${l}</a>`).join('')}</div>`;
+  return `<div class="chips" style="margin-bottom:14px;justify-content:flex-start">${[['', 'المواقيت'], ['adhan', 'التنبيهات'], ['qibla', 'القبلة'], ['track', 'المتابعة']].map(([k, l]) => `<a class="chip" href="#/prayer${k ? '/' + k : ''}" aria-pressed="${cur === k}">${l}</a>`).join('')}</div>`;
 }
 const FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const jam = (d) => C.DB.get('pjam:' + d, []);
+function stats() {
+  const { DB } = C; let cur = 0, best = 0, run = 0, tot = 0, days = 0;
+  for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); const n = DB.get('ptrack:' + DB.dayKey(d), []).length; if (n === 5) { run++; best = Math.max(best, run); if (i === cur) cur++; } else { run = 0; if (i === 0 && n < 5) cur = 0; } if (i < 30) { tot += n; days++; } }
+  // current streak: consecutive full days ending today or yesterday
+  let st = 0; for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); const n = DB.get('ptrack:' + DB.dayKey(d), []).length; if (n === 5) st++; else if (i === 0) continue; else break; }
+  return { st, best, pct: Math.round(tot / (days * 5) * 100) };
+}
 export function track() {
-  const { nf, DB } = C, day = C.today(), cur = DB.get('ptrack:' + day, []);
+  const { nf, DB, icon } = C, day = C.today(), cur = DB.get('ptrack:' + day, []), jm = jam(day), c = cfg(), now = new Date(), t = hasLoc(c) ? calc(c, now) : null;
   const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([DB.dayKey(d), new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(d)]); }
+  const due = FIVE.find((k) => !cur.includes(k) && (!t || t[k] <= now)) || FIVE.find((k) => !cur.includes(k)), S = stats();
   return `<div class="top"><div><h1>متابعة الصلاة</h1><p class="sub">سجّل ما صلّيته اليوم. يُحفظ على جهازك فقط.</p></div></div>${tabs('track')}
-  <div class="list">${FIVE.map((k) => `<button class="item" data-p="${k}" aria-pressed="${cur.includes(k)}"><span class="grow" style="text-align:start"><b>${NAMES[k]}</b></span><span class="chip" aria-hidden="true">${cur.includes(k) ? '✓ تمت' : 'لم تُسجَّل'}</span></button>`).join('')}</div>
-  <h2>آخر ٧ أيام</h2><div class="card"><div class="week">${days.map(([k, w], i) => { const n = DB.get('ptrack:' + k, []).length; return `<div class="${i === 6 ? 'today' : ''}"><i style="height:${n / 5 * 100}%"></i>${nf(n)}<br>${w}</div>`; }).join('')}</div></div>`;
+  <div class="card hero-lite"><p class="sub">يومك مع الصلاة</p><h1 style="font-size:1.8rem">${nf(cur.length)} من ${nf(5)} صلوات</h1>
+  <div class="pcircles">${FIVE.map((k) => `<button data-p="${k}" class="pc${cur.includes(k) ? ' done' : ''}${jm.includes(k) ? ' jam' : ''}" aria-pressed="${cur.includes(k)}" aria-label="${NAMES[k]}">${cur.includes(k) ? '✓' : ''}<small>${NAMES[k]}</small>${t ? `<em>${fmt(t[k], c)}</em>` : ''}</button>`).join('')}</div>
+  ${due ? `<div class="row" style="gap:8px;margin-top:14px"><button class="btn" id="pdone" data-k="${due}" style="flex:1">صلّيت ${NAMES[due]}</button><button class="btn ghost" id="pjam" data-k="${due}">في جماعة</button></div>` : '<p style="margin-top:12px"><b>أتممت صلوات اليوم. تقبّل الله منك.</b></p>'}
+  <div class="week" style="height:90px;margin-top:16px">${days.map(([k, w], i) => { const n = DB.get('ptrack:' + k, []).length; return `<div class="${i === 6 ? 'today' : ''}"><span class="pdots">${[1, 2, 3, 4, 5].map((x) => `<b class="${x <= n ? 'on' : ''}"></b>`).join('')}</span>${w}</div>`; }).join('')}</div></div>
+  <div class="grid" style="margin-top:12px"><div class="card"><small class="sub">السلسلة الحالية</small><br><b style="font-size:1.4rem">${nf(S.st)} يوم</b></div><div class="card"><small class="sub">أطول سلسلة</small><br><b style="font-size:1.4rem">${nf(S.best)} يوم</b></div></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><div><small class="sub">المحافظة آخر ٣٠ يومًا</small><br><b style="font-size:1.4rem">${nf(S.pct)}٪</b></div><small class="sub">نسبة الصلوات المسجّلة</small></div><div class="bar" style="margin-top:8px"><i style="width:${S.pct}%"></i></div></div>`;
 }
 export function bindTrack() {
-  document.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { const day = C.today(), cur = C.DB.get('ptrack:' + day, []), k = b.dataset.p; C.DB.set('ptrack:' + day, cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]); C.markActive(); C.route(); });
+  const day = C.today(), DB = C.DB, mark = (k, j) => { const cur = DB.get('ptrack:' + day, []); if (!cur.includes(k)) DB.set('ptrack:' + day, [...cur, k]); if (j) { const x = jam(day); if (!x.includes(k)) DB.set('pjam:' + day, [...x, k]); } C.markActive(); C.route(); };
+  document.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { const cur = DB.get('ptrack:' + day, []), k = b.dataset.p; DB.set('ptrack:' + day, cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]); if (cur.includes(k)) DB.set('pjam:' + day, jam(day).filter((x) => x !== k)); C.markActive(); C.route(); });
+  document.getElementById('pdone')?.addEventListener('click', (e) => mark(e.currentTarget.dataset.k, false));
+  document.getElementById('pjam')?.addEventListener('click', (e) => mark(e.currentTarget.dataset.k, true));
+}
+
+/* ---- alerts tab and scheduler (notifications only fire while the app is open or running) ---- */
+export function adhan() {
+  const c = cfg(), { esc } = C, a = alerts(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  if (!hasLoc(c)) return `<div class="top"><div><h1>التنبيهات</h1></div></div>${tabs('adhan')}<div class="card empty"><p>حدّد موقعك أولًا لضبط تنبيهات الصلاة.</p><a class="btn" href="#/prayer" style="margin-top:12px">تحديد الموقع</a></div>`;
+  return `<div class="top"><div><h1>تنبيهات الصلاة</h1><p class="sub">${esc(c.label || 'موقع مخصّص')}</p></div></div>${tabs('adhan')}
+  <div class="hero"><div class="row" style="justify-content:space-between"><div><h1 style="font-size:1.6rem">تنبيه وقت الصلاة</h1><p class="sub">${a.on ? 'مفعّل لكل صلاة اخترتها' : 'متوقف'}</p></div><button class="icon-btn" id="amaster" role="switch" aria-checked="${a.on}" aria-label="تفعيل التنبيهات" style="font-size:1.4rem">${bell(a.on)}</button></div></div>
+  ${perm === 'denied' ? '<div class="card" style="margin-top:12px">إذن الإشعارات مرفوض من إعدادات المتصفح. فعّله ليصلك التنبيه، وإلا ستظهر رسالة داخل التطبيق فقط.</div>' : perm === 'unsupported' ? '<div class="card" style="margin-top:12px">متصفحك لا يدعم الإشعارات. ستظهر رسالة داخل التطبيق وهو مفتوح.</div>' : ''}
+  <h2>كيف يصلك التنبيه</h2><div class="list">${FIVE.map((k) => `<div class="item" style="flex-wrap:wrap"><span class="grow"><b>${NAMES[k]}</b></span><div class="seg" role="group">${[['notify', 'إشعار'], ['off', 'بدون']].map(([v, l]) => `<button data-am="${k}" data-v="${v}" aria-pressed="${a.m[k] === v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <p class="sub" style="margin-top:12px">صدق في الوصف: الإشعار يعمل وقت الصلاة طالما التطبيق مفتوح أو يعمل في الخلفية. المتصفح لا يسمح بتنبيه والتطبيق مغلق تمامًا. في نسخة الأندرويد (APK) سنضيف تنبيهات النظام الأصلية. صوت الأذان الكامل والمنبّه لم نضفهما بعد لعدم توفر مصدر صوتي موثوق ومجاني للأذان.</p>
+  ${perm === 'default' ? '<button class="btn" id="aperm" style="margin-top:12px">السماح بالإشعارات</button>' : ''}`;
+}
+export function bindAdhan() {
+  const set = (fn) => { const a = alerts(); fn(a); C.DB.set(ALK, a); schedule(); C.route(); };
+  document.getElementById('amaster')?.addEventListener('click', async () => { if (!alerts().on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); set((a) => { a.on = !a.on; }); });
+  document.querySelectorAll('[data-am]').forEach((b) => b.onclick = () => set((a) => { a.m = { ...a.m, [b.dataset.am]: b.dataset.v }; if (b.dataset.v === 'notify') a.on = true; }));
+  document.getElementById('aperm')?.addEventListener('click', async () => { await Notification.requestPermission(); C.route(); });
+}
+let ptimers = [];
+export function schedule() {
+  ptimers.forEach(clearTimeout); ptimers = [];
+  const c = cfg(), a = alerts(); if (!hasLoc(c) || !a.on) return;
+  for (const dOff of [0, 1]) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
+    FIVE.forEach((k) => { if (a.m[k] === 'off') return; const ms = t[k] - Date.now(); if (ms < 0 || ms > 2147000000) return;
+      ptimers.push(setTimeout(async () => { const label = `حان وقت صلاة ${NAMES[k]}`;
+        if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: fmt(t[k], c), icon: 'icons/icon-192.png', tag: 'pr-' + k, lang: 'ar', dir: 'rtl', data: { link: '/prayer' } }; reg ? reg.showNotification(label, o) : new Notification(label, o); } else C.toast(label); schedule(); }, ms)); }); }
 }
