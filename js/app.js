@@ -13,6 +13,11 @@ import * as Learn from './learn.js';
 import * as Account from './account.js';
 import { BUILD } from './version.js';
 const $ = (s, r = document) => r.querySelector(s);
+const nowAdhkarId = (hr) => {
+  const dt = Prayer.dayTimes(); if (!dt) return hr >= 4 && hr < 11 ? 'morning' : hr >= 15 && hr < 20 ? 'evening' : hr >= 21 || hr < 4 ? 'sleep' : 'after-prayer';
+  const n = Date.now(), at = (k) => +dt.list.find((x) => x.k === k).at;
+  if (n < at('fajr')) return 'sleep'; if (n < at('dhuhr')) return 'morning'; if (n < at('asr')) return 'after-prayer'; if (n < at('isha')) return 'evening'; return 'sleep';
+};
 const greeting = () => {
   const now = Date.now(), dt = Prayer.dayTimes(), h = new Date().getHours();
   if (!dt) return h < 12 ? 'صباح الخير' : 'مساء الخير';
@@ -113,7 +118,7 @@ async function Home() {
   try { await Quran.load(); } catch {}
   const cats = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
   const hr = new Date().getHours(), name = DB.get('name', '');
-  const nowId = hr >= 4 && hr < 11 ? 'morning' : hr >= 15 && hr < 20 ? 'evening' : hr >= 21 || hr < 4 ? 'sleep' : 'after-prayer';
+  const nowId = nowAdhkarId(hr);
   const timed = nowId !== 'after-prayer';
   const goalCats = ['morning', 'evening', 'sleep']; let d = 0, t = 0; goalCats.forEach((c) => { const [a, b] = catDone(c); d += a; t += b; });
   const PIC = { fajr: 'sunrise', sunrise: 'sun', dhuhr: 'sun', asr: 'sun', maghrib: 'sunset', isha: 'moon' };
@@ -122,7 +127,7 @@ async function Home() {
   const cid = ap ? 'after-prayer' : nowId;
   const iq = Prayer.iqamaMin(), ia = dt && iq > 0 ? dt.list.find((x) => x.k !== 'sunrise' && Date.now() - x.at.getTime() >= 0 && Date.now() - x.at.getTime() < iq * 60000) : null, iat = ia ? new Date(ia.at.getTime() + iq * 60000) : null;
   let prayerCard;
-  if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${ia ? `<p class="sub plab">${icon('sun')}الصلاة قائمة بعد</p><div class="pnrow"><h1 class="pname">إقامة ${ia.label}</h1><span class="ptime">${Prayer.fmtAt(iat)}</span></div>` : `<p class="sub plab">${icon(PIC[dt.next.name] || 'sun')}الصلاة القادمة</p><div class="pnrow"><h1 class="pname">${dt.next.label}</h1><span class="ptime">${dt.nextStr}</span></div>`}</div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${(ia ? iat : dt.next.at).getTime()}">${Prayer.countdown(ia ? iat : dt.next.at)}</b></div></div>${ia ? `<div class="bar bar-light" style="margin:16px 0 6px"><i style="width:${Math.min(100, (Date.now() - ia.at.getTime()) / (iq * 600))}%"></i></div><p class="sub" style="font-size:.74rem;margin:0 0 10px">الإقامة بعد الأذان بـ ${nf(iq)} دقيقة (حسب إعدادك)</p>` : `<div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div>`}<div class="ptimes">${five.map((x) => `<div class="${x.k === (ia ? ia.k : dt.next.name) ? 'on' : ''}">${icon(PIC[x.k] || 'sun')}<small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div><div class="psec"><span>${icon('sun')}<em>الضحى</em> <b>${new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: !Prayer.cfg().h24 }).format(new Date(five.find((x) => x.k === 'sunrise').at.getTime() + 15 * 60000))}</b></span><span>${icon('moon')}<em>منتصف الليل</em> <b>${dt.mid}</b></span><span>${icon('star')}<em>الثلث الأخير</em> <b>${dt.third}</b></span></div></a>`; }
+  if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${ia ? `<p class="sub plab">${icon('sun')}الصلاة قائمة بعد</p><div class="pnrow"><h1 class="pname">إقامة ${ia.label}</h1><span class="ptime">${Prayer.fmtAt(iat)}</span></div>` : `<p class="sub plab">${icon(PIC[dt.next.name] || 'sun')}الصلاة القادمة</p><div class="pnrow"><h1 class="pname">${dt.next.label}</h1><span class="ptime">${dt.nextStr}</span></div>`}</div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${(ia ? iat : dt.next.at).getTime()}">${Prayer.countdown(ia ? iat : dt.next.at)}</b></div></div>${ia ? `<div class="bar bar-light" style="margin:16px 0 6px"><i style="width:${Math.min(100, (Date.now() - ia.at.getTime()) / (iq * 600))}%"></i></div><p class="sub" style="font-size:.74rem;margin:0 0 10px">الإقامة بعد الأذان بـ ${nf(iq)} دقيقة (حسب إعدادك)</p>` : `<div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div>`}<div class="ptimes">${five.map((x) => `<div class="${x.k === (ia ? ia.k : dt.next.name) ? 'on' : ''}">${icon(PIC[x.k] || 'sun')}<small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div></a>`; }
   else prayerCard = `<a class="hero pray" href="#/prayer"><p class="sub">مواقيت الصلاة</p><h1 style="font-size:1.4rem;margin:4px 0 8px">حدّد موقعك لعرض الصلاة القادمة</h1><span class="chip-lite">تحديد الموقع</span></a>`;
   const mp = Cal.moon();
   const moonCard = `<a class="card moon" href="#/calendar"><div class="grow"><b class="hd">${nf(tp.d)} ${tp.month} ${nf(tp.y).replace(/[٬,]/g, "")}</b><span class="meta gold">${rm.now ? 'اليوم ' + nf(rm.day) + ' من رمضان' : ne ? esc(ne.label) + ' بعد ' + nf(ne.days) + ' يوم (تقديري)' : ''}</span><span class="meta hnote">بتقويم أم القرى، وقد يختلف عن الرسمي في مصر بيوم</span></div><span class="mglyph" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--mdark)"/><path d="${mp.path}" fill="var(--mlight)"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg></span><div class="mtxt"><b>${mp.name}</b><span class="meta">المضيء ${nf(Math.round(mp.illum * 100))}٪ (تقريبي)</span></div><span class="mchev" aria-hidden="true">${icon('back')}</span></a>`;
@@ -170,7 +175,7 @@ function bindHome() {
 
 function Adhkar(q = '') {
   const cats = DATA.categories.filter((c) => c.count), hr = new Date().getHours();
-  const nowId = hr >= 4 && hr < 11 ? 'morning' : hr >= 15 && hr < 20 ? 'evening' : hr >= 21 || hr < 4 ? 'sleep' : 'after-prayer', nc = DATA.categories.find((c) => c.id === nowId), [nd, nt] = catDone(nowId);
+  const nowId = nowAdhkarId(hr), nc = DATA.categories.find((c) => c.id === nowId), [nd, nt] = catDone(nowId);
   const chips = [['/tasbeeh', 'المسبحة', 'beads'], ['/favorites', 'المفضلة', 'fav'], ['/reminders', 'التذكيرات', 'clock'], ['/duas', 'الأدعية', 'heart']];
   return `<div class="top"><div><h1>الأذكار</h1><p class="sub">${nf(DATA.items.length)} ذكرًا من حصن المسلم</p></div></div>
   <a class="hero now-hero" href="#/adhkar/${nowId}"><span class="play">${icon('play')}</span><div style="flex:1"><small>${nowId === 'after-prayer' ? 'اقتراح' : 'الآن وقت'}</small><h1 style="font-size:1.35rem">${nc.title}</h1><p class="sub">${nf(nd)} من ${nf(nt)} اليوم</p></div></a>

@@ -753,3 +753,10 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .vt .vtg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .vt .vtg span{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 10%,transparent);text-align:center}
 .vt .vtg small{opacity:.75;font-size:.78rem}.vt .vtg b{font-size:.95rem}
+.hero.pray{padding-block:24px 22px!important}
+.hero.pray{padding-block:31px 29px!important}
+.qcard{padding:14px 12px}.qcard .qhead{margin-bottom:6px}
+.qcard .qgrid{gap:10px 4px!important}.qcard .qgrid a{gap:5px!important;font-size:.76rem!important}
+.qcard .qi{width:46px!important;height:46px!important;border-radius:15px!important}.qcard .qi svg{width:22px;height:22px}
+.grid>.card.now,.mooncard,.qcard{border-radius:24px}.grid>.card.now{min-height:112px;align-content:center}
+.mooncard{margin-inline:0}
