@@ -1,4 +1,5 @@
 import * as DB from './db.js';
+import { NAVIC } from './navicons.js';
 import { icon } from './icons.js';
 import * as Quran from './quran.js';
 import * as Prayer from './prayer.js';
@@ -48,15 +49,16 @@ function applyPrefs() {
 
 const ctx = { today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
 [Quran, Prayer, Cal, Extra].forEach((m) => m.init(ctx));
-function leaveAll() { Quran.leave(); Prayer.leave(); }
+function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
-const NAV = [['/quran', 'القرآن', 'quran'], ['/prayer', 'الصلاة', 'clock'], ['/', 'الرئيسية', 'home'], ['/adhkar', 'الأذكار', 'book'], ['/more', 'المزيد', 'more']];
+const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'الصلاة', 'prayer'], ['/', 'الرئيسية', 'home'], ['/adhkar', 'الأذكار', 'adhkar'], ['/more', 'المزيد', 'more']];
+const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
   const moreSet = ['/tasbeeh', '/favorites', '/stats', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/more'];
   $('#nav').innerHTML = `<div class="brand">أذكاري</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
-    return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${icon(i)}<span>${l}</span></a>`;
+    return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
   }).join('');
 }
 
@@ -93,25 +95,29 @@ async function Home() {
   const goalCats = ['morning', 'evening', 'sleep']; let d = 0, t = 0; goalCats.forEach((c) => { const [a, b] = catDone(c); d += a; t += b; });
   const dt = Prayer.dayTimes(), nx = Prayer.nextPrayer(), ne = Cal.nextEvent(), tp = Cal.todayParts(), rm = Cal.ramadan();
   let prayerCard;
-  if (dt) prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between"><div><p class="sub">الصلاة القادمة · ${esc(dt.label || '')}</p><h1 style="font-size:2.1rem">${dt.next.label} <small style="font-size:1rem;font-weight:400">${dt.nextStr}</small></h1></div><div class="chip-lite">متبقٍّ ${Prayer.countdown(dt.next.at)}</div></div><div class="bar bar-light" style="margin:14px 0"><i style="width:${dt.frac * 100}%"></i></div><div class="ptimes">${dt.list.map((x) => `<div class="${x.k === dt.next.name ? 'on' : ''}"><small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div></a>`;
+  if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="sub">الصلاة القادمة${dt.label ? ' · ' + esc(dt.label) : ''}</p><h1 class="pname">${dt.next.label}</h1><div class="ptime">${dt.nextStr}</div></div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${dt.next.at.getTime()}">${Prayer.countdown(dt.next.at)}</b></div></div><div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div><div class="ptimes">${five.map((x) => `<div class="${x.k === dt.next.name ? 'on' : ''}"><small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div><div class="psec"><span>منتصف الليل <b>${dt.mid}</b></span><span>الثلث الأخير <b>${dt.third}</b></span></div></a>`; }
   else prayerCard = `<a class="hero pray" href="#/prayer"><p class="sub">مواقيت الصلاة</p><h1 style="font-size:1.4rem;margin:4px 0 8px">حدّد موقعك لعرض الصلاة القادمة</h1><span class="chip-lite">تحديد الموقع</span></a>`;
+  const mp = Cal.moon();
+  const moonCard = `<a class="card moon" href="#/calendar"><span class="mglyph" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--mdark)"/><path d="${mp.path}" fill="var(--mlight)"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg></span><div class="grow"><small class="gold">القمر الآن (حساب فلكي تقريبي)</small><b>${mp.name}</b><span class="meta">عمر القمر ${nf(Math.floor(mp.age))} يومًا · المضيء ${nf(Math.round(mp.illum * 100))}٪</span></div></a>`;
   const pool = DATA.items.filter((i) => ['morning', 'evening', 'after-prayer', 'sleep', 'istighfar', 'karb', 'distress'].includes(i.categoryId) && i.repeatCount <= 3 && i.arabicText.length < 260);
   if (momentIdx === null) momentIdx = Math.floor(Math.random() * pool.length);
   const mo = pool[momentIdx % pool.length], vod = Quran.verseOfDay();
   const last = Quran.lastPos(), rc = Quran.readCount();
   const quick = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear']];
-  return `<div class="home-head"><div><h1 style="font-size:1.5rem">${esc(hijri())}</h1><p class="sub">${esc(greg())}${name ? ' · ' + esc(name) : ''}</p></div>${Prayer.placeLabel() ? `<a class="chip-lite dim" href="#/prayer">${esc(Prayer.placeLabel())}</a>` : ''}</div>
+  return `<div class="home-head"><div><h1 style="font-size:1.5rem">${esc(hijri())}</h1><p class="sub">${esc(greg())}${name ? ' · ' + esc(name) : ''}</p><p class="sub hnote">التاريخ الهجري بتقويم أم القرى، وقد يختلف عن التاريخ الرسمي في مصر بيوم.</p></div>${Prayer.placeLabel() ? `<a class="chip-lite dim" href="#/prayer">${esc(Prayer.placeLabel())}</a>` : ''}</div>
   <div class="search-box">${icon('search')}<input type="search" id="hq" placeholder="ابحث في الأذكار والسور" aria-label="بحث"></div><div id="hres"></div>
   <div id="hmain">${prayerCard}
   <div class="grid" style="margin-top:12px"><a class="card now" href="#/adhkar/${nowId}"><small class="gold">${timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[nowId].title)}</b><span class="meta">${nf(catDone(nowId)[0])} / ${nf(cats[nowId].count)} اليوم</span><span class="bar"><i style="width:${cats[nowId].count ? catDone(nowId)[0] / cats[nowId].count * 100 : 0}%"></i></span></a>
   <a class="card now" href="#/calendar"><small class="gold">${rm.now ? 'رمضان' : ne ? 'المناسبة القادمة' : 'التقويم'}</small><b>${nf(tp.d)} ${tp.month} ${nf(tp.y)}</b><span class="meta">${rm.now ? 'اليوم ' + nf(rm.day) + ' من رمضان' : ne ? esc(ne.label) + ' بعد ' + nf(ne.days) + ' يوم (تقديري)' : ''}</span></a></div>
   <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>
-  <h2>وصول سريع</h2><div class="qgrid">${quick.map(([h, l, i]) => `<a href="#${h}"><span class="qi">${icon(i)}</span><small>${l}</small></a>`).join('')}</div>
+  <div style="margin-top:12px">${moonCard}</div>
+  <h2>وصول سريع</h2><div class="qgrid">${quick.map(([h, l, i], k) => `<a href="#${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div>
   <div class="grid" style="margin-top:12px"><a class="card tile" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}">${icon('quran')}<b>${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</b><span class="meta">${last ? 'سورة ' + esc(Quran.surahName(last.s)) + ' · ' + nf(last.v) : 'من سورة الفاتحة'}</span></a><a class="card tile" href="#/quran">${icon('book')}<b>الختمة</b><span class="meta">${nf(rc)} من ${nf(6236)} آية</span><span class="bar"><i style="width:${rc / 6236 * 100}%"></i></span></a></div>
   <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>آية اليوم</b><span class="chip-lite dim">${esc(vod.name)} · ${nf(vod.v)}</span></div><p class="zekr" style="margin:12px 0;font-size:1.5rem;line-height:2.1">${esc(vod.text)}</p><div class="reader-actions" style="margin:0"><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}">في المصحف</a><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}/play">استمع</a></div></div>
   <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>ذكر اللحظة</b>${mo.repeatCount > 1 ? `<span class="chip-lite dim">${nf(mo.repeatCount)} مرات</span>` : ''}</div><p class="zekr" style="margin:12px 0;font-size:1.3rem;line-height:2.1">${esc(mo.arabicText)}</p>${mo.source ? `<p class="src" style="margin:0 0 10px">${esc(mo.source)}</p>` : ''}<div class="reader-actions" style="margin:0"><button class="btn ghost sm" id="another">ذكر آخر</button><a class="btn ghost sm" href="#/adhkar/${mo.categoryId}/${mo.order - 1}">افتحه</a></div></div></div>`;
 }
 function bindHome() {
+  const cd = $('#pcd'); if (cd) { const iv = setInterval(() => { const e = $('#pcd'); if (!e) return clearInterval(iv); e.textContent = Prayer.countdown(new Date(+e.dataset.at)); }, 20000); }
   $('#another')?.addEventListener('click', () => { momentIdx = (momentIdx ?? 0) + 1 + Math.floor(Math.random() * 5); route(); });
   const q = $('#hq'); if (!q) return;
   q.oninput = async () => {
@@ -147,49 +153,61 @@ function bindSearch() {
   };
 }
 
+const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const RI = { minus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>'), plus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>'), speed: SV('<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/>'), auto: SV('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'), listen: SV('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'), play: SV('<path d="M7 4l13 8-13 8z"/>'), stop: SV('<rect x="6" y="6" width="12" height="12" rx="2"/>'), more: SV('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'), star: SV('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'), medal: SV('<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>'), list: SV('<path d="M4 6h16M4 12h16M4 18h10"/>') };
+let ttsVoice = null, ttsTok = 0, playAll = false;
+const ttsOk = () => { if (!('speechSynthesis' in window)) return false; const v = speechSynthesis.getVoices(); ttsVoice = v.find((x) => /^ar/i.test(x.lang)) || null; return !!ttsVoice; };
 function Reader(cid, idx) {
   const cat = DATA.categories.find((c) => c.id === cid); if (!cat) return NotFound();
   const list = catItems(cid); idx = Math.min(Math.max(+idx || 0, 0), list.length - 1);
-  const it = list[idx], c = cnt(it.id), done = c >= it.repeatCount;
+  const it = list[idx], c = cnt(it.id), done = c >= it.repeatCount, auto = DB.get('rauto', true), tts = ttsOk();
   pushRecent(cid);
-  const [dd, tt] = catDone(cid);
-  return `<div class="top"><div><a class="sub" href="#/adhkar">${icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} الأذكار</a><h1>${cat.title}</h1><p class="sub">${nf(idx + 1)} من ${nf(list.length)} · أُنجز ${nf(dd)} من ${nf(tt)} اليوم</p></div>
-  <div class="row" style="gap:6px"><button class="icon-btn" id="fsm" aria-label="حجم الخط">أ</button></div></div>
-  <article class="card">${it.sub ? `<p class="sub" style="text-align:center;margin-bottom:8px">${esc(it.sub)}</p>` : ''}<p class="zekr">${esc(it.arabicText)}</p>
-  ${it.source ? `<p class="src">المصدر: ${esc(it.source)}</p>` : ''}
-  ${it.explanation ? `<div class="virtue"><b>الفضل:</b> ${esc(it.explanation)}</div>` : ''}
-  <div style="display:flex;justify-content:center"><button class="counter ${done ? 'done' : ''}" id="cnt" aria-label="عدّاد، اضغط للعد"><b>${nf(c)}</b><small>من ${nf(it.repeatCount)}</small></button></div>
-  <div class="reader-actions">
-   <button class="icon-btn" id="fav" aria-pressed="${favs().includes(it.id)}" aria-label="مفضلة">${icon('fav')}</button>
-   <button class="icon-btn" id="copy" aria-label="نسخ">${icon('copy')}</button>
-   <button class="icon-btn" id="share" aria-label="مشاركة">${icon('share')}</button>
-   <button class="icon-btn" id="note" aria-pressed="${!!Extra.note(it.id)}" aria-label="مذكرة">✎</button>
-   <button class="icon-btn" id="colb" aria-label="إضافة إلى مجموعة">+</button>
-   <button class="icon-btn" id="reset" aria-label="إعادة العدّاد">${icon('reset')}</button></div>
-  ${Extra.note(it.id) ? `<div class="virtue"><b>مذكرتي:</b> ${esc(Extra.note(it.id))}</div>` : ''}</article>
-  <div class="pager"><a class="btn ghost sm" ${idx ? `href="#/adhkar/${cid}/${idx - 1}"` : 'aria-disabled="true" style="opacity:.4;pointer-events:none"'}>السابق</a><a class="btn sm" ${idx < list.length - 1 ? `href="#/adhkar/${cid}/${idx + 1}"` : `href="#/adhkar"`}>${idx < list.length - 1 ? 'التالي' : 'إنهاء'}</a></div>`;
+  const rep = it.repeatCount > 1 ? `${nf(it.repeatCount)} مرات` : 'مرة';
+  return `<div class="rhead"><a class="icon-btn" href="#/adhkar" aria-label="رجوع">${icon('fwd').replace('<svg', '<svg style="transform:scaleX(-1)"')}</a><h1>${esc(cat.title)}</h1><button class="icon-btn" id="more" aria-label="المزيد">${RI.more}</button></div>
+  <div class="rprog"><button class="rjump" id="jump" aria-label="الانتقال إلى ذكر">${RI.list}<b>${nf(idx + 1)} من ${nf(list.length)}</b></button>${tts ? `<button class="chip rplay" id="pall" aria-pressed="${playAll}">${playAll ? RI.stop : RI.play} <span>${playAll ? 'إيقاف' : 'تشغيل الكل'}</span></button>` : ''}<div class="rbar"><i style="width:${(idx + 1) / list.length * 100}%"></i></div></div>
+  <div class="rtool" role="toolbar" aria-label="أدوات الذكر"><button id="fdn" aria-label="تصغير الخط">${RI.minus}<small>تصغير</small></button><button id="fup" aria-label="تكبير الخط">${RI.plus}<small>تكبير</small></button>${tts ? `<button id="rate" aria-label="سرعة القراءة">${RI.speed}<small id="ratel">${nf(DB.get('trate', 1))}×</small></button>` : ''}<button id="auto" aria-pressed="${auto}" aria-label="الانتقال التلقائي">${RI.auto}<small>تلقائي</small></button></div>
+  <article class="card rcard"><div class="rtags"><span class="rtag">${RI.auto.replace('<svg', '<svg width="14" height="14"')} ${rep}</span>${it.explanation ? `<button class="rtag fadl" id="fadl">${RI.star.replace('<svg', '<svg width="14" height="14"')} فضله</button>` : ''}<span class="grow"></span>${tts ? `<button class="icon-btn sm" id="listen" aria-label="استمع بصوت الجهاز">${RI.listen}</button>` : ''}<button class="icon-btn sm" id="share" aria-label="مشاركة">${icon('share')}</button></div>
+  <div class="rbody" id="rbody">${it.sub ? `<p class="rsub">${esc(it.sub)}</p>` : ''}<p class="zekr" id="ztxt">${esc(it.arabicText)}</p>${it.source ? `<p class="src">المصدر: ${esc(it.source)}</p>` : ''}${Extra.note(it.id) ? `<div class="virtue"><b>مذكرتي:</b> ${esc(Extra.note(it.id))}</div>` : ''}</div>
+  ${it.explanation ? `<div class="rfadl"><span class="rmed">${RI.medal}</span><div><b>فضل الذكر</b><p>${esc(it.explanation)}</p></div></div>` : ''}</article>
+  <div class="mbar rbar2" role="toolbar"><a class="mb" ${idx ? `href="#/adhkar/${cid}/${idx - 1}"` : 'aria-disabled="true" style="opacity:.3;pointer-events:none"'} aria-label="السابق">${icon('fwd')}</a><button class="mb" id="fav" aria-pressed="${favs().includes(it.id)}" aria-label="مفضلة">${icon('fav')}</button>
+   <button class="counter ${done ? 'done' : ''}" id="cnt" aria-label="عدّاد، اضغط للعد"><b>${nf(c)}</b><small>من ${nf(it.repeatCount)}</small></button>
+   <button class="mb" id="reset" aria-label="إعادة العدّاد">${icon('reset')}</button><a class="mb" ${idx < list.length - 1 ? `href="#/adhkar/${cid}/${idx + 1}"` : 'href="#/adhkar"'} aria-label="${idx < list.length - 1 ? 'التالي' : 'إنهاء'}">${icon('fwd').replace('<svg', '<svg style="transform:scaleX(-1)"')}</a><a class="mb home" href="#/" aria-label="الرئيسية">${icon('home')}</a></div>`;
 }
 function bindReader(cid, idx) {
   const list = catItems(cid); idx = Math.min(Math.max(+idx || 0, 0), list.length - 1); const it = list[idx]; if (!it) return;
+  document.body.classList.add('mushaf');
   const b = $('#cnt'), set = (n) => { DB.set(`c:${today()}:${it.id}`, n); };
+  const go = (n) => { if (location.hash.startsWith(`#/adhkar/${cid}`)) location.hash = `#/adhkar/${cid}/${n}`; };
+  // fixed card: shrink the text until it fits, scroll as a fallback
+  const fit = () => { const body = $('#rbody'), z = $('#ztxt'); if (!body || !z) return; const base = DB.get('fs', 1.6); let f = base; z.style.fontSize = f + 'rem'; while (body.scrollHeight > body.clientHeight + 2 && f > 1.05) { f = +(f - .05).toFixed(2); z.style.fontSize = f + 'rem'; } body.classList.toggle('scrolls', body.scrollHeight > body.clientHeight + 2); };
+  requestAnimationFrame(fit); document.fonts?.ready.then(fit);
   b.onclick = () => {
     const c = cnt(it.id); if (c >= it.repeatCount) { buzz(); return; }
     set(c + 1); markActive(); DB.set(`tot:${today()}`, DB.get(`tot:${today()}`, 0) + 1); buzz(); click();
     b.querySelector('b').textContent = nf(c + 1); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 500);
     if (c + 1 >= it.repeatCount) {
       b.classList.add('done'); DB.logEvent('dhikr_done', { id: it.id, cat: cid }); buzz(40);
-      if (idx < list.length - 1) setTimeout(() => { if (location.hash.startsWith(`#/adhkar/${cid}`)) location.hash = `#/adhkar/${cid}/${idx + 1}`; }, 900);
+      if (idx < list.length - 1) { if (DB.get('rauto', true)) setTimeout(() => go(idx + 1), 900); }
       else toast('أتممت هذا القسم، تقبّل الله');
     }
   };
   $('#fav').onclick = (e) => { const f = favs(); const on = !f.includes(it.id); DB.set('fav', on ? [...f, it.id] : f.filter((x) => x !== it.id)); e.currentTarget.setAttribute('aria-pressed', on); toast(on ? 'أُضيف إلى المفضلة' : 'أُزيل من المفضلة'); };
   const text = `${it.arabicText}\n\n${it.source ? 'المصدر: ' + it.source + '\n' : ''}من تطبيق أذكاري`;
-  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } };
   $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { try { await navigator.clipboard.writeText(text); toast('المشاركة غير مدعومة هنا، تم النسخ'); } catch {} } };
   $('#reset').onclick = async () => { if (await confirmBox('إعادة العدّاد', 'سيعود عدّاد هذا الذكر إلى صفر لليوم.', 'إعادة')) { set(0); route(); } };
-  $('#note').onclick = () => Extra.openNote(it.id, route);
-  $('#colb').onclick = () => Extra.openCollections(it.id, route);
-  $('#fsm').onclick = () => { const s = DB.get('fs', 1.6); DB.set('fs', s >= 2.4 ? 1.2 : +(s + .2).toFixed(1)); applyPrefs(); };
+  const fs = (d) => { const s = DB.get('fs', 1.6); DB.set('fs', Math.min(2.4, Math.max(1.2, +(s + d).toFixed(2)))); applyPrefs(); fit(); };
+  $('#fdn').onclick = () => fs(-.1); $('#fup').onclick = () => fs(.1);
+  $('#auto').onclick = (e) => { const v = !DB.get('rauto', true); DB.set('rauto', v); e.currentTarget.setAttribute('aria-pressed', v); toast(v ? 'الانتقال التلقائي مفعّل' : 'الانتقال التلقائي متوقف'); };
+  $('#fadl')?.addEventListener('click', () => { const d = $('#dlg'); d.innerHTML = `<h2 style="margin:0 0 8px">فضل الذكر</h2><p>${esc(it.explanation)}</p>${it.source ? `<p class="sub">المصدر: ${esc(it.source)}</p>` : '<p class="sub">المصدر غير مذكور في بيانات الكتاب المضمّنة.</p>'}<div class="acts"><button class="btn" id="dx">إغلاق</button></div>`; d.showModal(); $('#dx').onclick = () => d.close(); });
+  $('#jump').onclick = () => { const d = $('#dlg'); d.innerHTML = `<h2 style="margin:0 0 8px">الانتقال إلى ذكر</h2><div class="list" style="max-height:55vh;overflow:auto">${list.map((x, k) => `<a class="item" href="#/adhkar/${cid}/${k}" data-close><span class="chip" style="min-width:36px;text-align:center">${nf(k + 1)}</span><span class="grow">${esc(x.arabicText.slice(0, 60))}…</span></a>`).join('')}</div>`; d.onclick = (e) => { if (e.target.closest('[data-close]')) d.close(); }; d.showModal(); };
+  $('#more').onclick = () => { const d = $('#dlg'); d.innerHTML = `<h2 style="margin:0 0 8px">خيارات الذكر</h2><div class="list"><button class="btn ghost" data-a="copy">نسخ</button><button class="btn ghost" data-a="note">مذكرة</button><button class="btn ghost" data-a="col">إضافة إلى مجموعة</button><button class="btn ghost" data-a="x">إغلاق</button></div>`;
+    d.onclick = async (e) => { const k = e.target.dataset.a; if (!k) return; d.close(); if (k === 'copy') { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } } else if (k === 'note') Extra.openNote(it.id, route); else if (k === 'col') Extra.openCollections(it.id, route); }; d.showModal(); };
+  // device voice (speech synthesis, not a reciter). Only shown when the device has an Arabic voice.
+  const speak = (done) => { if (!ttsVoice) return; speechSynthesis.cancel(); const my = ++ttsTok, u = new SpeechSynthesisUtterance(it.arabicText); u.voice = ttsVoice; u.lang = ttsVoice.lang; u.rate = DB.get('trate', 1); u.onend = () => { if (my === ttsTok) done?.(); }; u.onerror = () => {}; speechSynthesis.speak(u); };
+  $('#listen')?.addEventListener('click', () => { if (speechSynthesis.speaking) { ttsTok++; speechSynthesis.cancel(); toast('تم الإيقاف'); } else { toast('القراءة بصوت الجهاز وليست تلاوة مسجّلة'); speak(); } });
+  $('#rate')?.addEventListener('click', (e) => { const rs = [.7, .85, 1, 1.2], n = rs[(rs.indexOf(DB.get('trate', 1)) + 1) % rs.length]; DB.set('trate', n); $('#ratel').textContent = nf(n) + '×'; });
+  $('#pall')?.addEventListener('click', () => { playAll = !playAll; if (!playAll) { ttsTok++; speechSynthesis.cancel(); } route(); });
+  if (playAll && ttsVoice) setTimeout(() => speak(() => { const c = cnt(it.id); if (idx < list.length - 1) go(idx + 1); else { playAll = false; route(); } }), 400);
 }
 
 /* tasbeeh */

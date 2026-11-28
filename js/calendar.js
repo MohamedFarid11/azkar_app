@@ -43,3 +43,14 @@ export function nextEvent() {
   const t = noon(new Date()); for (let i = 0; i < 400; i++) { const x = addDays(t, i), h = hij(x), e = ev(h.m, h.d); if (e.length) return { label: e[0], days: i, date: x }; } return null;
 }
 export function todayParts() { const h = hij(new Date()); return { d: h.d, month: MONTHS[h.m - 1], y: h.y }; }
+
+export function moon(d = new Date()) {
+  const SYN = 29.530588853, jd = d.getTime() / 864e5 + 2440587.5, age = (((jd - 2451550.26) % SYN) + SYN) % SYN, ph = age / SYN, illum = (1 - Math.cos(2 * Math.PI * ph)) / 2;
+  const names = ['محاق (قمر جديد)', 'هلال متزايد', 'تربيع أول', 'أحدب متزايد', 'بدر', 'أحدب متناقص', 'تربيع أخير', 'هلال متناقص'];
+  const name = names[Math.floor(ph * 8 + .5) % 8];
+  // lit part: right side lit while waxing (northern view), left while waning; terminator is an ellipse
+  const k = Math.cos(2 * Math.PI * ph), rx = Math.abs(k) * 20, waxing = ph < .5, R = 20, cx = 24, cy = 24;
+  const sweepOuter = waxing ? 1 : 0, crescent = k > 0; // k>0: less than half lit
+  const path = `M${cx} ${cy - R} A${R} ${R} 0 0 ${sweepOuter} ${cx} ${cy + R} A${rx.toFixed(2)} ${R} 0 0 ${(crescent ? sweepOuter ? 0 : 1 : sweepOuter) } ${cx} ${cy - R}Z`;
+  return { age, illum, name, path };
+}
