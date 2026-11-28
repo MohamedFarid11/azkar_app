@@ -343,8 +343,8 @@ a.dev:active{transform:scale(.97)}
 .hnote{font-size:.74rem;margin-top:2px}
 .card.moon{display:flex;align-items:center;gap:14px;--mdark:#1c2a3a;--mlight:#f1e8c8}
 .card.moon b{display:block;font-size:1.1rem}.card.moon .meta{display:block;color:var(--muted);font-size:.82rem}.mglyph svg{width:54px;height:54px;display:block}
-.qi.q0{background:linear-gradient(145deg,#dff0e6,#c3e0cf)}.qi.q1{background:linear-gradient(145deg,#f6ecd0,#ecd9a2)}.qi.q2{background:linear-gradient(145deg,#e1e8f6,#c7d4ee)}.qi.q3{background:linear-gradient(145deg,#f3dde0,#e8c0c6)}
-.qi.q0 svg,.qi.q1 svg,.qi.q2 svg,.qi.q3 svg{color:#1b3d33}
+.qcard .qi.q0{background:linear-gradient(145deg,#dff0e6,#c3e0cf)}.qi.q1{background:linear-gradient(145deg,#f6ecd0,#ecd9a2)}.qi.q2{background:linear-gradient(145deg,#e1e8f6,#c7d4ee)}.qi.q3{background:linear-gradient(145deg,#f3dde0,#e8c0c6)}
+.qi.q0 svg,.qi.q1 svg,.qi.q2 svg,.qcard .qi.q3 svg{color:#c4a4e0;stroke:#c4a4e0}
 [data-theme=dark] .qi.q0{background:#1c3a2f}[data-theme=dark] .qi.q1{background:#3a3220}[data-theme=dark] .qi.q2{background:#222d44}[data-theme=dark] .qi.q3{background:#3d242a}[data-theme=dark] .qi svg{color:#eae7dc!important}
 @media(prefers-reduced-motion:reduce){.hero.pray::before,.hero.pray .ptimes>div.on{animation:none}}
 @media(max-width:899px){.nav a[aria-current=page] span{color:var(--primary);font-weight:700}[data-theme=dark] .nav .home-btn svg{border-color:var(--surface)}}
@@ -390,10 +390,10 @@ main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-i
 .qhead{justify-content:space-between;align-items:baseline;margin:0 4px 12px}.qhead h2{margin:0}.qhead small{font-size:.75rem}
 .qcard .qgrid{gap:14px 6px}
 .qcard .qi{background:transparent;border:0;box-shadow:none;width:60px;height:60px;border-radius:20px}
-.qi.q0{background:rgba(210,176,114,.16)!important}.qi.q0 svg{color:#d2b072}
-.qi.q1{background:rgba(120,170,230,.16)!important}.qi.q1 svg{color:#7fb1ea}
-.qi.q2{background:rgba(120,200,160,.16)!important}.qi.q2 svg{color:#7fcfa4}
-.qi.q3{background:rgba(190,160,220,.16)!important}.qi.q3 svg{color:#c4a4e0}
+.qcard .qi.q0{background:rgba(210,176,114,.16)!important}.qcard .qi.q0 svg{color:#d2b072;stroke:#d2b072}
+.qi.q1{background:rgba(120,170,230,.16)!important}.qcard .qi.q1 svg{color:#7fb1ea;stroke:#7fb1ea}
+.qi.q2{background:rgba(120,200,160,.16)!important}.qcard .qi.q2 svg{color:#7fcfa4;stroke:#7fcfa4}
+.qi.q3{background:rgba(190,160,220,.16)!important}.qcard .qi.q3 svg{color:#c4a4e0;stroke:#c4a4e0}
 [data-theme=dark] body{background:radial-gradient(120% 60% at 50% -10%,#10291f 0,#0a1612 45%,#08120e 100%) fixed}
 [data-theme=dark]{--bg:#09130f;--surface:#0f1f19;--line:#1b2f27}
 [data-theme=dark] .hero.pray{background:radial-gradient(110% 80% at 100% 0,rgba(210,176,114,.18),transparent 55%),linear-gradient(160deg,#1c5a47,#0f3a2d 65%,#0c2f25);border:1px solid rgba(140,195,171,.18);box-shadow:0 14px 34px rgba(0,0,0,.45)}
@@ -413,11 +413,12 @@ a,button,.item,.card,.chip,.pc,.mb,.nav a{touch-action:manipulation}
 .btn:active,.icon-btn:active,.chip:active,.mb:active,.pc:active{transform:scale(.95);transition-duration:.06s}
 a.item:active,button.item:active,.card.tile:active,.rrow:active,.qgrid a:active{transform:scale(.97);transition-duration:.06s}
 .qgrid a{transition:transform .14s var(--ease)}
-.item,.card{content-visibility:auto;contain-intrinsic-size:auto 76px}
-#view.enter .item,#view.enter .card{content-visibility:visible}
+.item,.card:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 76px}
+.surah,.sr,.ayah{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .nav{transform:translateZ(0)}
 .pulse{animation:pulse2 .45s var(--ease)}
 @keyframes pulse2{50%{transform:scale(1.06)}}
 .hero.pray::before{will-change:transform}
 dialog[open]{animation:sheet .26s var(--ease)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#view.enter .list>*:nth-child(n+9),#view.enter .grid>*:nth-child(n+9){animation:none;will-change:auto}

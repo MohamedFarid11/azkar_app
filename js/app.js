@@ -388,7 +388,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   route();
   await DB.init(); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
-  route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel();
+  route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel(); (window.requestIdleCallback || setTimeout)(() => { Quran.load().catch(() => {}); ['400 1em Naskh', '400 1em Schehe', '700 1em Kufi', '400 1em Cairo'].forEach((f) => document.fonts?.load(f, 'أذكاري').catch(() => {})); }, { timeout: 5000 });
   { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { chk(); Prayer.schedule(); } }); }
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;

@@ -38,7 +38,7 @@ export function nextPrayer() {
   if (n === 'none') { const tm = new Date(now); tm.setDate(tm.getDate() + 1); t = calc(c, tm); n = 'fajr'; }
   return { name: n === 'sunrise' ? 'sunrise' : n, label: NAMES[n], at: t[n] };
 }
-export const countdown = (at) => { let s = Math.max(0, Math.floor((at - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${C.nf(h)} س ${C.nf(m)} د` : s < 60 ? 'أقل من دقيقة' : `${C.nf(m)} دقيقة`; };
+export const countdown = (at) => { let s = Math.max(0, Math.floor((at - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${C.nf(h)} س ${C.nf(m)} د` : s < 60 ? 'أقل من دقيقة' : m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : `${C.nf(m)} ${m <= 10 ? 'دقائق' : 'دقيقة'}`; };
 let tick, off = 0;
 const bell = (on) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>${on ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
 const dayDate = () => { const d = new Date(); d.setDate(d.getDate() + off); return d; };
