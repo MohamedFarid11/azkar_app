@@ -21,6 +21,7 @@ async function sdk() {
   fb.au.onAuthStateChanged(fb.auth, (u) => { user = u; if (u && /#\/welcome/.test(location.hash) && (u.emailVerified || u.providerData.some((p) => p.providerId === 'google.com'))) location.hash = '#/'; if (u && (u.emailVerified || u.providerData.some((p) => p.providerId === 'google.com'))) sync(); C.route(); });
   return fb;
 }
+const CONT = { url: 'https://sakinamuslim.github.io/#/' };
 const boot = () => sdk().catch(() => {});
 const ok = () => user && (user.emailVerified || user.providerData.some((p) => p.providerId === 'google.com'));
 function schedule() { if (!ok() || !navigator.onLine) return; clearTimeout(timer); timer = setTimeout(sync, 5000); }
@@ -100,6 +101,7 @@ function bindPhoto() {
 export function screen() {
   const { esc } = C; if (user && ok()) { setTimeout(() => { location.hash = '#/'; }, 0); return ''; }
   try { localStorage.setItem('azsync:seen', '1'); } catch {}
+  if (user) return `<div class="welc"><img class="wlogo" src="icons/icon-192.png" alt="" width="84" height="84"><h1>تأكيد الإيميل</h1><p class="wnote">أرسلنا رسالة تأكيد إلى</p><p class="wnote" dir="ltr"><b>${esc(user.email || '')}</b></p><p class="wnote">افتح الرابط الذي فيها (قد تكون في الرسائل غير المرغوبة)، ثم ارجع هنا.</p><button class="wbtn wp" id="ac-chk">تحقّقت</button><button class="wbtn ws" id="ac-resend">أعد الإرسال</button><button class="wbtn wskip" id="ac-out">تسجيل الخروج</button><p class="sub wmsg" id="ac-m" role="status"></p></div>`;
   return `<div class="welc"><img class="wlogo" src="icons/icon-192.png" alt="" width="84" height="84"><h1>سكينة</h1><p class="wsub">رفيقك اليومي لذكر الله</p>
   <p class="wnote">يمكنك استخدام كل التطبيق بدون حساب. الحساب اختياري، ويفيدك فقط في مزامنة تقدّمك بين أجهزتك.</p>
   <button class="wbtn wg" id="ac-g"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3-3C17.2 1.8 14.8.8 12 .8 7.7.8 4 3.3 2.2 6.9l3.5 2.7C6.600 7 9.100 5 12 5z"/><path fill="#4285F4" d="M23.200 12.300c0-.8-.1-1.500-.2-2.200H12v4.300h6.300c-.3 1.400-1.100 2.600-2.300 3.400l3.500 2.700c2.100-1.900 3.700-4.700 3.700-8.200z"/><path fill="#FBBC05" d="M5.700 14.300c-.5-1.400-.5-2.900 0-4.300L2.200 7.300C.7 10.300.7 13.800 2.200 16.800z"/><path fill="#34A853" d="M12 23.200c3 0 5.500-1 7.400-2.700l-3.500-2.700c-1 .7-2.300 1.100-3.900 1.100-2.900 0-5.400-2-6.300-4.600L2.200 17c1.800 3.600 5.500 6.200 9.800 6.200z"/></svg><span>المتابعة بحساب جوجل</span></button>
@@ -120,7 +122,7 @@ export async function bind() {
   const go = (f) => async () => { try { localStorage.setItem('azsync:on', '1'); await f(); } catch (e) { msg(err(e)); } };
   on('ac-in', go(async () => { if (!$('ac-e').value.trim()) throw Object.assign(new Error('e'), { code: 'auth/missing-email' }); await au.signInWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); }));
   { const ni = document.getElementById('ac-n'); if (ni) { ni.value = C.DB.get('name', '') || ''; const up = () => { const v = ni.value.trim().slice(0, 30); document.getElementById('wnn').textContent = v ? '، ' + v : ''; if (v) C.DB.set('name', v); else C.DB.del('name'); }; ni.oninput = up; up(); } }
-  on('ac-up', go(async () => { const r = await au.createUserWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); await au.sendEmailVerification(r.user); }));
+  on('ac-up', go(async () => { const r = await au.createUserWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); await au.sendEmailVerification(r.user, CONT); }));
   on('ac-rst', go(async () => { await au.sendPasswordResetEmail(auth, $('ac-e').value.trim()); msg('أرسلنا رابط إعادة التعيين إن كان الإيميل مسجّلًا'); }));
   on('ac-g', go(async () => { if (isNative()) {
       const FA = window.Capacitor.Plugins?.FirebaseAuthentication || window.Capacitor.registerPlugin('FirebaseAuthentication');
@@ -130,8 +132,10 @@ export async function bind() {
     }
     await au.signInWithPopup(auth, new au.GoogleAuthProvider()); }));
   on('ac-sync', () => sync(true));
-  on('ac-resend', async () => { try { await au.sendEmailVerification(user); C.toast('أُرسلت الرسالة'); } catch (e) { C.toast(err(e)); } });
-  on('ac-chk', async () => { await user.reload(); user = auth.currentUser; sync(true); C.route(); });
+  on('ac-resend', async () => { try { await au.sendEmailVerification(user, CONT); msg('أُرسلت الرسالة'); } catch (e) { msg(err(e)); } });
+  const chk = async (quiet) => { if (!auth.currentUser) return; try { await auth.currentUser.reload(); } catch { return; } user = auth.currentUser; if (ok()) { sync(); C.route(); } else if (!quiet) msg('لم يُؤكَّد الإيميل بعد'); };
+  on('ac-chk', () => chk(false));
+  if ($('ac-chk')) { chk(true); const vis = () => { if (document.visibilityState === 'visible' && $('ac-chk')) chk(true); }; document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis); clearInterval(window.__acPoll); window.__acPoll = setInterval(() => { if ($('ac-chk')) chk(true); else clearInterval(window.__acPoll); }, 4000); }
   on('ac-out', async () => { await au.signOut(auth); localStorage.removeItem('azsync:on'); C.route(); });
   on('ac-del', async () => {
     if (!(await C.confirmBox('حذف الحساب؟', 'سيُحذف حسابك وبياناتك المخزّنة على السحابة نهائيًا. بياناتك على هذا الجهاز تبقى.', 'حذف'))) return;
