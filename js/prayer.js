@@ -343,7 +343,9 @@ export const SOUNDS = [
   ['adhan6', 'الشيخ أحمد · مسجد عمر مكرم، القاهرة', { len: 126, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237169' }],
   ['adhan7', 'الشيخ سعيد · مسجد السلطان حسن، القاهرة', { len: 165, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237239' }],
   ['adhan8', 'الشيخ محمد · مسجد الشيخ عبدالله، القاهرة', { len: 122, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237235' }],
-  ['adhan9', 'الشيخ عنتر · مسجد قانصوه الغوري، القاهرة', { len: 135, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237174' }]];
+  ['adhan9', 'الشيخ عنتر · مسجد قانصوه الغوري، القاهرة', { len: 135, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237174' }],
+  ['adhan10', 'الشيخ حامد · أذان الفجر، مسجد المحمودية', { len: 195, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237237' }],
+  ['adhan11', 'الشيخ شعبان · مسجد أبو العلا، بولاق', { len: 151, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237238' }]];
 export const soundId = () => { const s = C.DB.get('p:alerts', {}).sound; return SOUNDS.some((x) => x[0] === s) ? s : 'default'; };
 let prev = null;
 export function stopPreview() { if (prev) { prev.pause(); prev = null; } }

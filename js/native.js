@@ -6,7 +6,7 @@ const LN = cap?.isNativePlatform?.() ? plug('LocalNotifications') : null;
 const HP = cap?.isNativePlatform?.() ? plug('AzkariHealth') : null;
 export const on = !!LN;
 const CH = { prayer: 'azkari_prayer', rem: 'azkari_rem', family: 'azkari_rem' };
-const SND = ['adhan1', 'adhan2', 'adhan3', 'adhan4', 'adhan5', 'adhan6', 'adhan7', 'adhan8', 'adhan9'];
+const SND = ['adhan1', 'adhan2', 'adhan3', 'adhan4', 'adhan5', 'adhan6', 'adhan7', 'adhan8', 'adhan9', 'adhan10', 'adhan11'];
 const chFor = (group, i) => (group === 'prayer' && SND.includes(i.sound) ? 'azkari_prayer_' + i.sound : CH[group]);
 export const RANGE = { prayer: [1000, 1999], rem: [5000, 9999], family: [3000, 3999] };
 export let exactOk = true;
