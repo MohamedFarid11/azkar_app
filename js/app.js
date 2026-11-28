@@ -325,7 +325,7 @@ async function route() {
   else if (a === 'privacy') html = Privacy();
   else if (a === 'terms') html = Terms();
   else html = NotFound();
-  view.innerHTML = html; after(); if (!(a === 'quran' && b === 's' && path.split('/')[4])) window.scrollTo(0, 0);
+  view.innerHTML = html; view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); after(); if (!(a === 'quran' && b === 's' && path.split('/')[4])) window.scrollTo(0, 0);
 }
 let deferredInstall = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });

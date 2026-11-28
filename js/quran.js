@@ -74,7 +74,7 @@ export function bindHome() {
 
 /* ---- surah reader ---- */
 let audio, cur = null, obs, timers = {};
-export function leave() { document.body.classList.remove('mushaf'); obs?.disconnect(); obs = null; Object.values(timers).forEach(clearTimeout); timers = {}; if (audio) { audio.pause(); audio = null; } cur = null; }
+export function leave() { if (!/#\/quran\/[sp]\//.test(location.hash)) lastPg = 0; document.body.classList.remove('mushaf'); obs?.disconnect(); obs = null; Object.values(timers).forEach(clearTimeout); timers = {}; if (audio) { audio.pause(); audio = null; } cur = null; }
 export function surah(n, startV) {
   const s = Q[n - 1]; if (!s) return `<div class="card empty">السورة غير موجودة.</div>`;
   const { nf, esc, icon } = C, tr = C.DB.get('q:tr', false);
@@ -139,19 +139,19 @@ const cmp = (a, b) => a[0] - b[0] || a[1] - b[1];
 export const pageOf = (s, v) => { let lo = 0, hi = 603; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cmp(PG[m], [s, v]) <= 0) lo = m; else hi = m - 1; } return lo + 1; };
 const pageVerses = (p) => { const out = [], st = PG[p - 1], en = PG[p] || [115, 1]; let [s, v] = st; while (cmp([s, v], en) < 0) { out.push([s, v]); if (v < Q[s - 1].v.length) v++; else { s++; v = 1; } } return out; };
 const juzOf = (s, v) => { for (const j of juz) for (const m of j.m) { const [a, b] = m.r.split('-').map(Number); if (m.s === s && v >= a && v <= b) return j.j; } return 0; };
-let sel = null, mp = 1;
+let sel = null, mp = 1, lastPg = 0;
 export function mushafRoute(c, d) { // /quran/s/N[/V] or /quran/p/N
   return { page: c === 'p' ? Math.min(604, Math.max(1, +d || 1)) : pageOf(+d || 1, +arguments[2] || 1) };
 }
 export function page(p) {
-  const { nf, esc, icon } = C; mp = p; sel = null; const vs = pageVerses(p), first = vs[0], hide = C.DB.get('q:hide', false);
+  const { nf, esc, icon } = C; const turn = lastPg && lastPg !== p ? (p > lastPg ? 'tn' : 'tp') : ''; lastPg = p; mp = p; sel = null; const vs = pageVerses(p), first = vs[0], hide = C.DB.get('q:hide', false);
   let body = '', curS = 0;
   for (const [s, v] of vs) {
     if (v === 1) { body += `<div class="msurah"><span>سورة ${esc(Q[s - 1].a)}</span></div>${s !== 1 && s !== 9 ? `<p class="mbas">${esc(Q[0].v[0])}</p>` : ''}`; }
     curS = s;
     body += `<span class="mv" data-k="${s}:${v}" tabindex="0" role="button">${esc(vtext(s, v))} <span class="vm" aria-label="آية ${v}">${nf(v)}</span>${isBm(s, v) ? '<span class="mstar">★</span>' : ''}</span> `;
   }
-  const pg = `<section class="mpage${hide ? ' hide' : ''}" id="mpage" data-p="${p}">
+  const pg = `<section class="mpage${hide ? ' hide' : ''} ${turn}" id="mpage" data-p="${p}">
    <div class="mhead"><span class="pill">الجزء ${nf(juzOf(first[0], first[1]))}</span><span class="pill">سورة ${esc(Q[first[0] - 1].a)}</span></div>
    <div class="mtext" dir="rtl">${body}</div>
    <div class="mfoot"><a class="mnav" aria-label="الصفحة التالية" href="#/quran/p/${Math.min(604, p + 1)}">‹</a><span class="pill" id="pnum">${nf(p)}</span><a class="mnav" aria-label="الصفحة السابقة" href="#/quran/p/${Math.max(1, p - 1)}">›</a></div></section>
