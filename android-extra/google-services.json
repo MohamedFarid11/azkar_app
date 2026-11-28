@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "722067390733",
+    "project_id": "sakina-app-1cd44",
+    "storage_bucket": "sakina-app-1cd44.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:722067390733:android:89a895dbd2fa9941e4f044",
+        "android_client_info": {
+          "package_name": "app.azkari.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "722067390733-ujptcdlj154jdan248ubaai39hn5halb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEUcrpr8nTP5YWAiDvHaobqN5_gBgyGSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "722067390733-ujptcdlj154jdan248ubaai39hn5halb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

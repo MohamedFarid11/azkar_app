@@ -1,1 +1,1 @@
-{"appId": "app.azkari.android", "appName": "سكينة", "webDir": "www", "server": {"androidScheme": "https"}, "backgroundColor": "#0b1310", "plugins": {"LocalNotifications": {"smallIcon": "ic_stat", "iconColor": "#123D32"}}}
+{"appId": "app.azkari.android", "appName": "سكينة", "webDir": "www", "server": {"androidScheme": "https"}, "backgroundColor": "#0b1310", "plugins": {"LocalNotifications": {"smallIcon": "ic_stat", "iconColor": "#123D32"}, "FirebaseAuthentication": {"skipNativeAuth": true, "providers": ["google.com"]}}}

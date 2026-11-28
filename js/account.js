@@ -48,8 +48,8 @@ export async function sync(manual) {
   busy = false;
 }
 const isNative = () => !!window.Capacitor?.isNativePlatform?.();
-const MSG = { 'auth/invalid-credential': 'الإيميل أو كلمة المرور غير صحيحة', 'auth/email-already-in-use': 'هذا الإيميل مسجّل بالفعل، جرّب تسجيل الدخول', 'auth/weak-password': 'كلمة المرور ضعيفة (٦ أحرف على الأقل)', 'auth/invalid-email': 'صيغة الإيميل غير صحيحة', 'auth/network-request-failed': 'لا يوجد اتصال بالإنترنت', 'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة', 'auth/popup-closed-by-user': 'تم إغلاق نافذة جوجل', 'auth/requires-recent-login': 'لأمانك، اخرج وادخل من جديد ثم أعد المحاولة' };
-const err = (e) => MSG[e.code] || 'حدث خطأ، أعد المحاولة';
+const MSG = { 'auth/invalid-credential': 'الإيميل أو كلمة المرور غير صحيحة', 'auth/email-already-in-use': 'هذا الإيميل مسجّل بالفعل، جرّب تسجيل الدخول', 'auth/weak-password': 'كلمة المرور ضعيفة (٦ أحرف على الأقل)', 'auth/invalid-email': 'صيغة الإيميل غير صحيحة', 'auth/network-request-failed': 'لا يوجد اتصال بالإنترنت', 'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة', 'native/no-token': 'تعذّر الدخول بجوجل، تأكد من إضافة بصمة التطبيق في Firebase', 'auth/popup-closed-by-user': 'تم إغلاق نافذة جوجل', 'auth/requires-recent-login': 'لأمانك، اخرج وادخل من جديد ثم أعد المحاولة' };
+const err = (e) => MSG[e.code] || ('حدث خطأ، أعد المحاولة' + (e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : ''));
 export function card() {
   if (!enabled) return '';
   const { esc } = C, last = +localStorage.getItem(LK) || 0;
@@ -65,7 +65,13 @@ export async function bind() {
   on('ac-in', go(async () => { await au.signInWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); }));
   on('ac-up', go(async () => { const r = await au.createUserWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); await au.sendEmailVerification(r.user); }));
   on('ac-rst', go(async () => { await au.sendPasswordResetEmail(auth, $('ac-e').value.trim()); msg('أرسلنا رابط إعادة التعيين إن كان الإيميل مسجّلًا'); }));
-  on('ac-g', go(async () => { if (isNative()) { msg('الدخول بجوجل داخل تطبيق أندرويد غير متاح بعد، استخدم الإيميل'); return; } await au.signInWithPopup(auth, new au.GoogleAuthProvider()); }));
+  on('ac-g', go(async () => { if (isNative()) {
+      const FA = window.Capacitor.Plugins?.FirebaseAuthentication || window.Capacitor.registerPlugin('FirebaseAuthentication');
+      const r = await FA.signInWithGoogle(); const tok = r?.credential?.idToken;
+      if (!tok) throw Object.assign(new Error('no token'), { code: 'native/no-token' });
+      await au.signInWithCredential(auth, au.GoogleAuthProvider.credential(tok)); return;
+    }
+    await au.signInWithPopup(auth, new au.GoogleAuthProvider()); }));
   on('ac-sync', () => sync(true));
   on('ac-resend', async () => { try { await au.sendEmailVerification(user); C.toast('أُرسلت الرسالة'); } catch (e) { C.toast(err(e)); } });
   on('ac-chk', async () => { await user.reload(); user = auth.currentUser; sync(true); C.route(); });
