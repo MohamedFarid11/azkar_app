@@ -1,5 +1,6 @@
 import * as DB from './db.js';
 import { NAVIC } from './navicons.js';
+import * as Native from './native.js';
 import { icon } from './icons.js';
 import * as Quran from './quran.js';
 import * as Prayer from './prayer.js';
@@ -52,6 +53,7 @@ function applyPrefs() {
 
 const ctx = { today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
 [Quran, Prayer, Cal, Extra].forEach((m) => m.init(ctx));
+ctx.widget = () => { try { Native.saveWidget(Prayer.widgetData((d) => Cal.hijriLabel(d))); } catch {} };
 function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
 const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'الصلاة', 'prayer'], ['/', 'الرئيسية', 'home'], ['/adhkar', 'الأذكار', 'adhkar'], ['/more', 'المزيد', 'more']];

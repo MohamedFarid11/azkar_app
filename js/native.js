@@ -32,3 +32,9 @@ export async function replace(group, items) {
   } catch (e) { console.warn('native schedule', e); }
 }
 export async function pendingCount() { try { return (await LN.getPending()).notifications.length; } catch { return 0; } }
+
+// Save real prayer times where the Android home-screen widget can read them.
+export async function saveWidget(data) {
+  const P = cap?.Plugins?.Preferences; if (!on || !P) return;
+  try { if (data) await P.set({ key: 'widget', value: JSON.stringify(data) }); else await P.remove({ key: 'widget' }); } catch (e) { console.warn('widget data', e); }
+}

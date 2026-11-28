@@ -54,3 +54,5 @@ export function moon(d = new Date()) {
   const path = `M${cx} ${cy - R} A${R} ${R} 0 0 ${sweepOuter} ${cx} ${cy + R} A${rx.toFixed(2)} ${R} 0 0 ${(crescent ? sweepOuter ? 0 : 1 : sweepOuter) } ${cx} ${cy - R}Z`;
   return { age, illum, name, path };
 }
+
+export function hijriLabel(d) { const h = hij(d); return `${C.nf(h.d)} ${MONTHS[h.m - 1]} ${C.nf(h.y).replace(/[٬,]/g, '')}`; }

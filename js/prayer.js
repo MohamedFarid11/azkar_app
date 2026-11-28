@@ -7,7 +7,7 @@ const ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const METHODS = [['Egyptian', 'الهيئة المصرية العامة للمساحة'], ['MuslimWorldLeague', 'رابطة العالم الإسلامي'], ['UmmAlQura', 'أم القرى (مكة)'], ['Karachi', 'جامعة العلوم الإسلامية، كراتشي'], ['NorthAmerica', 'أمريكا الشمالية (ISNA)'], ['Dubai', 'دبي'], ['Kuwait', 'الكويت'], ['Qatar', 'قطر'], ['Turkey', 'تركيا (ديانت)'], ['Singapore', 'سنغافورة']];
 const CITIES = [['القاهرة', 30.0444, 31.2357], ['الإسكندرية', 31.2001, 29.9187], ['الجيزة', 30.0131, 31.2089], ['مكة المكرمة', 21.3891, 39.8579], ['المدينة المنورة', 24.5247, 39.5692], ['الرياض', 24.7136, 46.6753], ['جدة', 21.4858, 39.1925], ['دبي', 25.2048, 55.2708], ['الكويت', 29.3759, 47.9774], ['الدوحة', 25.2854, 51.531], ['عمّان', 31.9454, 35.9284], ['بغداد', 33.3152, 44.3661], ['دمشق', 33.5138, 36.2765], ['بيروت', 33.8938, 35.5018], ['القدس', 31.7683, 35.2137], ['الدار البيضاء', 33.5731, -7.5898], ['الجزائر', 36.7538, 3.0588], ['تونس', 36.8065, 10.1815], ['الخرطوم', 15.5007, 32.5599], ['إسطنبول', 41.0082, 28.9784]];
 export const cfg = () => ({ method: 'Egyptian', madhab: 'Shafi', adj: {}, h24: false, ...C.DB.get('p:cfg', {}) });
-const save = (c) => C.DB.set('p:cfg', c);
+const save = (c) => { C.DB.set('p:cfg', c); setTimeout(() => C.widget?.(), 0); };
 const hasLoc = (c) => typeof c.lat === 'number' && typeof c.lon === 'number';
 function calc(c, date = new Date()) {
   const p = CalculationMethod[c.method](); p.madhab = c.madhab === 'Hanafi' ? Madhab.Hanafi : Madhab.Shafi;
@@ -118,6 +118,12 @@ export function dayTimes() {
   const frac = Math.min(1, Math.max(0, (now - prev) / (n.at - prev)));
   return { list, next: n, nextStr: fmt(n.at, c), frac, label: c.label, mid: fmt(sun.middleOfTheNight, c), third: fmt(sun.lastThirdOfTheNight, c) };
 }
+export function widgetData(hijriOf) {
+  const c = cfg(); if (!hasLoc(c)) return null; const days = [];
+  for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() + i); const t = calc(c, d), pad = (n) => String(n).padStart(2, '0');
+    days.push({ date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, h: hijriOf(d), t: Object.fromEntries(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => [k, t[k].getTime()])) }); }
+  return { days, loc: c.label || '', h24: !!c.h24 };
+}
 export const placeLabel = () => cfg().label || '';
 export function tabs(cur) {
   return `<div class="chips" style="margin-bottom:14px;justify-content:flex-start">${[['', 'المواقيت'], ['adhan', 'التنبيهات'], ['qibla', 'القبلة'], ['track', 'المتابعة']].map(([k, l]) => `<a class="chip" href="#/prayer${k ? '/' + k : ''}" aria-pressed="${cur === k}">${l}</a>`).join('')}</div>`;
@@ -172,7 +178,7 @@ let ptimers = [];
 export function schedule() {
   ptimers.forEach(clearTimeout); ptimers = [];
   const c = cfg(), a = alerts();
-  if (Native.on) { // real system alarms for the next 14 days, work with the app closed
+  if (Native.on) { C.widget?.(); // real system alarms for the next 14 days, work with the app closed
     const items = []; if (hasLoc(c) && a.on) for (let dOff = 0; dOff < 14; dOff++) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
       FIVE.forEach((k, i) => { if (a.m[k] === 'off' || t[k] <= new Date()) return; items.push({ id: 1000 + dOff * 10 + i, title: `حان وقت صلاة ${NAMES[k]}`, body: `${fmt(t[k], c)} · ${c.label || ''}`.replace(/ · $/, ''), at: t[k], link: '/prayer' }); }); }
     Native.replace('prayer', items); return;
