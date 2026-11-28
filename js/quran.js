@@ -156,13 +156,14 @@ export function page(p) {
    <div class="mtext" dir="rtl">${body}</div>
    <div class="mfoot"><a class="mnav" aria-label="الصفحة التالية" href="#/quran/p/${Math.min(604, p + 1)}">‹</a><span class="pill" id="pnum">${nf(p)}</span><a class="mnav" aria-label="الصفحة السابقة" href="#/quran/p/${Math.max(1, p - 1)}">›</a></div></section>
    <div class="mbar" id="mbar" role="toolbar" aria-label="أدوات المصحف">
-     <a class="mb" href="#/quran/l/${first[0]}" aria-label="عرض القائمة">${icon('book')}</a>
+     <a class="mb" href="#/quran/l/${first[0]}" aria-label="عرض القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a>
      <button class="mb" id="mset" aria-label="الإعدادات">${icon('gear')}</button>
-     <button class="mb" id="mbm" aria-label="علامة">${icon('fav')}</button>
+     <button class="mb" id="mbm" aria-label="علامة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
      <button class="mb" id="mrep" aria-pressed="false" aria-label="تكرار الآية">↻</button>
      <button class="mb mplay" id="mplay" aria-label="تشغيل">▶</button>
-     <button class="mb" id="mhide" aria-pressed="${hide}" aria-label="إخفاء النص للحفظ">◐</button>
-     <button class="mb" id="mrec" aria-label="اختيار القارئ">${icon('beads')}</button>
+     <button class="mb" id="mhide" aria-pressed="${hide}" aria-label="إخفاء النص للحفظ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button>
+     <button class="mb" id="mrec" aria-label="اختيار القارئ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+     <a class="mb" href="#/quran" aria-label="فهرس السور">${icon('quran')}</a>
      <a class="mb home" href="#/" aria-label="الرئيسية">${icon('home')}</a></div>`;
   return pg;
 }

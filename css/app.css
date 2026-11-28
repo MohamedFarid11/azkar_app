@@ -278,3 +278,6 @@ html{scroll-behavior:smooth}
 .dev-fb{display:inline-flex;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;background:var(--primary);color:var(--on-primary);font:700 1.2rem/1 Georgia,serif}
 .dev{border-radius:28px;padding:10px 12px 10px 20px;text-align:start}.dev-t{line-height:1.8}
 .dev-tel{color:var(--primary);font-weight:600;text-decoration:none}
+.mbar{direction:ltr;gap:2px;padding:8px 8px}
+.mb{width:36px;height:36px;flex:none}.mbar .mplay{width:52px;height:52px}
+body.mushaf main{padding-bottom:110px}
