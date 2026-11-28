@@ -1,6 +1,8 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  push:
+    branches: [apk-test]
 permissions:
   contents: write
 jobs:
@@ -57,6 +59,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: azkari-apk, path: azkari.apk }
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: apk-${{ github.run_number }}
           name: Azkari APK ${{ github.run_number }}
