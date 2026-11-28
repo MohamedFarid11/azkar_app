@@ -233,6 +233,10 @@ function bindTasbeeh() {
 
 const Soon = (t, d) => `<div class="top"><div><h1>${t}</h1></div></div><div class="card empty">${icon('clock').replace('<svg', '<svg style="width:40px;height:40px;color:var(--gold)"')}<p style="margin-top:10px"><b>قريبًا</b></p><p class="sub">${d}</p></div>`;
 
+const DEV = { name: 'Eng Mohamed Farid', fb: 'https://www.facebook.com/share/1BJRSXU8S2/?mibextid=wwXIfr', tel: '01023226761', intl: '201023226761' };
+function devCredit() {
+  return `<div class="dev"><span class="dev-t">من تطوير <b dir="ltr">${DEV.name}</b><br><a class="dev-tel" dir="ltr" href="tel:+${DEV.intl}">${DEV.tel}</a> · <a class="dev-tel" href="https://wa.me/${DEV.intl}" target="_blank" rel="noopener noreferrer">واتساب</a></span>${DEV.fb ? `<a class="dev-fb" href="${DEV.fb}" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك">f</a>` : ''}</div>`;
+}
 function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
   const S = (cls, t, d, ic, rows, open) => `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`;
@@ -241,7 +245,8 @@ function More() {
   ${S('s-blue', 'العبادات والدعاء', 'الأذكار والتسبيح والتذكير', 'heart', [R('/adhkar', 'الأذكار', 'book', nf(DATA.items.length) + ' ذكرًا'), R('/duas', 'الأدعية', 'heart', 'مرتبة بالمواضيع'), R('/tasbeeh', 'المسبحة', 'beads', 'عدّاد وأهداف'), R('/reminders', 'التذكيرات', 'clock', 'صباح ومساء ونوم')], true)}
   ${S('s-gold', 'الوقت والمكان', 'المواقيت والقبلة والتقويم', 'clock', [R('/prayer', 'مواقيت الصلاة', 'clock', 'حسب موقعك'), R('/prayer/qibla', 'القبلة', 'compass', 'بوصلة واتجاه'), R('/prayer/track', 'متابعة الصلاة', 'chart', 'سجّل صلواتك'), R('/calendar', 'التقويم الهجري', 'cal', 'مناسبات وتحويل')], false)}
   ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
-  ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن أذكاري', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}`;
+  ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن أذكاري', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}
+  ${devCredit()}`;
 }
 function Favorites() {
   const l = favs().map((id) => DATA.items.find((i) => i.id === id)).filter(Boolean);
