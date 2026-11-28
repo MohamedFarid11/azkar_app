@@ -18,7 +18,7 @@ export async function hub() {
   <a class="item" href="#/learn/widget"><span class="grow"><b>الويدجت</b><br><small>كيف تضيفه على شاشة أندرويد</small></span></a></div>`;
 }
 export async function page(k) {
-  if (k === 'widget') return top('الويدجت', 'متاح في تطبيق أندرويد (APK) فقط') + `<div class="card"><p>لإضافة ويدجت أذكاري:</p><ol><li>اضغط مطولًا على مساحة فارغة في الشاشة الرئيسية.</li><li>اختر «الأدوات» (Widgets).</li><li>ابحث عن «أذكاري» واختر الحجم: صغير أو متوسط.</li><li>اسحبه إلى الشاشة.</li></ol><small>لا يعمل الويدجت في نسخة المتصفح أو على الآيفون.</small></div>`;
+  if (k === 'widget') return top('الويدجت', 'متاح في تطبيق أندرويد (APK) فقط') + `<div class="card"><p>لإضافة ويدجت رفيق المسلم:</p><ol><li>اضغط مطولًا على مساحة فارغة في الشاشة الرئيسية.</li><li>اختر «الأدوات» (Widgets).</li><li>ابحث عن «رفيق المسلم» واختر الحجم: صغير أو متوسط.</li><li>اسحبه إلى الشاشة.</li></ol><small>لا يعمل الويدجت في نسخة المتصفح أو على الآيفون.</small></div>`;
   const D = (await load())[k]; if (!D) return top('غير موجود');
   await quran();
   let h = top(D.title, D.intro);

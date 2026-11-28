@@ -63,7 +63,7 @@ const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hi
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
   const moreSet = ['/tasbeeh', '/favorites', '/stats', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
-  $('#nav').innerHTML = `<div class="brand">أذكاري</div>` + NAV.map(([h, l, i]) => {
+  $('#nav').innerHTML = `<div class="brand">رفيق المسلم</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
   }).join('');
@@ -206,7 +206,7 @@ function bindReader(cid, idx) {
     }
   };
   $('#fav').onclick = (e) => { const f = favs(); const on = !f.includes(it.id); DB.set('fav', on ? [...f, it.id] : f.filter((x) => x !== it.id)); e.currentTarget.setAttribute('aria-pressed', on); toast(on ? 'أُضيف إلى المفضلة' : 'أُزيل من المفضلة'); };
-  const text = `${it.arabicText}\n\n${it.source ? 'المصدر: ' + it.source + '\n' : ''}من تطبيق أذكاري`;
+  const text = `${it.arabicText}\n\n${it.source ? 'المصدر: ' + it.source + '\n' : ''}من تطبيق رفيق المسلم`;
   $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { try { await navigator.clipboard.writeText(text); toast('المشاركة غير مدعومة هنا، تم النسخ'); } catch {} } };
   $('#reset').onclick = async () => { if (await confirmBox('إعادة العدّاد', 'سيعود عدّاد هذا الذكر إلى صفر لليوم.', 'إعادة')) { set(0); route(); } };
   const fs = (d) => { const s = DB.get('fs', 1.6); DB.set('fs', Math.min(2.4, Math.max(1.2, +(s + d).toFixed(2)))); applyPrefs(); fit(); };
@@ -269,7 +269,7 @@ const DEV = { name: 'Eng Mohamed Farid', fb: 'https://www.facebook.com/share/1BJ
 const VERSION = '1.0.0';
 function devCredit() {
   return `<footer class="mfoot2"><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 3.3 4-.6.6 4 3.3 2.4-2.3 3.3.6 4-4-.1L12 22l-2.6-3.7-4 .1.6-4L3.7 11.3 7 8.9l.6-4 4 .6z"/></svg><i></i></div>
-  <p class="mf-app"><b>أذكاري</b> · الإصدار <span dir="ltr">${VERSION}</span></p>
+  <p class="mf-app"><b>رفيق المسلم</b> · الإصدار <span dir="ltr">${VERSION}</span></p>
   <p class="mf-sub">مجاني بالكامل، صدقة جارية. لا تنسونا من صالح دعائكم</p>
   <a class="dev" href="${DEV.fb}" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك"><span class="dev-t">من تطوير <b dir="ltr">${DEV.name}</b></span><span class="dev-av" aria-hidden="true">M</span></a>
   <p class="mf-contact"><a class="dev-tel" dir="ltr" href="tel:+${DEV.intl}">${DEV.tel}</a> · <a class="dev-tel" href="https://wa.me/${DEV.intl}" target="_blank" rel="noopener noreferrer">واتساب</a></p></footer>`;
@@ -282,7 +282,7 @@ function More() {
   ${S('s-blue', 'العبادات والدعاء', 'الأذكار والتسبيح والتذكير', 'heart', [R('/adhkar', 'الأذكار', 'book', nf(DATA.items.length) + ' ذكرًا'), R('/duas', 'الأدعية', 'heart', 'مرتبة بالمواضيع'), R('/tasbeeh', 'المسبحة', 'beads', 'عدّاد وأهداف'), R('/reminders', 'التذكيرات', 'clock', 'صباح ومساء ونوم')], true)}
   ${S('s-gold', 'الوقت والمكان', 'المواقيت والقبلة والتقويم', 'clock', [R('/prayer', 'مواقيت الصلاة', 'clock', 'حسب موقعك'), R('/prayer/qibla', 'القبلة', 'compass', 'بوصلة واتجاه'), R('/prayer/track', 'متابعة الصلاة', 'chart', 'سجّل صلواتك'), R('/calendar', 'التقويم الهجري', 'cal', 'مناسبات وتحويل')], false)}
   ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/learn', 'تعلّم وتعبّد', 'book', 'الصلاة والحج والأسرة'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
-  ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن أذكاري', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}
+  ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن رفيق المسلم', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}
   ${devCredit()}`;
 }
 function Favorites() {
@@ -333,9 +333,9 @@ function bindSettings() {
   else if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('#inst').innerHTML = `<h2>التثبيت على آيفون</h2><div class="card sub">من متصفح Safari اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". ملاحظة: التنبيهات الخلفية على iOS محدودة.</div>`;
   $('#ib')?.addEventListener('click', async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; route(); });
 }
-const About = () => `<div class="top"><div><h1>عن أذكاري</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>أذكاري تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p><p class="sub" style="margin-top:10px">مصدر الأذكار: حصن المسلم، كما وردت في بيانات المشروع الأصلية. ما لم يُذكر فيه حكم الحديث نتركه فارغًا ولا نخمّنه.</p><p class="sub" style="margin-top:10px">حدود المحافظات المصرية المستخدمة لمعرفة محافظتك دون إنترنت: geoBoundaries، من بيانات © مساهمي OpenStreetMap، برخصة ODbL.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a></div>`;
-const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>لا نجمع أي بيانات شخصية. كل ما تفعله في أذكاري (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p></div>`;
-const Terms = () => `<div class="top"><h1>شروط الاستخدام</h1></div><div class="card"><p>أذكاري مقدَّم كما هو، مجانًا، لأغراض العبادة والتذكير. نبذل جهدنا في دقة المحتوى، وإن وجدت خطأً فنرجو التنبيه عليه لنصحّحه.</p><p style="margin-top:10px">التطبيق ليس مرجعًا للفتوى. للمسائل الشرعية ارجع لأهل العلم.</p></div>`;
+const About = () => `<div class="top"><div><h1>عن رفيق المسلم</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>رفيق المسلم تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p><p class="sub" style="margin-top:10px">مصدر الأذكار: حصن المسلم، كما وردت في بيانات المشروع الأصلية. ما لم يُذكر فيه حكم الحديث نتركه فارغًا ولا نخمّنه.</p><p class="sub" style="margin-top:10px">حدود المحافظات المصرية المستخدمة لمعرفة محافظتك دون إنترنت: geoBoundaries، من بيانات © مساهمي OpenStreetMap، برخصة ODbL.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a></div>`;
+const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>لا نجمع أي بيانات شخصية. كل ما تفعله في رفيق المسلم (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p></div>`;
+const Terms = () => `<div class="top"><h1>شروط الاستخدام</h1></div><div class="card"><p>رفيق المسلم مقدَّم كما هو، مجانًا، لأغراض العبادة والتذكير. نبذل جهدنا في دقة المحتوى، وإن وجدت خطأً فنرجو التنبيه عليه لنصحّحه.</p><p style="margin-top:10px">التطبيق ليس مرجعًا للفتوى. للمسائل الشرعية ارجع لأهل العلم.</p></div>`;
 const NotFound = () => `<div class="card empty"><p>الصفحة غير موجودة.</p><a class="btn" href="#/" style="margin-top:12px">الرئيسية</a></div>`;
 
 /* ---------- router ---------- */
@@ -382,7 +382,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredIns
 addEventListener('hashchange', route);
 function renderBar() {
   const dark = document.documentElement.dataset.theme === 'dark';
-  $('#bar').innerHTML = `<a class="bar-brand" href="#/">أذكاري</a><button class="icon-btn" id="tg" aria-label="${dark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}">${icon(dark ? 'sun' : 'moon')}</button>`;
+  $('#bar').innerHTML = `<a class="bar-brand" href="#/">رفيق المسلم</a><button class="icon-btn" id="tg" aria-label="${dark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}">${icon(dark ? 'sun' : 'moon')}</button>`;
   $('#tg').onclick = () => { DB.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyPrefs(); };
 }
 const net = () => { $('#offline-bar').hidden = navigator.onLine; };
@@ -394,7 +394,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   route();
   await DB.init(); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
-  route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel(); (window.requestIdleCallback || setTimeout)(() => { Quran.load().catch(() => {}); ['400 1em Naskh', '400 1em Schehe', '700 1em Kufi', '400 1em Cairo'].forEach((f) => document.fonts?.load(f, 'أذكاري').catch(() => {})); }, { timeout: 5000 });
+  route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel(); (window.requestIdleCallback || setTimeout)(() => { Quran.load().catch(() => {}); ['400 1em Naskh', '400 1em Schehe', '700 1em Kufi', '400 1em Cairo'].forEach((f) => document.fonts?.load(f, 'رفيق المسلم').catch(() => {})); }, { timeout: 5000 });
   { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { chk(); Prayer.schedule(); } }); }
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;

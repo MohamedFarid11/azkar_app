@@ -105,7 +105,7 @@ export async function bindSurah(n, startV) {
   // verse actions
   const act = (e) => { const a = e.target.closest('.ayah'); if (!a) return; const v = +a.dataset.v, d = document.getElementById('dlg'), bm = isBm(n, v);
     d.innerHTML = `<h2 style="margin:0 0 6px">${esc(s.a)} · ${nf(v)}</h2><div class="list"><button class="btn ghost" data-a="play">استمع</button><button class="btn ghost" data-a="bm">${bm ? 'إزالة العلامة' : 'علامة'}</button><button class="btn ghost" data-a="copy">نسخ</button><button class="btn ghost" data-a="share">مشاركة</button><button class="btn ghost" data-a="last">اعتبرها آخر موضع قراءة</button><button class="btn ghost" data-a="x">إغلاق</button></div>`;
-    d.onclick = async (ev) => { const k = ev.target.dataset.a; if (!k) return; d.close(); const text = `${vtext(n, v)}\n\n[${s.a}: ${v}]\nمن تطبيق أذكاري`;
+    d.onclick = async (ev) => { const k = ev.target.dataset.a; if (!k) return; d.close(); const text = `${vtext(n, v)}\n\n[${s.a}: ${v}]\nمن تطبيق رفيق المسلم`;
       if (k === 'play') play(n, v); else if (k === 'bm') { DB.set('q:bm', bm ? bms().filter((b) => !(b.s === n && b.v === v)) : [...bms(), { s: n, v }]); toast(bm ? 'أُزيلت العلامة' : 'تمت إضافة العلامة'); C.route(); }
       else if (k === 'copy') { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } }
       else if (k === 'share') { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch {} } }
@@ -177,7 +177,7 @@ export function bindPage(p) {
   root.querySelector('.mtext').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } };
   function dlg(k) { const [s, v] = k.split(':').map(Number), d = document.getElementById('dlg'), bm = isBm(s, v);
     d.innerHTML = `<h2 style="margin:0 0 6px">${esc(Q[s - 1].a)} · ${nf(v)}</h2><p class="sub" id="trl" dir="ltr" style="text-align:left" hidden></p><div class="list"><button class="btn ghost" data-a="tr">الترجمة الإنجليزية</button><button class="btn ghost" data-a="copy">نسخ</button><button class="btn ghost" data-a="share">مشاركة</button><button class="btn ghost" data-a="last">اعتبرها آخر موضع قراءة</button><button class="btn ghost" data-a="x">إغلاق</button></div>`;
-    d.onclick = async (ev) => { const a = ev.target.dataset.a; if (!a) return; const text = `${vtext(s, v)}\n\n[${Q[s - 1].a}: ${v}]\nمن تطبيق أذكاري`;
+    d.onclick = async (ev) => { const a = ev.target.dataset.a; if (!a) return; const text = `${vtext(s, v)}\n\n[${Q[s - 1].a}: ${v}]\nمن تطبيق رفيق المسلم`;
       if (a === 'tr') { try { await loadTr(); const t = document.getElementById('trl'); t.textContent = TR[s - 1][v - 1]; t.hidden = false; } catch { toast('الترجمة تحتاج اتصالًا في أول مرة'); } return; }
       d.close();
       if (a === 'copy') { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } }

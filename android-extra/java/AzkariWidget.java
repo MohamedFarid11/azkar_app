@@ -97,7 +97,7 @@ public class AzkariWidget {
             }
         } catch (Exception e) { next = -1; }
         if (next < 0) {
-            v.setTextViewText(R.id.name, "افتح أذكاري");
+            v.setTextViewText(R.id.name, "افتح رفيق المسلم");
             v.setViewVisibility(R.id.cd, View.GONE);
             v.setTextViewText(R.id.time, "لتحديث المواقيت");
             if (medium) { v.setViewVisibility(R.id.elrow, View.GONE); for (int c = 0; c < 6; c++) { v.setTextViewText(CN[c], N6[c]); v.setTextViewText(CT[c], "--"); v.setTextColor(CN[c], 0xAAFFFFFF); } }
