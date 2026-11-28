@@ -7,3 +7,5 @@ All three were downloaded from Wikimedia Commons. Each was checked to contain th
    https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
 3. adhan3.mp3 - "Call to prayer.ogg", author Isaacayodele32, CC BY-SA 4.0
    https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg
+
+4. adhan4.mp3 - Makkah Haram adhan, file supplied by the app owner. Rights remain with the original rights holders. Loudness normalised, re-encoded 48 kbps mono.
