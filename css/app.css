@@ -765,3 +765,10 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .famfeat .famf{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.famfeat .famf:first-child{border-top:0}
 .famfeat .fi{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}.famfeat .fi svg{width:22px;height:22px}
 .famfeat p{margin:2px 0 0;font-size:.85rem}
+/* calmer dark palette: neutral charcoal, soft slate-plum prayer card */
+[data-theme=dark]{--bg:#0c1210;--surface:#141b19;--line:#222b28;--muted:#a3aea8}
+[data-theme=dark] .hero.pray{background:linear-gradient(140deg,#4a3a40 0%,#35394a 55%,#27384a 100%)!important;border:1px solid rgba(255,255,255,.07);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+[data-theme=dark] .hero.pray::before{display:none}
+[data-theme=dark] .hero.pray .ptimes>div:not(.on),[data-theme=dark] .hero.pray .psec span{background:transparent}
+[data-theme=dark] .hero.pray .pcd{background:rgba(255,255,255,.1)}
+[data-theme=dark] .qcard,[data-theme=dark] .card{border-color:#222b28}
