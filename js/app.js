@@ -71,7 +71,7 @@ function applyPrefs() {
   if ($('#bar')) renderBar();
   const r = document.documentElement.style;
   r.setProperty('--font-read', FR[DB.get('fr', 'Amiri')]?.[1] || FR.Amiri[1]); r.setProperty('--font-ui', FU[DB.get('fu', 'Plex')]?.[1] || FU.Plex[1]);
-  r.setProperty('--fs', DB.get('fs', 1.6) + 'rem'); r.setProperty('--lh', DB.get('lh', 2.2));
+  r.setProperty('--fs', DB.get('fs', 1.6) + 'rem'); r.fontSize = DB.get('ts', 1) * 100 + '%'; r.setProperty('--qfs', (DB.get('qfs', 1.6)) + 'rem'); r.setProperty('--lh', DB.get('lh', 2.2));
 }
 
 const ctx = { shiftH: (d) => Cal.shiftH(d), today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
@@ -83,7 +83,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/customize', '/feedback', '/downloads', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
+  const moreSet = ['/display', '/tasbeeh', '/favorites', '/stats', '/customize', '/feedback', '/downloads', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -386,7 +386,7 @@ async function Stats() {
 }
 function Settings() {
   const th = DB.get('theme', 'system'), seg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
-  return `<div class="top"><h1>الإعدادات</h1></div><div class="card">
+  return `<div class="top"><h1>الإعدادات</h1></div><a class="item" href="#/display" style="margin-bottom:12px"><span class="grow"><b>المظهر والحجم</b><br><small>حجم الواجهة والخط ونص القرآن</small></span></a><div class="card">
   <div class="set"><span>اسمك (للتحية فقط)</span><input type="text" id="nm" value="${esc(DB.get('name', ''))}" maxlength="30" style="max-width:160px"></div>
   <div class="set"><span>المظهر</span>${seg('theme', [['system', 'النظام'], ['light', 'فاتح'], ['dark', 'داكن']], th)}</div>
   <div class="set" style="flex-wrap:wrap"><span>خط القرآن والأذكار</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FR).map(([k, [l, f]]) => `<button data-set="fr" data-v="${k}" style="font-family:${f}" aria-pressed="${DB.get('fr', 'Amiri') === k}">${l}</button>`).join('')}</div><p class="zekr" style="flex-basis:100%;margin:8px 0 0;font-size:1.4rem">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p></div>
@@ -401,6 +401,15 @@ function Settings() {
   <div class="set"><span>الصوت</span>${seg('sound', [[true, 'تشغيل'], [false, 'إيقاف']], DB.get('sound', false))}</div></div>
   <h2>بياناتك</h2><div class="card"><p class="sub" style="margin-bottom:12px">كل بياناتك محفوظة على جهازك فقط. لا حسابات ولا تتبّع. موضع القراءة والإعدادات والمفضلة والتقدّم لا تُصفَّر من تلقاء نفسها، ما عدا عدّادات الأذكار فتبدأ من جديد كل يوم وسجلّها يبقى في الإحصاءات. ${DB.persisted ? 'حماية التخزين من حذف المتصفح: مفعّلة.' : 'حماية التخزين من حذف المتصفح: لم يمنحها المتصفح، فاحتفظ بنسخة احتياطية.'}</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" id="exp">تصدير نسخة احتياطية</button><button class="btn ghost sm" id="imp">استعادة نسخة</button><button class="btn ghost sm" id="clr" style="color:#b3402f">مسح كل البيانات</button></div><input type="file" id="file" accept="application/json" hidden></div>
   <div id="inst"></div>`;
+}
+const DSP = { ts: [0.85, 1.3, 0.05, 1, 'حجم الواجهة والخط'], qfs: [1.2, 2.6, 0.1, 1.6, 'حجم نص القرآن'] };
+const Display = () => `<div class="top"><div><a class="sub" href="#/settings">${icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} الإعدادات</a><h1>المظهر والحجم</h1><p class="sub">يُحفظ على جهازك ويظهر أثره فورًا</p></div></div>
+  <div class="card" id="dprev"><small class="sub">معاينة</small><p class="zekr" style="font-size:var(--qfs);margin:6px 0 10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ</p><b>مثال على نص الواجهة</b><p class="sub" style="margin:4px 0 10px">هذا نص تجريبي لترى حجم الخط الحالي في التطبيق.</p><button class="btn sm" type="button">زر تجريبي</button></div>
+  <div class="card">${Object.entries(DSP).map(([k, [mn, mx, st, df, l]]) => `<div class="set" style="flex-wrap:wrap"><label for="d-${k}">${l}</label><b id="dv-${k}">${k === 'qfs' ? nf(Math.round(DB.get(k, df) / df * 100)) : nf(Math.round(DB.get(k, df) * 100))}٪</b><input type="range" id="d-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${DB.get(k, df)}" style="width:100%"></div>`).join('')}
+  <button class="btn ghost" id="dreset" style="margin-top:12px">استعادة الافتراضي</button></div>`;
+function bindDisplay() {
+  document.querySelectorAll('input[data-k]').forEach((i) => i.oninput = () => { const k = i.dataset.k; DB.set(k, +i.value); document.getElementById('dv-' + k).textContent = nf(Math.round(k === 'qfs' ? +i.value / DSP.qfs[3] * 100 : +i.value * 100)) + '٪'; applyPrefs(); });
+  $('#dreset').onclick = () => { Object.keys(DSP).forEach((k) => DB.set(k, DSP[k][3])); applyPrefs(); route(); };
 }
 function bindSettings() {
   $('#nm').onchange = (e) => { DB.set('name', e.target.value.trim().slice(0, 30)); toast('تم الحفظ'); };
@@ -463,6 +472,7 @@ async function route() {
     try { await Quran.load(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل المصحف. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
     if (a === 'wird') { html = Wird.daily(); after = Wird.bindDaily; } else if (a === 'khatma') { html = Wird.khatma(); after = Wird.bindKhatma; } else { html = Wird.hifz(); after = Wird.bindHifz; }
   }
+  else if (a === 'display') { html = Display(); after = bindDisplay; }
   else if (a === 'customize') { html = Customize(); after = bindCustomize; }
   else if (a === 'feedback') { html = Info.feedback(b); after = Info.bindFeedback; }
   else if (a === 'downloads') { try { await Quran.load(); } catch {} html = await Info.downloads(); after = Info.bindDownloads; }
