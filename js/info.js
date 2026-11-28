@@ -59,23 +59,34 @@ export function privacy() {
 }
 
 const SRC = [
-  ['نص القرآن الكريم (الرسم العثماني)', 'حزمة quran-json الإصدار 3.1.2 (رخصة CC BY 4.0)، والنص مأخوذ فيها من موسوعة القرآن الكريم (quranenc.com).', 'https://github.com/risan/quran-json'],
-  ['الترجمة الإنجليزية لمعاني الآيات', 'من حزمة quran-json نفسها. اسم المترجم غير مذكور في ملفات الحزمة، ونتحقق منه قبل أي توسّع في الترجمات.', 'https://github.com/risan/quran-json'],
-  ['حدود صفحات المصحف (604 صفحة) والأجزاء', 'من واجهة Quran.com (api.quran.com).', 'https://api.quran.com'],
-  ['أدعية من القرآن', 'مواضع الآيات (٣٠ موضعًا) اتفقت عليها قائمتان منشورتان على الأقل من: مشروع التراث الإسلامي (ihcproject.com)، أذكار المسلم (al-adkar.com)، المتدبر (almutadaber.com)، أدعية القرآن في جامعة الملك فهد (faculty.kfupm.edu.sa). نص كل دعاء منسوخ حرفيًا من نص المصحف المرفق في التطبيق (quran-json)، بلا أي تعديل.', 'https://www.ihcproject.com/adiyat-al-quran-al-jamiah'],
-  ['التلاوات الصوتية', 'تُجلب آية بآية من everyayah.com عند التشغيل، ولا تُخزَّن في التطبيق. حقوق كل تلاوة لقارئها أو ناشرها.', 'https://everyayah.com'],
-  ['الأذكار', 'بيانات «حصن المسلم» كما وردت في مشروع «أذكاري» المفتوح، مع ذكر المصدر لكل ذكر داخل التطبيق.', ''],
-  ['الأحاديث في التطبيق', 'نُقلت من صحيح البخاري وصحيح مسلم، ورُوجع النص على موقع sunnah.com، ويُذكر رقم الحديث مع كل نص.', 'https://sunnah.com'],
-  ['أصوات الأذان', 'ثلاثة تسجيلات من ويكيميديا كومنز: Atcovi (CC BY-SA 4.0)، وejaz215 عبر Freesound (CC BY 3.0)، وIsaacayodele32 (CC BY-SA 4.0). أعدنا ترميز اثنين منها إلى MP3 دون تعديل آخر.', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
-  ['حساب المواقيت', 'مكتبة Adhan JS (مفتوحة المصدر) بطرق الحساب المعروفة، والتقويم الهجري بطريقة أم القرى مع ضبط يدوي.', 'https://github.com/batoulapps/adhan-js'],
-  ['الخطوط', 'Amiri وCairo وTajawal وNoto Kufi Arabic وNoto Naskh Arabic وScheherazade New وIBM Plex Sans Arabic، بترخيص SIL Open Font License 1.1. نصوص التراخيص في مجلد fonts بالتطبيق.', 'https://openfontlicense.org'],
-  ['بيانات المحافظات والمدن', 'قائمة محافظات مصر ومدنها مع الإحداثيات، مع ذكر مصدرها في التذييل.', ''],
+  ['القرآن الكريم', [
+    ['نص المصحف العثماني', 'quran-json 3.1.2 · CC BY 4.0', 'https://github.com/risan/quran-json'],
+    ['الترجمة الإنجليزية', 'quran-json · المترجم غير مذكور في الحزمة', 'https://github.com/risan/quran-json'],
+    ['حدود الصفحات والأجزاء', 'Quran.com API', 'https://api.quran.com'],
+    ['أدعية القرآن', 'مواضع متفق عليها بين قائمتين على الأقل: التراث الإسلامي، أذكار المسلم، المتدبر، جامعة الملك فهد · النص من المصحف أعلاه', 'https://www.ihcproject.com/adiyat-al-quran-al-jamiah']]],
+  ['الأذكار والأحاديث', [
+    ['الأذكار', 'حصن المسلم عبر مشروع «أذكاري» · الرخصة غير محددة في المشروع', ''],
+    ['الأحاديث', 'صحيحا البخاري ومسلم · مراجعة النص على sunnah.com', 'https://sunnah.com']]],
+  ['الصوتيات', [
+    ['التلاوات', 'everyayah.com · الحقوق لقرّائها وناشريها', 'https://everyayah.com'],
+    ['الإذاعات', 'قائمة MP3Quran (MIT) · البث لأصحابه', 'https://mp3quran.net/eng/api'],
+    ['بث الكعبة', 'قناة القرآن الكريم الرسمية على يوتيوب، تفتح خارج التطبيق', 'https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85--11'],
+    ['أذان ١', 'Atcovi · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
+    ['أذان ٢', 'ejaz215 · CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg'],
+    ['أذان ٣', 'Isaacayodele32 · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg']]],
+  ['المواقيت والخرائط', [
+    ['حساب المواقيت', 'Adhan JS', 'https://github.com/batoulapps/adhan-js'],
+    ['التقويم الهجري', 'طريقة أم القرى', ''],
+    ['خريطة القبلة', 'OpenStreetMap · ODbL', 'https://www.openstreetmap.org/copyright'],
+    ['مكتبة الخرائط', 'Leaflet 1.9.4 · BSD-2', 'https://leafletjs.com'],
+    ['حدود المحافظات', 'geoBoundaries · © مساهمو OpenStreetMap · ODbL', 'https://www.geoboundaries.org']]],
+  ['الخطوط', [
+    ['Amiri · Cairo · Tajawal · Noto Kufi · Noto Naskh · Scheherazade New · IBM Plex Sans Arabic', 'SIL OFL 1.1 · النصوص في مجلد fonts', 'https://openfontlicense.org']]],
 ];
 export function sources() {
-  return `<div class="top"><div>${back()}<h1>المصادر والحقوق</h1></div></div>
-  <p class="sub" style="margin:0 4px 12px">هذه كل مصادر المحتوى في سكينة. التطبيق مجاني ولا يهدف للربح.</p>
-  <section class="card">${SRC.map(([t, d, u]) => `<div class="srow"><b>${t}</b><p>${d}</p>${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${u.replace(/^https?:\/\//, '')}</a>` : ''}</div>`).join('')}</section>
-  <p class="sub" style="text-align:center;margin:12px 4px">إن رأيت خطأً في نص أو نسبة حقّ، <a href="#/feedback">أخبرنا</a> لنصحّحه سريعًا.</p>`;
+  return `<div class="top"><div>${back()}<h1>المصادر والرخص</h1></div></div>
+  ${SRC.map(([g, rows]) => `<h2>${g}</h2><section class="card">${rows.map(([t, d, u]) => `<div class="srow"><b>${t}</b><p>${d}</p>${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${u.replace(/^https?:\/\//, '').slice(0, 48)}</a>` : ''}</div>`).join('')}</section>`).join('')}
+  <p class="sub" style="text-align:center;margin:12px 4px">خطأ أو حق لم نذكره؟ <a href="#/feedback">أخبرنا</a></p>`;
 }
 
 const TOUR = [

@@ -79,7 +79,7 @@ export function schedule() {
 }
 
 export function quranDuas() {
-  return `<div class="top"><div><a class="sub" href="#/duas">الأدعية</a><h1>أدعية من القرآن</h1><p class="sub">نص الآيات من المصحف داخل التطبيق</p></div></div><div id="qd" class="list"><p class="sub">جارٍ التحميل…</p></div><p class="sub" style="margin:10px 4px">المصدر: قائمة مراجعة المواضع في <a href="#/sources">المصادر</a></p>`;
+  return `<div class="top"><div><a class="sub" href="#/duas">الأدعية</a><h1>أدعية من القرآن</h1></div></div><div id="qd" class="list"><p class="sub">جارٍ التحميل…</p></div><p class="sub" style="margin:10px 4px"><a href="#/sources">المصادر والرخص</a></p>`;
 }
 export async function bindQuranDuas() {
   const { esc, nf, toast } = C, box = document.getElementById('qd');
