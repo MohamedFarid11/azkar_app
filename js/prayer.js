@@ -324,7 +324,9 @@ export function schedule() {
   if (Native.on) { C.widget?.(); // real system alarms for the next 14 days, work with the app closed
     const items = []; if (hasLoc(c) && a.on) for (let dOff = 0; dOff < 14; dOff++) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
       FIVE.forEach((k, i) => { if (a.m[k] === 'off' || t[k] <= new Date()) return; items.push({ id: 1000 + dOff * 10 + i, ...notifText(k, i, d), at: t[k], link: '/prayer', sound: soundId() }); }); }
-    Native.replace('prayer', items); return;
+    Native.replace('prayer', items);
+    const fr = C.DB.get('famr', []), fi = []; if (hasLoc(c) && fr.length) for (let dOff = 0; dOff < 14; dOff++) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d); fr.forEach((i) => { const k = FIVE[i]; if (!k || t[k] <= new Date()) return; fi.push({ id: 3000 + dOff * 10 + i, title: 'صلاة الأسرة', body: `حان وقت ${NAMES[k]}. اجمعوا أهل البيت وصلّوا معًا.`, at: t[k], link: '/learn/family', sound: soundId() }); }); }
+    Native.replace('family', fi); return;
   }
   if (!hasLoc(c) || !a.on) return;
   for (const dOff of [0, 1]) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);

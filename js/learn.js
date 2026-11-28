@@ -26,11 +26,15 @@ export async function page(k) {
     h += hd(D.head);
     h += D.steps.map((s) => `<h2 class="lh">${s.h}</h2>${s.h1.map(hd).join('')}${s.q ? ayat(s.q) : ''}${(s.a || []).map(aLink).join('')}`).join('');
   } else if (k === 'family') {
-    h += ayat(D.q) + D.h1.map(hd).join('') + tracker();
+    h = `<div class="top"><div><h1>صلاة الأسرة</h1></div></div><div class="famhero"><span class="famic">${C.icon('family')}</span><h2>صلّوا معًا</h2><p class="sub">ذكّروا أنفسكم وأهل بيتكم بالصلاة جماعة، وتابعوا كم صلّيتم معًا. كل شيء على هذا الجهاز فقط.</p></div><div class="card famfeat">${[['chart', 'سجلّ صلاتكم معًا', 'علّم الصلوات التي صلّيتموها جماعة اليوم، ويُحسب لك آخر ٧ أيام.'], ['clock', 'تذكير بالصلاة معًا', 'اختر الصلوات التي تريد تنبيهًا عند دخول وقتها (أندرويد).'], ['book', 'آيات وأحاديث موثّقة', 'نصوص عن الصلاة وأمر الأهل بها، مع المصدر.'], ['shield', 'محلي على جهازك', 'لا حساب ولا خادم، ولا تُرسل بياناتك لأحد، ولا تتزامن مع أجهزة أخرى.']].map(([i, t, d]) => `<div class="famf"><span class="fi">${C.icon(i)}</span><div><b>${t}</b><p class="sub">${d}</p></div></div>`).join('')}</div>` + remind() + ayat(D.q) + D.h1.map(hd).join('') + tracker();
   } else if (k === 'hajj') {
     h += ayat(D.q) + `<h2 class="lh">أركان الحج</h2><div class="card"><ul>${D.pillars.map((x) => `<li>${C.esc(x)}</li>`).join('')}</ul></div><h2 class="lh">خطوات الحج بالترتيب</h2><div class="card"><ol>${D.steps.map((x) => `<li>${C.esc(x)}</li>`).join('')}</ol><small>المصدر: <a href="${D.src1.u}" target="_blank" rel="noopener">${C.esc(D.src1.t)}</a></small></div><h2 class="lh">أركان العمرة</h2><div class="card"><ul>${D.umra.map((x) => `<li>${C.esc(x)}</li>`).join('')}</ul><p>${C.esc(D.umra_note)}</p><small>المصدر: <a href="${D.src2.u}" target="_blank" rel="noopener">${C.esc(D.src2.t)}</a></small></div><h2 class="lh">أحاديث</h2>` + D.h1.map(hd).join('');
   }
   return h;
+}
+function remind() {
+  const r = C.DB.get('famr', []);
+  return `<h2 class="lh">ذكّرني بالصلاة معًا</h2><div class="card"><div class="famrow">${NM.map((n, i) => `<button class="chip famr ${r.includes(i) ? 'on' : ''}" data-r="${i}" aria-pressed="${r.includes(i)}">${n}</button>`).join('')}</div><small>يصلك تنبيه عند دخول وقت الصلاة المختارة. يعمل في تطبيق أندرويد (التنبيهات المحلية)، وغير متاح في المتصفح.</small></div>`;
 }
 const NM = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 const key = () => 'fam:' + C.DB.dayKey();
@@ -41,6 +45,10 @@ function tracker() {
 }
 export function bind(k) {
   if (k !== 'family') return;
+  document.querySelectorAll('.famr').forEach((b) => b.onclick = async () => {
+    const i = +b.dataset.r, d = C.DB.get('famr', []), n = d.includes(i) ? d.filter((x) => x !== i) : [...d, i];
+    C.DB.set('famr', n); b.classList.toggle('on', n.includes(i)); b.setAttribute('aria-pressed', n.includes(i)); (await import('./prayer.js')).schedule();
+  });
   document.querySelectorAll('.fam').forEach((b) => b.onclick = () => {
     const i = +b.dataset.i, d = C.DB.get(key(), []), n = d.includes(i) ? d.filter((x) => x !== i) : [...d, i];
     C.DB.set(key(), n); const s = document.querySelector('.card .famrow'); s.closest('.card').outerHTML = tracker().replace(/^.*?<\/h2>/, ''); bind('family');

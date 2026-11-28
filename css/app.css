@@ -760,3 +760,8 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .qcard .qi{width:46px!important;height:46px!important;border-radius:15px!important}.qcard .qi svg{width:22px;height:22px}
 .grid>.card.now,.mooncard,.qcard{border-radius:24px}.grid>.card.now{min-height:112px;align-content:center}
 .mooncard{margin-inline:0}
+.famhero{text-align:center;padding:10px 4px 6px}.famic{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)}.famic svg{width:44px;height:44px}
+.famhero h2{margin:10px 0 4px;font-size:1.6rem}
+.famfeat .famf{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.famfeat .famf:first-child{border-top:0}
+.famfeat .fi{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}.famfeat .fi svg{width:22px;height:22px}
+.famfeat p{margin:2px 0 0;font-size:.85rem}
