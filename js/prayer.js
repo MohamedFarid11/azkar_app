@@ -18,7 +18,7 @@ export async function govName(lat, lon) {
   return best;
 }
 export async function upgradeLabel() { const c = cfg(); if (!hasLoc(c) || !(c.gps || c.label === 'موقعي الحالي')) return; const g = await govName(c.lat, c.lon); if (g && g !== c.label) { save({ ...cfg(), label: g, gps: true }); C.route(); } }
-export const iqamaMin = () => { const v = cfg().iqama; return Number.isFinite(v) ? v : 15; };
+export const iqamaMin = (k) => { const c = cfg(), v = c.iqamaBy?.[k]; return Number.isFinite(v) ? v : k === 'maghrib' ? 5 : 15; };
 export const fmtAt = (d) => fmt(d, cfg());
 import { POOL } from './notifpool.js';
 import { AYAT } from './ayatpool.js';
@@ -68,7 +68,7 @@ export function prayer() {
    <div class="set"><span>طريقة الحساب</span><select id="meth" style="max-width:210px">${METHODS.map(([k, l]) => `<option value="${k}" ${c.method === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
    <div class="set"><span>حساب العصر</span><div class="seg">${[['Shafi', 'الجمهور'], ['Hanafi', 'الحنفي']].map(([v, l]) => `<button data-mad="${v}" aria-pressed="${c.madhab === v}">${l}</button>`).join('')}</div></div>
    <div class="set"><span>صيغة الوقت</span><div class="seg">${[[false, '١٢ ساعة'], [true, '٢٤ ساعة']].map(([v, l]) => `<button data-h24="${v}" aria-pressed="${c.h24 === v}">${l}</button>`).join('')}</div></div>
-   <p class="sub" style="margin:10px 0 0">الإقامة بعد الأذان (بالدقائق، ٠ = إيقاف)</p><div class="set"><span>مدة ما بين الأذان والإقامة</span><div class="row" style="gap:8px"><button class="icon-btn" data-iq="-1" aria-label="تقليل">−</button><b style="min-width:32px;text-align:center">${nf(iqamaMin())}</b><button class="icon-btn" data-iq="1" aria-label="زيادة">+</button></div></div><p class="sub" style="font-size:.78rem;margin:4px 0 0">تختلف الإقامة من مسجد لآخر، فاضبطها على مسجدك. تظهر في الرئيسية بعد الأذان.</p>
+   <p class="sub" style="margin:10px 0 0">الإقامة بعد الأذان (بالدقائق، ٠ = إيقاف)</p>${['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => `<div class="set"><span>${NAMES[k]}</span><div class="row" style="gap:8px"><button class="icon-btn" data-iq="-1" data-k="${k}" aria-label="تقليل">−</button><b style="min-width:32px;text-align:center">${nf(iqamaMin(k))}</b><button class="icon-btn" data-iq="1" data-k="${k}" aria-label="زيادة">+</button></div></div>`).join('')}<p class="sub" style="font-size:.78rem;margin:4px 0 0">القيم تقريبية (١٥ دقيقة، والمغرب ٥). تختلف الإقامة من مسجد لآخر، فاضبطها على مسجدك. تظهر في الرئيسية بعد الأذان.</p>
    <p class="sub" style="margin:10px 0 0">تعديل بالدقائق</p>${['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => `<div class="set"><span>${NAMES[k]}</span><div class="row" style="gap:8px"><button class="icon-btn" data-adj="${k}" data-d="-1" aria-label="تقليل">−</button><b style="min-width:32px;text-align:center">${nf(c.adj?.[k] || 0)}</b><button class="icon-btn" data-adj="${k}" data-d="1" aria-label="زيادة">+</button></div></div>`).join('')}</div>`;
 }
 export function bindPrayer() {
@@ -89,7 +89,7 @@ export function bindPrayer() {
   document.getElementById('meth').onchange = (e) => { save({ ...cfg(), method: e.target.value }); C.route(); };
   document.querySelectorAll('[data-mad]').forEach((b) => b.onclick = () => { save({ ...cfg(), madhab: b.dataset.mad }); C.route(); });
   document.querySelectorAll('[data-h24]').forEach((b) => b.onclick = () => { save({ ...cfg(), h24: b.dataset.h24 === 'true' }); C.route(); });
-  document.querySelectorAll('[data-iq]').forEach((b) => b.onclick = () => { const x = cfg(); x.iqama = Math.max(0, Math.min(60, iqamaMin() + +b.dataset.iq)); save(x); C.route(); });
+  document.querySelectorAll('[data-iq]').forEach((b) => b.onclick = () => { const x = cfg(); x.iqamaBy = { ...(x.iqamaBy || {}), [b.dataset.k]: Math.max(0, Math.min(60, iqamaMin(b.dataset.k) + +b.dataset.iq)) }; save(x); C.route(); });
   document.querySelectorAll('[data-adj]').forEach((b) => b.onclick = () => { const x = cfg(); x.adj = { ...x.adj, [b.dataset.adj]: Math.max(-30, Math.min(30, (x.adj?.[b.dataset.adj] || 0) + +b.dataset.d)) }; save(x); C.route(); });
 }
 /* ---- Qibla ---- */
