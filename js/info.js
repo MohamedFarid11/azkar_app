@@ -20,7 +20,7 @@ export function feedback(k) {
   <textarea id="fbm" class="ninp fbta" maxlength="1500" rows="7" placeholder="${P ? 'اكتب المشكلة بالتفصيل: في أي قسم؟ وماذا حدث؟' : 'اكتب فكرتك: ماذا تحب أن نضيف أو نحسّن؟'}" aria-describedby="fbc"></textarea>
   <p class="sub fbc" id="fbc"><span id="fbn">0</span> / 1500</p>
   <input id="fbname" class="ninp" maxlength="60" placeholder="الاسم (اختياري)" aria-label="الاسم (اختياري)" autocomplete="off">
-  <p class="sub" style="margin:10px 4px">يُرفق تلقائيًا رقم الإصدار (${C.esc(BUILD === 'dev' ? 'تجريبي' : BUILD)}) ونوع الجهاز (${device()}) لمساعدتنا. لا نجمع أي بيانات أخرى، ولا نرد على الرسائل إلا إن كتبت اسمك. لا تكتب فيها بيانات سرية.</p>
+  <p class="sub" style="margin:10px 4px">يُرفق رقم الإصدار ونوع الجهاز فقط.</p>
   <p class="fbres" id="fbr" role="status" aria-live="polite" hidden></p>
   <button class="btn" id="fbs" style="width:100%;min-height:52px">${C.icon('share')} إرسال</button>`;
 }
@@ -99,7 +99,7 @@ export async function downloads() {
   const rows = []; for (let n = 1; n <= 114; n++) { const t = Quran.slen(n), d = has[n] || 0, bytes = C.DB.get(`dl:${r.folder}:${n}`, 0), full = d >= t;
     rows.push(`<div class="hrow"><span class="hn">${n}</span><span class="grow"><b class="amiri">سورة ${Quran.surahName(n)}</b><small>${t} آية${full ? ' · محمّلة' + (bytes ? ' · ' + mb(bytes) + ' ميغابايت' : '') : d ? ` · نزل ${d} من ${t}` : ''}</small></span>${full ? `<button class="hst d" data-del="${n}">حذف</button>` : `<button class="hrv" data-dl="${n}">${d ? 'أكمل' : 'نزّل'}</button>`}</div>`); }
   return `<div class="top"><div>${back()}<h1>التنزيلات</h1></div></div>
-  <section class="card"><p style="margin:0">تلاوة <b>${C.esc(r.name)}</b> (${r.style}). نزّل السور التي تريد سماعها دون إنترنت. التنزيل يخص هذا القارئ، ويمكنك تغيير القارئ من صفحة الاستماع.</p><p class="sub" style="margin:8px 0 0">حجم السورة يظهر بعد التنزيل، والطويلة منها تأخذ عشرات الميغابايت. استخدم شبكة واي فاي إن أمكن. ${est}</p><p class="fbres" id="dlst" role="status" aria-live="polite" hidden></p></section>
+  <section class="card"><p style="margin:0">تلاوة <b>${C.esc(r.name)}</b> (${r.style}). نزّل السور التي تريد سماعها دون إنترنت. التنزيل يخص هذا القارئ، ويمكنك تغيير القارئ من صفحة الاستماع.</p><p class="sub" style="margin:8px 0 0">واي فاي مفضّل للتنزيل.</p><p class="fbres" id="dlst" role="status" aria-live="polite" hidden></p></section>
   <section class="card hlist" style="margin-top:12px">${rows.join('')}</section>`;
 }
 export function bindDownloads() {

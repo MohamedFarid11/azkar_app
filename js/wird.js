@@ -50,7 +50,7 @@ export function daily() {
    <div class="ptk-lg"><span><i style="background:var(--gold)"></i>أتممت الهدف</span><span><i style="background:var(--sage,#7fae9a)"></i>قرأت بعضه</span></div></section>
   <section class="card"><div class="row" style="gap:12px"><span class="wi p">${C.icon('book')}</span><div style="flex:1"><b>صفحات اليوم</b><p class="sub" style="margin:2px 0 0">${L(tp)} ${paper(day) ? '(منها ' + L(paper(day)) + ' من مصحف ورقي)' : ''}</p></div><b class="stat" style="font-size:1.6rem">${L(tp)}</b></div>
    <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" id="wpp1" style="flex:1">+ قرأت صفحة من مصحف ورقي</button>${paper(day) ? '<button class="btn ghost" id="wpm1" aria-label="تراجع عن صفحة">−</button>' : ''}</div>
-   <p class="sub" style="margin:10px 0 0">تُحسب الصفحة في المصحف حين تُقرأ آياتها كلها في اليوم. ما تقرؤه من مصحف ورقي تضيفه أنت.</p></section>
+   </section>
   <section class="card"><div class="row"><span class="wi g">${C.icon('chart')}</span><div style="flex:1"><b>هدفك اليومي</b><p class="sub" style="margin:2px 0 0">${L(g)} ${g === 1 ? 'صفحة' : g === 2 ? 'صفحتان' : g <= 10 ? 'صفحات' : 'صفحة'} في اليوم</p></div>
    <div class="wstep"><button id="wgm" aria-label="أنقص الهدف">−</button><button id="wgp" aria-label="زد الهدف">+</button></div></div>
    <div class="chips" style="justify-content:flex-start;margin-top:12px">${[[2, '2'], [4, '4'], [10, '10'], [20, 'جزء']].map(([v, l]) => `<button class="chip" data-g="${v}" aria-pressed="${g === v}">${l}</button>`).join('')}</div></section>
@@ -96,7 +96,7 @@ export function khatma() {
   <section class="card"><div class="row" style="justify-content:space-between"><b>تقدّم الختمة</b><b class="stat" style="font-size:1.3rem">${L(Math.round(done / days * 100))}%</b></div><div class="bar" style="margin-top:10px"><i style="width:${done / days * 100}%"></i></div><p class="sub" style="margin:8px 0 0">بدأت ${when(k.start, day)}${k.start !== day ? '' : ''}. المتبقي ${L(days - done)} ورد.</p></section>
   <section class="card wupl"><h3>الأيام القادمة</h3>${up.join('')}</section>
   <button class="btn ghost" id="khx" style="width:100%;margin-top:12px">إلغاء الخطة</button>
-  <p class="sub" style="text-align:center;margin:10px 4px">الورد لا يتقدّم إلا حين تضغط "أتممت الورد". تُحفظ الخطة على جهازك وتُزامَن مع حسابك إن سجّلت الدخول.</p>`;
+  <p class="sub" style="text-align:center;margin:10px 4px">الورد يتقدّم عند الضغط على "أتممت الورد".</p>`;
 }
 export function bindKhatma() {
   const D = C.DB, day = C.today();

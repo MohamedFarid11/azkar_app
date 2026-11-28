@@ -11,7 +11,7 @@ export function view() {
   return `<div class="top"><div><h1>صحة الإشعارات</h1><p class="sub">تأكد أن التنبيه يصلك في وقته مثل أي إشعار عادي</p></div></div>
   <div class="card"><b>تجربة الآن</b><p class="sub" style="margin:4px 0 10px">تستخدم نفس القناة والصوت المختار للأذان (${esc(Prayer.SOUNDS.find((s) => s[0] === Prayer.soundId())[1])}).</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="t-now">إشعار الآن</button><button class="btn ghost" id="t-min">إشعار بعد دقيقة</button></div><p class="sub" id="t-msg" style="margin-top:8px"></p>
-  <p class="sub" style="margin-top:4px">لتجربة الدقيقة: اقفل الشاشة أو اخرج من التطبيق وانتظر. هذا يختبر التنبيه والتطبيق مغلق.</p></div>
+  <p class="sub" style="margin-top:4px">للتجربة: أغلق التطبيق وانتظر.</p></div>
   <h2>الفحص</h2><div class="list" id="hl"><div class="item">جارٍ الفحص...</div></div>
   <div id="hch"></div>`;
 }
@@ -39,7 +39,7 @@ async function render() {
     + row(pend.length > 0, 'التنبيهات المجدولة', pend.length ? `${nf(pend.length)} تنبيه. التالي: ${nxt ? tf(nxt) : '-'}` : 'لا توجد تنبيهات مجدولة. فعّل التنبيهات من الصلاة > التنبيهات وحدد المدينة.', '')
     + `<div class="item"><span class="grow"><small class="sub">الجهاز: ${esc(H.maker || '')} ${esc(H.model || '')} · أندرويد ${nf(H.sdk)}${/xiaomi|redmi|poco|huawei|honor|oppo|realme|vivo|oneplus|samsung/i.test(H.maker || '') ? '<br>أجهزة ' + esc(H.maker) + ' لها إعدادات إضافية للتشغيل التلقائي وإيقاف التطبيقات في الخلفية. فعّل "التشغيل التلقائي" وامنع التطبيق من الإغلاق التلقائي إن وُجد الخيار. لا يمكن لأي تطبيق فحص ذلك.' : ''}</small></span></div>`;
   const ch = (H.channels || []).filter((c) => /^azkari_/.test(c.id));
-  document.getElementById('hch').innerHTML = `<h2>قنوات الإشعارات</h2><div class="list">${ch.map((c) => row(c.importance >= 4 && (c.hasSound || !/prayer_adhan/.test(c.id)), esc(c.name), `${IMP(c.importance)}${/prayer_adhan/.test(c.id) ? (c.hasSound ? ' · صوت الأذان مفعّل' : ' · الصوت مكتوم') : ''}`, `<button class="btn sm ghost" data-ch="${esc(c.id)}">إعدادات</button>`)).join('')}</div><p class="sub" style="margin-top:8px">إن غيّرت أهمية قناة من النظام فهي التي تُطبَّق. اجعلها "عالية" ليظهر التنبيه فوق الشاشة.</p>`;
+  document.getElementById('hch').innerHTML = `<h2>قنوات الإشعارات</h2><div class="list">${ch.map((c) => row(c.importance >= 4 && (c.hasSound || !/prayer_adhan/.test(c.id)), esc(c.name), `${IMP(c.importance)}${/prayer_adhan/.test(c.id) ? (c.hasSound ? ' · صوت الأذان مفعّل' : ' · الصوت مكتوم') : ''}`, `<button class="btn sm ghost" data-ch="${esc(c.id)}">إعدادات</button>`)).join('')}</div><p class="sub" style="margin-top:8px">اجعل أهمية القناة "عالية".</p>`;
   const $ = (id) => document.getElementById(id);
   $('h-perm')?.addEventListener('click', async () => { const ok = await Native.requestPerm(); if (!ok) await Native.openSetting('openAppNotifications'); Prayer.schedule(); setTimeout(render, 600); });
   $('h-exact')?.addEventListener('click', () => Native.openExactSetting());
