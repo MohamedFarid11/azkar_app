@@ -492,3 +492,8 @@ dialog[open]{animation:sheet .26s var(--ease)}
 .chip.fam,.lchips a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;text-decoration:none}
 .chip.fam.on{background:var(--brand,#0f3d3e);color:#fff;border-color:transparent}
 .lcard{margin-top:12px}.lcard .qhead{display:flex;justify-content:space-between;align-items:center}
+/* v23 compact moon */
+.card.moon{padding:12px 16px;gap:10px;min-height:0}
+.card.moon .hd{font-size:1.1rem}.card.moon .hnote{display:none}.card.moon .meta{font-size:.78rem}
+.card.moon .mglyph svg{width:40px;height:40px}.card.moon .mtxt{min-width:0}.card.moon .mtxt .meta{display:none}.card.moon .mtxt b{font-size:.85rem}
+.mchev svg{width:18px;height:18px}
