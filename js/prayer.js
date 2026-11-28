@@ -1,3 +1,4 @@
+import * as Native from './native.js';
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla, SunnahTimes } from './vendor/adhan.js';
 let C;
 export function init(ctx) { C = ctx; }
@@ -157,19 +158,26 @@ export function adhan() {
   <div class="hero"><div class="row" style="justify-content:space-between"><div><h1 style="font-size:1.6rem">تنبيه وقت الصلاة</h1><p class="sub">${a.on ? 'مفعّل لكل صلاة اخترتها' : 'متوقف'}</p></div><button class="icon-btn" id="amaster" role="switch" aria-checked="${a.on}" aria-label="تفعيل التنبيهات" style="font-size:1.4rem">${bell(a.on)}</button></div></div>
   ${perm === 'denied' ? '<div class="card" style="margin-top:12px">إذن الإشعارات مرفوض من إعدادات المتصفح. فعّله ليصلك التنبيه، وإلا ستظهر رسالة داخل التطبيق فقط.</div>' : perm === 'unsupported' ? '<div class="card" style="margin-top:12px">متصفحك لا يدعم الإشعارات. ستظهر رسالة داخل التطبيق وهو مفتوح.</div>' : ''}
   <h2>كيف يصلك التنبيه</h2><div class="list">${FIVE.map((k) => `<div class="item" style="flex-wrap:wrap"><span class="grow"><b>${NAMES[k]}</b></span><div class="seg" role="group">${[['notify', 'إشعار'], ['off', 'بدون']].map(([v, l]) => `<button data-am="${k}" data-v="${v}" aria-pressed="${a.m[k] === v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
-  <p class="sub" style="margin-top:12px">صدق في الوصف: الإشعار يعمل وقت الصلاة طالما التطبيق مفتوح أو يعمل في الخلفية. المتصفح لا يسمح بتنبيه والتطبيق مغلق تمامًا. في نسخة الأندرويد (APK) سنضيف تنبيهات النظام الأصلية. صوت الأذان الكامل والمنبّه لم نضفهما بعد لعدم توفر مصدر صوتي موثوق ومجاني للأذان.</p>
+  ${Native.on ? `<p class="sub" style="margin-top:12px">تنبيهات النظام الأصلية: تُجدول لأربعة عشر يومًا قادمة وتعمل والتطبيق مغلق وبعد إعادة تشغيل الجهاز. افتح التطبيق مرة كل أسبوعين على الأقل لتتجدد. التنبيه بنغمة الإشعار الافتراضية، وصوت الأذان لم نضفه لعدم توفر مصدر صوتي موثوق ومجاني.</p>${Native.exactOk ? '' : '<div class="card" style="margin-top:12px">صلاحية "المنبّهات والتذكيرات" غير مفعّلة، وقد يتأخر التنبيه. <button class="btn sm" id="aexact" style="margin-top:8px">فتح الإعداد</button></div>'}` : `<p class="sub" style="margin-top:12px">صدق في الوصف: الإشعار في المتصفح يعمل وقت الصلاة طالما التطبيق مفتوح أو يعمل في الخلفية، ولا يمكن للمتصفح تنبيهك والتطبيق مغلق تمامًا. على آيفون يلزم إضافة الموقع إلى الشاشة الرئيسية (iOS 16.4 فأحدث) وتبقى التنبيهات محدودة. تنبيهات النظام الكاملة تعمل في نسخة الأندرويد (APK). صوت الأذان الكامل لم نضفه لعدم توفر مصدر صوتي موثوق ومجاني.</p>`}
   ${perm === 'default' ? '<button class="btn" id="aperm" style="margin-top:12px">السماح بالإشعارات</button>' : ''}`;
 }
 export function bindAdhan() {
   const set = (fn) => { const a = alerts(); fn(a); C.DB.set(ALK, a); schedule(); C.route(); };
   document.getElementById('amaster')?.addEventListener('click', async () => { if (!alerts().on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); set((a) => { a.on = !a.on; }); });
   document.querySelectorAll('[data-am]').forEach((b) => b.onclick = () => set((a) => { a.m = { ...a.m, [b.dataset.am]: b.dataset.v }; if (b.dataset.v === 'notify') a.on = true; }));
-  document.getElementById('aperm')?.addEventListener('click', async () => { await Notification.requestPermission(); C.route(); });
+  document.getElementById('aperm')?.addEventListener('click', async () => { await Notification.requestPermission(); schedule(); C.route(); });
+  document.getElementById('aexact')?.addEventListener('click', () => Native.openExactSetting());
 }
 let ptimers = [];
 export function schedule() {
   ptimers.forEach(clearTimeout); ptimers = [];
-  const c = cfg(), a = alerts(); if (!hasLoc(c) || !a.on) return;
+  const c = cfg(), a = alerts();
+  if (Native.on) { // real system alarms for the next 14 days, work with the app closed
+    const items = []; if (hasLoc(c) && a.on) for (let dOff = 0; dOff < 14; dOff++) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
+      FIVE.forEach((k, i) => { if (a.m[k] === 'off' || t[k] <= new Date()) return; items.push({ id: 1000 + dOff * 10 + i, title: `حان وقت صلاة ${NAMES[k]}`, body: `${fmt(t[k], c)} · ${c.label || ''}`.replace(/ · $/, ''), at: t[k], link: '/prayer' }); }); }
+    Native.replace('prayer', items); return;
+  }
+  if (!hasLoc(c) || !a.on) return;
   for (const dOff of [0, 1]) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
     FIVE.forEach((k) => { if (a.m[k] === 'off') return; const ms = t[k] - Date.now(); if (ms < 0 || ms > 2147000000) return;
       ptimers.push(setTimeout(async () => { const label = `حان وقت صلاة ${NAMES[k]}`;

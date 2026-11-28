@@ -37,6 +37,8 @@ function markActive() { DB.set(`active:${today()}`, 1); }
 function catItems(cid) { return DATA.items.filter((i) => i.categoryId === cid); }
 function catDone(cid) { const l = catItems(cid); return [l.filter(isDone).length, l.length]; }
 function pushRecent(cid) { DB.set('recent', [cid, ...DB.get('recent', []).filter((x) => x !== cid)].slice(0, 4)); }
+const FR = { Amiri: ['أميري', '"Amiri",serif'], Naskh: ['نسخ', '"Naskh","Amiri",serif'], Schehe: ['شهرزاد', '"Schehe","Amiri",serif'], Kufi: ['كوفي', '"Kufi","Amiri",sans-serif'] };
+const FU = { Plex: ['بلكس', '"Plex",system-ui,sans-serif'], Cairo: ['القاهرة', '"Cairo","Plex",system-ui,sans-serif'], Tajawal: ['تجوال', '"Tajawal","Plex",system-ui,sans-serif'], sys: ['خط الجهاز', 'system-ui,sans-serif'] };
 function applyPrefs() {
   const t = DB.get('theme', 'system');
   const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -44,6 +46,7 @@ function applyPrefs() {
   document.querySelector('meta[name=theme-color]').content = dark ? '#0b1310' : '#123D32';
   if ($('#bar')) renderBar();
   const r = document.documentElement.style;
+  r.setProperty('--font-read', FR[DB.get('fr', 'Amiri')]?.[1] || FR.Amiri[1]); r.setProperty('--font-ui', FU[DB.get('fu', 'Plex')]?.[1] || FU.Plex[1]);
   r.setProperty('--fs', DB.get('fs', 1.6) + 'rem'); r.setProperty('--lh', DB.get('lh', 2.2));
 }
 
@@ -297,6 +300,8 @@ function Settings() {
   return `<div class="top"><h1>الإعدادات</h1></div><div class="card">
   <div class="set"><span>اسمك (للتحية فقط)</span><input type="text" id="nm" value="${esc(DB.get('name', ''))}" maxlength="30" style="max-width:160px"></div>
   <div class="set"><span>المظهر</span>${seg('theme', [['system', 'النظام'], ['light', 'فاتح'], ['dark', 'داكن']], th)}</div>
+  <div class="set" style="flex-wrap:wrap"><span>خط القرآن والأذكار</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FR).map(([k, [l, f]]) => `<button data-set="fr" data-v="${k}" style="font-family:${f}" aria-pressed="${DB.get('fr', 'Amiri') === k}">${l}</button>`).join('')}</div><p class="zekr" style="flex-basis:100%;margin:8px 0 0;font-size:1.4rem">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p></div>
+  <div class="set" style="flex-wrap:wrap"><span>خط واجهة التطبيق</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FU).map(([k, [l, f]]) => `<button data-set="fu" data-v="${k}" style="font-family:${f}" aria-pressed="${DB.get('fu', 'Plex') === k}">${l}</button>`).join('')}</div></div>
   <div class="set"><span>حجم خط الأذكار</span>${seg('fs', [[1.3, 'صغير'], [1.6, 'متوسط'], [2, 'كبير']], DB.get('fs', 1.6))}</div>
   <div class="set"><span>تباعد الأسطر</span>${seg('lh', [[1.9, 'ضيّق'], [2.2, 'عادي'], [2.6, 'واسع']], DB.get('lh', 2.2))}</div>
   <div class="set"><span>هدف التسبيح اليومي</span>${seg('goal:tsb', [[0, 'بدون'], [100, '١٠٠'], [300, '٣٠٠'], [1000, '١٠٠٠']], DB.get('goal:tsb', 0))}</div>
@@ -307,7 +312,7 @@ function Settings() {
 }
 function bindSettings() {
   $('#nm').onchange = (e) => { DB.set('name', e.target.value.trim().slice(0, 30)); toast('تم الحفظ'); };
-  document.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : (k === 'theme' ? v : +v); DB.set(k, v); applyPrefs(); route(); });
+  document.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : (['theme', 'fr', 'fu'].includes(k) ? v : +v); DB.set(k, v); applyPrefs(); route(); });
   $('#exp').onclick = async () => { const blob = new Blob([JSON.stringify(await DB.exportAll())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `azkari-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href); };
   $('#imp').onclick = () => $('#file').click();
   $('#file').onchange = async (e) => { try { await DB.importAll(JSON.parse(await e.target.files[0].text())); applyPrefs(); toast('تمت الاستعادة'); route(); } catch { toast('الملف غير صالح'); } };

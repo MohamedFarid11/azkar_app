@@ -1,3 +1,4 @@
+import * as Native from './native.js';
 // Duas hub, collections/notes, reminders, goals.
 let C;
 export function init(ctx) { C = ctx; }
@@ -47,12 +48,12 @@ export function reminders() {
   const { esc } = C, perm = 'Notification' in window ? Notification.permission : 'unsupported', ios = /iphone|ipad/i.test(navigator.userAgent);
   return `<div class="top"><div><h1>التذكيرات</h1><p class="sub">تنبيه بالأذكار في أوقات تختارها</p></div></div>
   <div class="card"><b>الإذن: ${perm === 'granted' ? 'مفعّل' : perm === 'denied' ? 'مرفوض (فعّله من إعدادات المتصفح)' : perm === 'unsupported' ? 'غير مدعوم في هذا المتصفح' : 'لم يُطلب بعد'}</b>${perm === 'default' ? '<br><button class="btn sm" id="perm" style="margin-top:10px">السماح بالتنبيهات</button>' : ''}
-  <p class="sub" style="margin-top:10px">صدقًا: التذكيرات تعمل فقط والتطبيق مفتوح أو شغّال في الخلفية. المتصفحات لا تسمح لنا بجدولة تنبيه والتطبيق مغلق بدون خادم دفع، ولا نستخدم خوادم.${ios ? ' على آيفون التنبيهات تتطلب إضافة التطبيق إلى الشاشة الرئيسية (iOS ١٦٫٤ فأحدث) وتبقى محدودة.' : ''}</p></div>
+  ${Native.on ? '<p class="sub" style="margin-top:10px">تنبيهات النظام الأصلية: تُجدول لأربعة عشر يومًا قادمة وتعمل والتطبيق مغلق وبعد إعادة تشغيل الجهاز. افتح التطبيق مرة كل أسبوعين على الأقل لتتجدد.</p>' : `<p class="sub" style="margin-top:10px">صدقًا: في المتصفح تعمل التذكيرات والتطبيق مفتوح أو شغّال في الخلفية فقط، لأن جدولة تنبيه والتطبيق مغلق تحتاج خادم دفع ونحن لا نستخدم خوادم.${ios ? ' على آيفون يلزم إضافة الموقع إلى الشاشة الرئيسية (iOS 16.4 فأحدث) وتبقى محدودة.' : ''} تنبيهات النظام الكاملة في نسخة الأندرويد (APK).</p>`}</p></div>
   <div class="list" style="margin-top:14px">${rems().map((r) => `<div class="item"><span class="grow"><b>${esc(r.label)}</b></span><input type="time" data-t="${r.id}" value="${r.t}" style="width:110px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 8px" aria-label="وقت ${esc(r.label)}"><button class="chip" data-on="${r.id}" aria-pressed="${r.on}">${r.on ? 'يعمل' : 'متوقف'}</button>${r.custom ? `<button class="icon-btn" data-del="${r.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('')}</div>
   <h2>تذكير مخصص</h2><div class="row"><input type="text" id="rl" maxlength="40" placeholder="مثال: ورد الاستغفار"><button class="btn sm" id="radd">إضافة</button></div>`;
 }
 export function bindReminders() {
-  document.getElementById('perm')?.addEventListener('click', async () => { await Notification.requestPermission(); C.route(); });
+  document.getElementById('perm')?.addEventListener('click', async () => { await Notification.requestPermission(); schedule(); C.route(); });
   const upd = (id, patch) => saveRems(rems().map((r) => r.id === id ? { ...r, ...patch } : r));
   document.querySelectorAll('[data-t]').forEach((i) => i.onchange = () => { upd(i.dataset.t, { t: i.value || '06:00' }); schedule(); });
   document.querySelectorAll('[data-on]').forEach((b) => b.onclick = async () => { const r = rems().find((x) => x.id === b.dataset.on); if (!r.on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); upd(r.id, { on: !r.on }); schedule(); C.route(); });
@@ -62,6 +63,10 @@ export function bindReminders() {
 let timers = [];
 export function schedule() {
   timers.forEach(clearTimeout); timers = [];
+  if (Native.on) {
+    const items = []; rems().filter((r) => r.on).forEach((r, idx) => { const [h, m] = r.t.split(':').map(Number); for (let dOff = 0; dOff < 14; dOff++) { const at = new Date(); at.setDate(at.getDate() + dOff); at.setHours(h, m, 0, 0); if (at <= new Date()) continue; items.push({ id: 5000 + idx * 20 + dOff, title: r.label, body: 'حان وقت التذكير', at, link: r.link || '/' }); } });
+    Native.replace('rem', items); return;
+  }
   rems().filter((r) => r.on).forEach((r) => {
     const [h, m] = r.t.split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0); if (at <= Date.now()) at.setDate(at.getDate() + 1);
     const ms = at - Date.now(); if (ms > 2147000000) return;

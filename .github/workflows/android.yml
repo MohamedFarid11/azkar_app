@@ -22,11 +22,25 @@ jobs:
       - name: Android config (permissions, icons)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><application#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do set -- $d; python3 -c "from PIL import Image;Image.open('icons/icon-512.png').convert('RGBA').resize(($2,$2)).save('$R/mipmap-$1/ic_launcher.png')"; cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png; rm -f $R/mipmap-$1/ic_launcher_foreground.png; done
+      - name: Notification small icon
+        run: |
+          R=android/app/src/main/res; mkdir -p $R/drawable
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          S=96; im=Image.new('RGBA',(S*4,S*4),(0,0,0,0)); d=ImageDraw.Draw(im); W=S*4
+          d.ellipse((W*.12,W*.12,W*.88,W*.88),fill=(255,255,255,255)); d.ellipse((W*.30,W*.04,W*1.0,W*.76),fill=(0,0,0,0))
+          d.polygon([(W*.74,W*.28),(W*.78,W*.40),(W*.90,W*.40),(W*.80,W*.47),(W*.84,W*.59),(W*.74,W*.52),(W*.64,W*.59),(W*.68,W*.47),(W*.58,W*.40),(W*.70,W*.40)],fill=(255,255,255,255))
+          im.resize((S,S),Image.LANCZOS).save('android/app/src/main/res/drawable/ic_stat.png')
+          PY
       - run: npx cap sync android
+      - name: Show merged permissions and plugins
+        run: |
+          grep -o 'uses-permission[^>]*' android/app/src/main/AndroidManifest.xml | sed 's/uses-permission //' || true
+          cat android/capacitor.settings.gradle | grep -i notif || true
       - name: Build debug APK
         working-directory: android
         run: for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; echo retry $i; sleep $((i*30)); done; test -f app/build/outputs/apk/debug/app-debug.apk

@@ -1,1 +1,1 @@
-{"name":"azkari","version":"1.0.0","private":true,"description":"Azkari Android wrapper (Capacitor) around the web app in this repo","dependencies":{"@capacitor/android":"^6.1.2","@capacitor/cli":"^6.1.2","@capacitor/core":"^6.1.2"}}
+{"name": "azkari", "version": "1.0.0", "private": true, "description": "Azkari Android wrapper (Capacitor) around the web app in this repo", "dependencies": {"@capacitor/android": "^6.1.2", "@capacitor/cli": "^6.1.2", "@capacitor/core": "^6.1.2", "@capacitor/local-notifications": "^6.1.0"}}
