@@ -854,3 +854,8 @@ input[type=range]{accent-color:var(--primary)}
 body.mushaf #bar{display:none}
 body.mushaf main{padding-top:6px}
 @media(max-width:350px){.mb{width:30px;height:30px}.mb svg{width:18px;height:18px}.mbar .mplay{width:40px;height:40px}.mbar{inset-inline:6px}}
+.kcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;border:1.5px solid var(--gold)}
+.kcard small{display:block;color:var(--muted)}
+.kc-i{width:44px;height:44px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none}
+.rd{width:100%;text-align:start}.rd-p{width:36px;height:36px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none;font-size:.85rem}
+.rd[aria-pressed=true]{border-color:var(--gold)}

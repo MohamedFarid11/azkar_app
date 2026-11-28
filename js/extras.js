@@ -89,3 +89,27 @@ export async function bindQuranDuas() {
     box.onclick = async (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const d = L[+b.dataset.i]; try { await navigator.clipboard.writeText(`${d.t}\n[${d.n}: ${d.a}${d.b > d.a ? '-' + d.b : ''}]\nمن تطبيق سكينة`); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } };
   } catch { box.innerHTML = '<p class="sub">تعذّر التحميل.</p>'; }
 }
+
+const KAABA = 'https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live';
+export function radio() {
+  const { icon } = C;
+  return `<div class="top"><div><h1>الإذاعة والحرم</h1><p class="sub">البث يحتاج إنترنت</p></div></div>
+  <div class="list"><a class="item" href="${KAABA}" target="_blank" rel="noopener noreferrer">${icon('quran')}<span class="grow"><b>الكعبة المشرفة مباشر</b><br><small>قناة القرآن الكريم، يفتح في يوتيوب</small></span>${icon('fwd')}</a></div>
+  <p class="sub" id="rst" role="status" style="margin:12px 4px">اختر إذاعة للاستماع</p><div id="rl"></div>`;
+}
+export async function bindRadio() {
+  const { esc, toast } = C, box = document.getElementById('rl'), st = document.getElementById('rst'); let au = null, cur = null;
+  let L; try { L = await (await fetch('data/radio.json')).json(); } catch { box.innerHTML = '<p class="sub">تعذّر التحميل.</p>'; return; }
+  const groups = [...new Set(L.map((x) => x.g))];
+  box.innerHTML = groups.map((g) => `<h2>${g}</h2><div class="list">${L.map((x, i) => [x, i]).filter(([x]) => x.g === g).map(([x, i]) => `<button class="item rd" data-i="${i}" aria-pressed="false"><span class="rd-p" aria-hidden="true">▶</span><span class="grow" style="text-align:start"><b>${esc(x.n)}</b></span></button>`).join('')}</div>`).join('') + '<p class="sub" style="margin:12px 4px"><a href="#/sources">المصادر والرخص</a></p>';
+  const reset = () => box.querySelectorAll('.rd').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.querySelector('.rd-p').textContent = '▶'; });
+  box.onclick = (e) => { const b = e.target.closest('.rd'); if (!b) return; const i = +b.dataset.i;
+    if (cur === i && au && !au.paused) { au.pause(); au.src = ''; au = null; cur = null; reset(); st.textContent = 'تم الإيقاف'; return; }
+    if (au) { au.pause(); au.src = ''; } reset(); cur = i; au = new Audio(); au.preload = 'none'; au.src = L[i].u;
+    b.setAttribute('aria-pressed', 'true'); b.querySelector('.rd-p').textContent = '❚❚'; st.textContent = 'جارٍ الاتصال…';
+    au.onplaying = () => { st.textContent = 'يُبث الآن: ' + L[i].n; };
+    au.onwaiting = () => { st.textContent = 'جارٍ التحميل…'; };
+    au.onerror = () => { reset(); cur = null; st.textContent = 'تعذّر البث. تحقق من الاتصال أو جرّب إذاعة أخرى.'; toast('تعذّر البث'); };
+    au.play().catch(() => { reset(); cur = null; st.textContent = 'تعذّر البث. تحقق من الاتصال أو جرّب إذاعة أخرى.'; }); };
+  window.addEventListener('hashchange', () => { if (au) { au.pause(); au.src = ''; au = null; } }, { once: true });
+}
