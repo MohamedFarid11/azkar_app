@@ -816,3 +816,14 @@ input[type=range]{accent-color:var(--primary)}
 .qpin.me{display:block;width:16px;height:16px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 0 0 2px #2f7bff55}
 .qpin.kb{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1b1b1b;border:2px solid #d2b072;font-size:18px}
 .qpin.kb i{width:16px;height:16px;background:#111;border:2px solid #d2b072;border-radius:2px;display:block}
+.mpage[data-pc=cream]{--surface:#f8f0d8;--text:#2b2418;color:#2b2418}
+.mpage[data-pc=sepia]{--surface:#eadcc0;--text:#3a2c18;color:#3a2c18}
+.mpage[data-pc=night]{--surface:#14171c;--text:#d9d4c4;color:#d9d4c4}
+.mpage[data-pc] .mtext,.mpage[data-pc] .msurah{color:var(--text)}
+.pgc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
+.pgc button{border:1.5px solid var(--line);border-radius:14px;background:none;color:inherit;font:inherit;font-size:.8rem;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.pgc button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pgc i{width:28px;height:28px;border-radius:50%;border:1px solid #8885;display:block}
+.pgc-def i{background:linear-gradient(135deg,#F5F3EA 50%,#0f1f19 50%)}.pgc-cream i{background:#f8f0d8}.pgc-sepia i{background:#eadcc0}.pgc-night i{background:#14171c}
+#dlg b{display:block;margin-top:8px}
+#dlg .row b{margin-top:0}

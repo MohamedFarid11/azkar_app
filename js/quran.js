@@ -221,22 +221,35 @@ export function bindPage(p) {
   document.getElementById('mbm').onclick = () => { const [s, v] = cur0().split(':').map(Number); DB.set('q:bm', isBm(s, v) ? bms().filter((b) => !(b.s === s && b.v === v)) : [...bms(), { s, v }]); toast(isBm(s, v) ? 'أُزيلت العلامة' : 'تمت إضافة العلامة'); C.route(); };
   document.getElementById('mhide').onclick = (e) => { const h = !DB.get('q:hide', false); DB.set('q:hide', h); root.classList.toggle('hide', h); e.currentTarget.setAttribute('aria-pressed', h); toast(h ? 'النص مخفي. اضغط على الآية لإظهارها' : 'النص ظاهر'); };
   root.addEventListener('click', (e) => { const m = e.target.closest('.mv'); if (m && root.classList.contains('hide')) m.classList.toggle('peek'); });
-  document.getElementById('mset').onclick = () => { const d = document.getElementById('dlg'), f = DB.get('fs', 1.6);
-    d.innerHTML = `<h2 style="margin:0 0 10px">إعدادات المصحف</h2><div class="row" style="gap:8px;justify-content:center"><button class="btn ghost" data-a="m">أصغر</button><b>${nf(Math.round(f * 100 / 1.6))}٪</b><button class="btn ghost" data-a="p">أكبر</button></div><div class="list" style="margin-top:12px"><button class="btn ghost" data-a="th">تبديل الوضع الفاتح/الداكن</button><a class="btn ghost" href="#/settings" data-a="x">كل الإعدادات</a><button class="btn ghost" data-a="x">إغلاق</button></div>`;
-    d.onclick = (ev) => { const a = ev.target.dataset.a; if (!a) return; if (a === 'm' || a === 'p') { const n = Math.min(2.4, Math.max(1.1, +(f + (a === 'p' ? .15 : -.15)).toFixed(2))); DB.set('fs', n); C.applyPrefs(); d.close(); document.getElementById('mset').click(); } else if (a === 'th') { document.querySelector('#bar [data-theme-toggle], #bar .icon-btn')?.click(); d.close(); } else d.close(); };
+  document.getElementById('mset').onclick = () => { const d = document.getElementById('dlg'), f = DB.get('fs', 1.6), rc = DB.get('q:rc', 1), pr = DB.get('q:pr', 1), pc = DB.get('q:pg', 'def'), wk = DB.get('q:wake', false);
+    const seg = (k, cur, opts) => `<div class="seg" role="group" style="flex-wrap:wrap">${opts.map(([v, l]) => `<button data-s="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
+    d.innerHTML = `<h2 style="margin:0 0 10px">إعدادات المصحف</h2>
+    <b>حجم الخط</b><div class="row" style="gap:8px;justify-content:center;margin:6px 0 12px"><button class="btn ghost" data-a="m">أصغر</button><b>${nf(Math.round(f * 100 / 1.6))}٪</b><button class="btn ghost" data-a="p">أكبر</button></div>
+    <b>لون الصفحة</b><div class="pgc">${[['def', 'الافتراضي'], ['cream', 'كريمي'], ['sepia', 'ورقي'], ['night', 'ليلي']].map(([v, l]) => `<button data-s="pg" data-v="${v}" class="pgc-${v}" aria-pressed="${pc === v}"><i></i>${l}</button>`).join('')}</div>
+    <b>تكرار كل آية</b>${seg('rc', rc, [[1, '١'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']])}
+    <b>تكرار الصفحة</b>${seg('pr', pr, [[1, '١'], [2, '٢'], [3, '٣'], [5, '٥'], [0, '∞']])}
+    <div class="row" style="justify-content:space-between;margin-top:12px"><b>إبقاء الشاشة مضاءة أثناء التلاوة</b><button class="tgl" id="wkt" role="switch" aria-checked="${wk}" aria-label="إبقاء الشاشة مضاءة"><i></i></button></div>
+    <div class="list" style="margin-top:12px"><button class="btn ghost" data-a="th">تبديل الوضع الفاتح/الداكن</button><a class="btn ghost" href="#/settings" data-a="x">كل الإعدادات</a><button class="btn ghost" data-a="x">إغلاق</button></div>`;
+    d.onclick = (ev) => { const t = ev.target.closest('button,a'); if (!t) return; const sg = t.dataset.s;
+      if (sg) { const v = sg === 'pg' ? t.dataset.v : +t.dataset.v; DB.set(sg === 'pg' ? 'q:pg' : 'q:' + sg, v); d.querySelectorAll(`[data-s="${sg}"]`).forEach((x) => x.setAttribute('aria-pressed', x === t)); if (sg === 'pg') root.dataset.pc = v; if (sg === 'rc') cnt = 0; if (sg === 'pr') pcnt = 0; return; }
+      if (t.id === 'wkt') { const on = !DB.get('q:wake', false); DB.set('q:wake', on); t.setAttribute('aria-checked', on); if (on && !('wakeLock' in navigator)) toast('جهازك لا يدعم هذه الميزة'); else if (!on) relWake(); else if (audio && !audio.paused) getWake(); return; }
+      const a = t.dataset.a; if (!a) return; if (a === 'm' || a === 'p') { const n = Math.min(2.4, Math.max(1.1, +(f + (a === 'p' ? .15 : -.15)).toFixed(2))); DB.set('fs', n); C.applyPrefs(); d.close(); document.getElementById('mset').click(); } else if (a === 'th') { document.querySelector('#bar [data-theme-toggle], #bar .icon-btn')?.click(); d.close(); } else d.close(); };
     d.showModal(); };
   // swipe between pages (RTL: swipe right = next)
   let x0 = null; root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   root.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 80) location.hash = '#/quran/p/' + Math.min(604, Math.max(1, p + (dx > 0 ? 1 : -1))); });
   // audio, page by page
   const hl = (k) => { root.querySelectorAll('.mv').forEach((e) => e.classList.toggle('playing', e.dataset.k === k)); };
-  let rep = false; const playBtn = document.getElementById('mplay');
+  let rep = false, cnt = 0, pcnt = 0, wl = null; const playBtn = document.getElementById('mplay');
+  const getWake = async () => { if (!DB.get('q:wake', false) || !('wakeLock' in navigator)) return; try { wl = await navigator.wakeLock.request('screen'); } catch {} };
+  const relWake = () => { try { wl?.release(); } catch {} wl = null; };
+  root.dataset.pc = DB.get('q:pg', 'def');
   const run = (k) => { const [s, v] = k.split(':').map(Number); cur = { s, v }; hl(k); choose(k);
     if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
     playAyah(audio, s, v, () => toast('التلاوة تحتاج اتصالًا بالإنترنت'));
-    audio.onplay = () => playBtn.textContent = '❚❚'; audio.onpause = () => playBtn.textContent = '▶';
+    audio.onplay = () => { playBtn.textContent = '❚❚'; getWake(); }; audio.onpause = () => { playBtn.textContent = '▶'; relWake(); };
     audio.onerror = () => toast('تعذّر تحميل التلاوة. تحقق من الاتصال.');
-    audio.onended = () => { if (rep) return run(k); const i = vs.findIndex(([a, b]) => a === s && b === v); if (i < vs.length - 1) run(vs[i + 1].join(':')); else { playBtn.textContent = '▶'; hl(''); if (p < 604) { location.hash = '#/quran/p/' + (p + 1) + '/play'; } } }; };
+    audio.onended = () => { if (rep) return run(k); if (++cnt < DB.get('q:rc', 1)) return run(k); cnt = 0; const i = vs.findIndex(([a, b]) => a === s && b === v); if (i < vs.length - 1) run(vs[i + 1].join(':')); else { const pr = DB.get('q:pr', 1); if (pr !== 1 && (pr === 0 || ++pcnt < pr)) return run(vs[0].join(':')); pcnt = 0; playBtn.textContent = '▶'; hl(''); if (p < 604) { location.hash = '#/quran/p/' + (p + 1) + '/play'; } } }; };
   playBtn.onclick = () => { if (audio && !audio.paused) audio.pause(); else if (audio && audio.src && cur && el(cur.s + ':' + cur.v)) audio.play(); else run(cur0()); };
   document.getElementById('mrep').onclick = (e) => { rep = !rep; e.currentTarget.setAttribute('aria-pressed', rep); toast(rep ? 'تكرار الآية مفعّل' : 'تكرار الآية متوقف'); };
   if (location.hash.endsWith('/play')) setTimeout(() => run(cur0()), 200);
