@@ -71,7 +71,7 @@ export function schedule() {
     const [h, m] = r.t.split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0); if (at <= Date.now()) at.setDate(at.getDate() + 1);
     const ms = at - Date.now(); if (ms > 2147000000) return;
     timers.push(setTimeout(async () => {
-      if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: 'حان وقت التذكير', icon: 'icons/icon-192.png', tag: r.id, lang: 'ar', dir: 'rtl', data: { link: r.link } }; reg ? reg.showNotification(r.label, o) : new Notification(r.label, o); }
+      if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: 'حان وقت التذكير', icon: 'icons/icon-192.png', badge: 'icons/ic_stat.png', tag: r.id, lang: 'ar', dir: 'rtl', data: { link: r.link } }; reg ? reg.showNotification(r.label, o) : new Notification(r.label, o); }
       else C.toast('تذكير: ' + r.label);
       schedule();
     }, ms));

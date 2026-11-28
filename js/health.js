@@ -59,7 +59,7 @@ export function bind() {
     if (Notification.permission === 'default') await Notification.requestPermission();
     if (Notification.permission !== 'granted') { msg.textContent = 'إذن الإشعارات غير مفعّل في المتصفح.'; return; }
     msg.textContent = sec > 5 ? 'سيصلك إشعار بعد دقيقة (يجب إبقاء التطبيق مفتوحًا في المتصفح).' : 'أُرسل.';
-    setTimeout(async () => { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body, icon: 'icons/icon-192.png', lang: 'ar', dir: 'rtl', tag: 'test' }; reg ? reg.showNotification(title, o) : new Notification(title, o); Prayer.playSound(snd); }, sec * 1000);
+    setTimeout(async () => { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body, icon: 'icons/icon-192.png', badge: 'icons/ic_stat.png', lang: 'ar', dir: 'rtl', tag: 'test' }; reg ? reg.showNotification(title, o) : new Notification(title, o); Prayer.playSound(snd); }, sec * 1000);
   };
   document.getElementById('t-now').onclick = () => run(2);
   document.getElementById('t-min').onclick = () => run(60);

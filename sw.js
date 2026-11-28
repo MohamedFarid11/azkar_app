@@ -1,7 +1,7 @@
-const V = 'azkari-v122';
+const V = 'azkari-v123';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/version.js', 'js/icons.js', 'js/navicons.js', 'js/native.js', 'js/health.js', 'js/quran.js', 'js/wird.js', 'js/ayatpool.js', 'js/info.js', 'js/prayer.js','js/vendor/leaflet/leaflet.js','js/vendor/leaflet/leaflet.css', 'js/notifpool.js', 'js/learn.js', 'js/account.js', 'js/fbconfig.js', 'data/learn.json', 'data/governorates.json', 'js/calendar.js', 'js/extras.js', 'js/vendor/adhan.js', 'data/quran.json', 'data/juz.json', 'data/pages.json', 'data/adhkar.json', 'manifest.webmanifest',
   'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', 'fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/ic_stat.png'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('message', (e) => { if (e.data === 'SKIP') self.skipWaiting(); });

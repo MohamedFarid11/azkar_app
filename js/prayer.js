@@ -376,5 +376,5 @@ export function schedule() {
   for (const dOff of [0, 1]) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
     FIVE.forEach((k) => { if (a.m[k] === 'off') return; const ms = t[k] - Date.now(); if (ms < 0 || ms > 2147000000) return;
       ptimers.push(setTimeout(async () => { const nt = notifText(k, FIVE.indexOf(k), new Date()), label = nt.title;
-        if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: nt.body, icon: 'icons/icon-192.png', tag: 'pr-' + k, lang: 'ar', dir: 'rtl', data: { link: '/prayer' } }; reg ? reg.showNotification(label, o) : new Notification(label, o); } else C.toast(label); if (document.visibilityState === 'visible') playSound(soundId()); schedule(); }, ms)); }); }
+        if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: nt.body, icon: 'icons/icon-192.png', badge: 'icons/ic_stat.png', tag: 'pr-' + k, lang: 'ar', dir: 'rtl', data: { link: '/prayer' } }; reg ? reg.showNotification(label, o) : new Notification(label, o); } else C.toast(label); if (document.visibilityState === 'visible') playSound(soundId()); schedule(); }, ms)); }); }
 }
