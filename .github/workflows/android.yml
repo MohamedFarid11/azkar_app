@@ -73,13 +73,13 @@ jobs:
       - name: Sign with the fixed key and verify it
         run: |
           AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
-          $AS sign --ks android-extra/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out azkari.apk android/app/build/outputs/apk/debug/app-debug.apk
-          $AS verify --print-certs azkari.apk | grep -E "SHA-256|Verifies"
+          $AS sign --ks android-extra/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out sakina.apk android/app/build/outputs/apk/debug/app-debug.apk
+          $AS verify --print-certs sakina.apk | grep -E "SHA-256|Verifies"
       - uses: actions/upload-artifact@v4
-        with: { name: azkari-apk, path: azkari.apk }
+        with: { name: sakina-apk, path: sakina.apk }
       - uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Azkari APK ${{ github.run_number }}
-          files: azkari.apk
+          name: Sakina APK ${{ github.run_number }}
+          files: sakina.apk
