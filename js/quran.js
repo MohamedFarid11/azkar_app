@@ -184,9 +184,9 @@ export function page(p) {
     body += `<span class="mv" data-k="${s}:${v}" tabindex="0" role="button">${esc(vtext(s, v))} <span class="vm" aria-label="آية ${v}">${nf(v)}</span>${isBm(s, v) ? '<span class="mstar">★</span>' : ''}</span> `;
   }
   const pg = `<section class="mpage${hide ? ' hide' : ''} ${turn}" id="mpage" data-p="${p}">
-   <div class="mhead"><span class="pill">الجزء ${nf(juzOf(first[0], first[1]))}</span><span class="pill">سورة ${esc(Q[first[0] - 1].a)}</span></div>
+   <div class="mph"><span class="mpp">الجزء ${nf(juzOf(first[0], first[1]))}</span><i class="mor" aria-hidden="true"></i><span class="mpp">سورة ${esc(Q[first[0] - 1].a)}</span></div>
    <div class="mtext" dir="rtl">${body}</div>
-   <div class="mfoot"><a class="mnav" aria-label="الصفحة التالية" href="#/quran/p/${Math.min(604, p + 1)}">‹</a><span class="pill" id="pnum">${nf(p)}</span><a class="mnav" aria-label="الصفحة السابقة" href="#/quran/p/${Math.max(1, p - 1)}">›</a></div></section>
+   <div class="mfoot"><a class="mnav" aria-label="الصفحة التالية" href="#/quran/p/${Math.min(604, p + 1)}">‹</a><a class="mnav" aria-label="الصفحة السابقة" href="#/quran/p/${Math.max(1, p - 1)}">›</a><span class="mpn" id="pnum">${nf(p)}</span></div></section>
    <div class="mbar" id="mbar" role="toolbar" aria-label="أدوات المصحف">
      <a class="mb" href="#/quran/l/${first[0]}" aria-label="عرض القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a>
      <button class="mb" id="mset" aria-label="الإعدادات">${icon('gear')}</button>

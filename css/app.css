@@ -828,3 +828,29 @@ input[type=range]{accent-color:var(--primary)}
 #dlg b{display:block;margin-top:8px}
 #dlg .row b{margin-top:0}
 .qd{margin-bottom:10px}.qdt{font-family:var(--font-read);font-size:calc(1.35rem*var(--qfs,1.6)/1.6);line-height:2.2;text-align:center;margin:4px 0 10px}
+/* mushaf page redesign */
+.mpage{max-width:680px;margin:0 auto;padding:10px 8px 8px;border-radius:6px;border:1.5px solid var(--gold);outline:0;box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px color-mix(in srgb,var(--gold) 55%,transparent)}
+.mpage::before,.mpage::after{content:"";width:12px;height:12px;border-width:1.5px;border-radius:2px;top:-7px}
+.mpage::after{top:auto;bottom:-7px}
+.mph{display:flex;align-items:center;gap:8px;margin:6px 8px 8px}
+.mpp{flex:1;text-align:center;padding:5px 8px;border:1.5px solid var(--gold);border-radius:999px;font-size:.82rem;color:var(--text);background:color-mix(in srgb,var(--gold) 8%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mor{width:14px;height:14px;flex:none;transform:rotate(45deg);border:1.5px solid var(--gold);border-radius:2px;position:relative}
+.mor::after{content:"";position:absolute;inset:3px;background:var(--gold);border-radius:1px}
+.mtext{line-height:2.05;padding:0 4px;text-align-last:justify}
+.msurah{margin:6px 0 2px}
+.msurah span{width:100%;text-align:center;padding:4px 10px;border-radius:6px;font-size:1rem;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 5%,transparent),color-mix(in srgb,var(--gold) 24%,transparent),color-mix(in srgb,var(--gold) 5%,transparent))}
+.mbas{margin:2px 0 4px}
+.mfoot{position:relative;display:flex;justify-content:flex-start;margin-top:6px;min-height:28px}
+.mnav{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.mnav:focus-visible{opacity:1;width:36px;height:36px}
+.mpn{padding:2px 14px;border:1.5px solid var(--gold);border-radius:999px;font-size:.8rem;color:var(--text);min-width:44px;text-align:center}
+.mbar{padding:7px 8px;gap:4px}
+.mb{background:color-mix(in srgb,var(--primary) 10%,transparent);width:38px;height:38px}
+.mbar .mplay{background:var(--surface);border:2px solid var(--gold);color:var(--gold)}
+.mb.home{background:var(--primary)}
+.mtext{font-size:calc(var(--qfs,1.6rem)*.84)!important;line-height:1.9}
+.mb{width:34px;height:34px}.mb svg{width:20px;height:20px}
+.mbar{padding:6px 6px;gap:0}.mbar .mplay{width:46px;height:46px}
+body.mushaf #bar{display:none}
+body.mushaf main{padding-top:6px}
+@media(max-width:350px){.mb{width:30px;height:30px}.mb svg{width:18px;height:18px}.mbar .mplay{width:40px;height:40px}.mbar{inset-inline:6px}}
