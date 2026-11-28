@@ -119,7 +119,7 @@ async function Home() {
   const mo = pool[momentIdx % pool.length], vod = Quran.verseOfDay();
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
-  const quick = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear']], quickSorted = quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
+  const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), quick = sel.length ? sel : QCAT.slice(0, 8), quickSorted = sel.length ? sel : quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
   return `<div class="home-head"><div><h1 style="font-size:1.7rem">${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}${homeSections({
     now: `<div class="grid" style="margin-top:12px"><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><small class="gold">${ap ? 'بعد صلاة ' + ap.label + ' الآن' : timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[cid].title)}</b><span class="meta">${nf(catDone(cid)[0])} / ${nf(cats[cid].count)} اليوم</span><span class="bar"><i style="width:${cats[cid].count ? catDone(cid)[0] / cats[cid].count * 100 : 0}%"></i></span></a><a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a></div>`,
@@ -134,6 +134,7 @@ async function Home() {
   })}</div>`;
 }
 
+const QCAT = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear'], ['/wird', 'الورد اليومي', 'fire'], ['/khatma', 'الختمة', 'book'], ['/hifz', 'الحفظ', 'star'], ['/quran/bookmarks', 'العلامات', 'fav'], ['/quran/listen', 'استمع', 'beads'], ['/prayer', 'المواقيت', 'clock'], ['/prayer/track', 'متابعة الصلاة', 'chart'], ['/adhkar', 'الأذكار', 'book'], ['/learn', 'تعلّم', 'book'], ['/downloads', 'التنزيلات', 'expand']];
 const HOME_KEYS = [['now', 'الذكر الحالي ومتابعة القراءة'], ['moon', 'التاريخ الهجري والقمر'], ['quick', 'وصول سريع'], ['wird', 'ورد اليوم'], ['prog', 'تقدّم اليوم'], ['qprog', 'تقدّم الختمة'], ['ayah', 'آية اليوم'], ['moment', 'ذكر اللحظة'], ['learn', 'تعلّم وتعبّد']];
 const homeCfg = () => { const c = DB.get('hc', {}), all = HOME_KEYS.map((x) => x[0]), o = (c.o || []).filter((k) => all.includes(k)); return { o: [...o, ...all.filter((k) => !o.includes(k))], h: (c.h || []).filter((k) => all.includes(k)) }; };
 function homeSections(S) { const c = homeCfg(); return c.o.filter((k) => !c.h.includes(k)).map((k) => S[k] || '').join(''); }
@@ -312,6 +313,7 @@ function Customize() {
   <div class="seg cseg" role="tablist"><button role="tab" data-ct="home" aria-pressed="${isH}">الرئيسية</button><button role="tab" data-ct="more" aria-pressed="${!isH}">المزيد</button></div>
   ${isH ? `<div class="cfix card"><span class="cl">${icon('clock')}</span><span class="grow"><b>الصلاة القادمة وأوقات اليوم</b><small>ثابتة في أعلى الرئيسية</small></span><span class="cs">${icon('shield')}</span></div>` : ''}
   <div class="clist" id="clist">${cfg.o.map((k) => `<div class="citem" data-k="${k}"><button class="cdrag" aria-label="اسحب لإعادة الترتيب: ${nm[k]}">${icon('more')}</button><span class="grow"><b>${nm[k]}</b></span>${lock.includes(k) ? `<span class="cs">${icon('shield')}</span>` : `<button class="tgl" role="switch" aria-checked="${!cfg.h.includes(k)}" aria-label="إظهار ${nm[k]}"><i></i></button>`}</div>`).join('')}</div>
+  ${isH ? `<h3 style="margin:20px 4px 4px">الوصول السريع</h3><p class="sub" style="margin:0 4px 10px">اختر حتى 8 اختصارات بالترتيب الذي تضغطها به. إن لم تختر، تُرتّب الاختصارات حسب استخدامك.</p><div class="qpick" id="qpick">${QCAT.map(([h, l, i]) => { const n = DB.get('hq', []).indexOf(h); return `<button data-h="${h}" aria-pressed="${n >= 0}"><span class="qi">${icon(i)}</span><small>${l}</small>${n >= 0 ? `<em>${n + 1}</em>` : ''}</button>`; }).join('')}</div>` : ''}
   <p class="sub" style="margin:10px 4px">اسحب المقبض لتغيير الترتيب، وأوقف المفتاح لإخفاء القسم. يُحفظ اختيارك على جهازك.</p>
   <button class="btn ghost" id="crs" style="width:100%;margin-top:6px">استعادة الترتيب الافتراضي</button>`;
 }
@@ -320,7 +322,8 @@ function bindCustomize() {
   const save = (c) => { DB.set(key, c); };
   document.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => { DB.set('ctab', b.dataset.ct); route(); });
   list.querySelectorAll('.tgl').forEach((b) => b.onclick = () => { const k = b.closest('.citem').dataset.k, c = get(); c.h = c.h.includes(k) ? c.h.filter((x) => x !== k) : [...c.h, k]; save(c); b.setAttribute('aria-checked', String(!c.h.includes(k))); });
-  $('#crs').onclick = async () => { if (await confirmBox('استعادة الافتراضي', 'سيعود ترتيب هذه الصفحة وظهور أقسامها كما كان.', 'استعادة')) { DB.del(key); route(); } };
+  document.querySelectorAll('#qpick [data-h]').forEach((b) => b.onclick = () => { const h = b.dataset.h, q = DB.get('hq', []); if (q.includes(h)) DB.set('hq', q.filter((x) => x !== h)); else if (q.length >= 8) { toast('الحد الأقصى 8 اختصارات'); return; } else DB.set('hq', [...q, h]); if (!DB.get('hq', []).length) DB.del('hq'); route(); });
+  $('#crs').onclick = async () => { if (await confirmBox('استعادة الافتراضي', 'سيعود ترتيب هذه الصفحة وظهور أقسامها كما كان.', 'استعادة')) { DB.del(key); if (isH) DB.del('hq'); route(); } };
   list.querySelectorAll('.cdrag').forEach((h) => {
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault(); const it = h.closest('.citem'); it.classList.add('drag'); h.setPointerCapture(e.pointerId);
