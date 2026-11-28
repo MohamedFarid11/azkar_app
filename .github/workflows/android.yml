@@ -57,7 +57,11 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && break; echo retry $i; sleep $((i*30)); done; test -f app/build/outputs/apk/debug/app-debug.apk
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk azkari.apk
+      - name: Sign with the fixed key and verify it
+        run: |
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $AS sign --ks android-extra/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out azkari.apk android/app/build/outputs/apk/debug/app-debug.apk
+          $AS verify --print-certs azkari.apk | grep -E "SHA-256|Verifies"
       - uses: actions/upload-artifact@v4
         with: { name: azkari-apk, path: azkari.apk }
       - uses: softprops/action-gh-release@v2
