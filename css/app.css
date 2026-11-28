@@ -710,3 +710,11 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .srow{padding:12px 0;border-top:1px solid var(--line)}.srow:first-child{border-top:0;padding-top:0}.srow b{display:block}.srow p{margin:4px 0;color:var(--muted);font-size:.9rem;line-height:1.7}.srow a{font-size:.8rem;color:var(--primary);overflow-wrap:anywhere}
 .trow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.trow:first-child{border-top:0}.trow p{margin:3px 0 0;color:var(--muted);font-size:.9rem;line-height:1.7}
 .card h3{margin:0 0 6px;font-size:1rem}.card p{line-height:1.8}
+
+/* customize */
+.cseg{margin-bottom:14px}.cseg button{flex:1;border:0;background:none;color:inherit;font:inherit}
+.clist{display:flex;flex-direction:column;gap:8px}.citem,.cfix{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin-bottom:0}.cfix{margin-bottom:8px}
+.citem.drag{box-shadow:0 8px 24px rgba(0,0,0,.35);border-color:var(--primary);position:relative;z-index:2}
+.cdrag{width:44px;height:44px;border:0;background:none;color:var(--muted);touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center}.cdrag svg{width:22px;height:22px}
+.grow{flex:1}.cfix small{display:block;color:var(--muted)}.cs svg,.cl svg{width:20px;height:20px;color:var(--muted)}
+.tgl{width:50px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}.tgl i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset .2s}.tgl[aria-checked=true]{background:var(--primary)}.tgl[aria-checked=true] i{inset-inline-start:23px}

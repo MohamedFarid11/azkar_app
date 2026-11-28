@@ -66,7 +66,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/feedback', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
+  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/customize', '/feedback', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -121,17 +121,22 @@ async function Home() {
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
   const quick = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear']], quickSorted = quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
   return `<div class="home-head"><div><h1 style="font-size:1.7rem">${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
-  <div id="hmain">${prayerCard}
-  <div class="grid" style="margin-top:12px"><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><small class="gold">${ap ? 'بعد صلاة ' + ap.label + ' الآن' : timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[cid].title)}</b><span class="meta">${nf(catDone(cid)[0])} / ${nf(cats[cid].count)} اليوم</span><span class="bar"><i style="width:${cats[cid].count ? catDone(cid)[0] / cats[cid].count * 100 : 0}%"></i></span></a>
-  <a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a></div>
-  <div style="margin-top:12px">${moonCard}</div>
-  <div class="qcard"><div class="row qhead"><h2>وصول سريع</h2>${qused ? '<small class="sub">مرتبة حسب استخدامك</small>' : ''}</div><div class="qgrid">${quickSorted.map(([h, l, i], k) => `<a href="#${h}" data-q="${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div></div>
-  <div class="card lcard"><div class="row qhead"><h2>تعلّم وتعبّد</h2><a class="sub" href="#/learn">الكل</a></div><div class="lchips"><a href="#/adhkar/ruqyah">الرقية</a><a href="#/learn/salah">تعليم الصلاة</a><a href="#/learn/family">صلاة الأسرة</a><a href="#/learn/hajj">الحج والعمرة</a><a href="#/learn/widget">الويدجت</a></div></div>
-  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>
-  <div class="grid" style="margin-top:12px;grid-template-columns:1fr"><a class="card tile" href="#/quran">${icon('book')}<b>الختمة</b><span class="meta">${nf(rc)} من ${nf(6236)} آية</span><span class="bar"><i style="width:${rc / 6236 * 100}%"></i></span></a></div>
-  <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>آية اليوم</b><span class="chip-lite dim">${esc(vod.name)} · ${nf(vod.v)}</span></div><p class="zekr" style="margin:12px 0;font-size:1.5rem;line-height:2.1">${esc(vod.text)}</p><div class="reader-actions" style="margin:0"><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}">في المصحف</a><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}/play">استمع</a></div></div>
-  <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>ذكر اللحظة</b>${mo.repeatCount > 1 ? `<span class="chip-lite dim">${nf(mo.repeatCount)} مرات</span>` : ''}</div><p class="zekr" style="margin:12px 0;font-size:1.3rem;line-height:2.1">${esc(mo.arabicText)}</p>${mo.source ? `<p class="src" style="margin:0 0 10px">${esc(mo.source)}</p>` : ''}<div class="reader-actions" style="margin:0"><button class="btn ghost sm" id="another">ذكر آخر</button><a class="btn ghost sm" href="#/adhkar/${mo.categoryId}/${mo.order - 1}">افتحه</a></div></div></div>`;
+  <div id="hmain">${prayerCard}${homeSections({
+    now: `<div class="grid" style="margin-top:12px"><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><small class="gold">${ap ? 'بعد صلاة ' + ap.label + ' الآن' : timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[cid].title)}</b><span class="meta">${nf(catDone(cid)[0])} / ${nf(cats[cid].count)} اليوم</span><span class="bar"><i style="width:${cats[cid].count ? catDone(cid)[0] / cats[cid].count * 100 : 0}%"></i></span></a><a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a></div>`,
+    moon: `<div style="margin-top:12px">${moonCard}</div>`,
+    quick: `<div class="qcard"><div class="row qhead"><h2>وصول سريع</h2>${qused ? '<small class="sub">مرتبة حسب استخدامك</small>' : ''}</div><div class="qgrid">${quickSorted.map(([h, l, i], k) => `<a href="#${h}" data-q="${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div></div>`,
+    learn: `<div class="card lcard"><div class="row qhead"><h2>تعلّم وتعبّد</h2><a class="sub" href="#/learn">الكل</a></div><div class="lchips"><a href="#/adhkar/ruqyah">الرقية</a><a href="#/learn/salah">تعليم الصلاة</a><a href="#/learn/family">صلاة الأسرة</a><a href="#/learn/hajj">الحج والعمرة</a><a href="#/learn/widget">الويدجت</a></div></div>`,
+    prog: `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>`,
+    wird: `<a class="card wirdc" style="margin-top:12px;display:block" href="#/wird"><div class="row" style="justify-content:space-between"><b>ورد اليوم</b><span class="sub">${nf(Wird.todayPages())} من ${nf(Wird.goal())} صفحة</span></div><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, Wird.todayPages() / Wird.goal() * 100)}%"></i></div></a>`,
+    qprog: `<div class="grid" style="margin-top:12px;grid-template-columns:1fr"><a class="card tile" href="#/quran">${icon('book')}<b>الختمة</b><span class="meta">${nf(rc)} من ${nf(6236)} آية</span><span class="bar"><i style="width:${rc / 6236 * 100}%"></i></span></a></div>`,
+    ayah: `<div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>آية اليوم</b><span class="chip-lite dim">${esc(vod.name)} · ${nf(vod.v)}</span></div><p class="zekr" style="margin:12px 0;font-size:1.5rem;line-height:2.1">${esc(vod.text)}</p><div class="reader-actions" style="margin:0"><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}">في المصحف</a><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}/play">استمع</a></div></div>`,
+    moment: `<div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>ذكر اللحظة</b>${mo.repeatCount > 1 ? `<span class="chip-lite dim">${nf(mo.repeatCount)} مرات</span>` : ''}</div><p class="zekr" style="margin:12px 0;font-size:1.3rem;line-height:2.1">${esc(mo.arabicText)}</p>${mo.source ? `<p class="src" style="margin:0 0 10px">${esc(mo.source)}</p>` : ''}<div class="reader-actions" style="margin:0"><button class="btn ghost sm" id="another">ذكر آخر</button><a class="btn ghost sm" href="#/adhkar/${mo.categoryId}/${mo.order - 1}">افتحه</a></div></div>`
+  })}</div>`;
 }
+
+const HOME_KEYS = [['now', 'الذكر الحالي ومتابعة القراءة'], ['moon', 'التاريخ الهجري والقمر'], ['quick', 'وصول سريع'], ['wird', 'ورد اليوم'], ['prog', 'تقدّم اليوم'], ['qprog', 'تقدّم الختمة'], ['ayah', 'آية اليوم'], ['moment', 'ذكر اللحظة'], ['learn', 'تعلّم وتعبّد']];
+const homeCfg = () => { const c = DB.get('hc', {}), all = HOME_KEYS.map((x) => x[0]), o = (c.o || []).filter((k) => all.includes(k)); return { o: [...o, ...all.filter((k) => !o.includes(k))], h: (c.h || []).filter((k) => all.includes(k)) }; };
+function homeSections(S) { const c = homeCfg(); return c.o.filter((k) => !c.h.includes(k)).map((k) => S[k] || '').join(''); }
 function bindHome() {
   $('#tg2')?.addEventListener('click', () => { DB.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyPrefs(); route(); });
   document.querySelectorAll('[data-q]').forEach((el) => el.addEventListener('click', () => { const u = DB.get('qu', {}); u[el.dataset.q] = (u[el.dataset.q] || 0) + 1; DB.set('qu', u); }));
@@ -278,9 +283,13 @@ function devCredit() {
   <a class="dev" href="${DEV.fb}" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك"><span class="dev-t">من تطوير <b dir="ltr">${DEV.name}</b></span><span class="dev-av" aria-hidden="true">M</span></a>
   <p class="mf-contact"><a class="dev-tel" dir="ltr" href="tel:+${DEV.intl}">${DEV.tel}</a> · <a class="dev-tel" href="https://wa.me/${DEV.intl}" target="_blank" rel="noopener noreferrer">واتساب</a></p></footer>`;
 }
+const MORE_KEYS = [['s-green', 'القرآن'], ['s-blue', 'العبادات والدعاء'], ['s-gold', 'الوقت والمكان'], ['s-plum', 'العلم وإنجازك'], ['s-slate', 'التطبيق'], ['s-help', 'المساعدة والمصادر']];
+const moreCfg = () => { const c = DB.get('mc', {}), all = MORE_KEYS.map((x) => x[0]), o = (c.o || []).filter((k) => all.includes(k)); return { o: [...o, ...all.filter((k) => !o.includes(k))], h: (c.h || []).filter((k) => all.includes(k) && !['s-slate', 's-help'].includes(k)) }; };
+function moreGroups(G) { const c = moreCfg(); return c.o.filter((k) => !c.h.includes(k)).map((k) => G[k] || '').join(''); }
 function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}" data-s="${esc(t + ' ' + d)}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
-  const S = (cls, t, d, ic, rows, open) => `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`;
+  const G = {};
+  const S = (cls, t, d, ic, rows, open) => (G[cls] = `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`, '');
   const nm = (DB.get('name', '') || '').trim();
   return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>${nm ? 'أهلًا، ' + esc(nm) : 'أهلًا بك'}</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
   <label class="msrch">${icon('search')}<input id="msq" type="search" placeholder="ابحث في الأقسام" aria-label="ابحث في الأقسام" autocomplete="off" enterkeyhint="search"></label>
@@ -291,7 +300,36 @@ function More() {
   ${S('s-plum', 'العلم وإنجازك', 'دروس ومفضلة وإحصاءات', 'book', [R('/learn', 'تعلّم وتعبّد', 'book', 'دروس مبسّطة'), R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/profile', 'رحلتك', 'user', 'ملفك وإنجازك')], false)}
   ${S('s-slate', 'التطبيق', 'الإعدادات والحساب والتنزيلات', 'gear', [R('/settings', 'الإعدادات', 'gear', 'الأذان والمصحف والإشعارات'), R('/customize', 'تخصيص الصفحات', 'chev', 'رتّب الرئيسية والمزيد'), R('/downloads', 'التنزيلات', 'expand', 'للاستماع دون إنترنت'), R('/account', 'الحساب والنسخ الاحتياطي', 'user', 'بياناتك معك'), R('/tour', 'جولة في التطبيق', 'play', 'تعرّف على سكينة')], false)}
   ${S('s-help', 'المساعدة والمصادر', 'تواصل معنا والخصوصية والمصادر', 'shield', [R('/feedback', 'الإبلاغ عن مشكلة', 'reset', 'نصلحها في أقرب تحديث'), R('/feedback/idea', 'اقتراح فكرة', 'star', 'شاركنا ما تحتاجه'), R('/privacy', 'سياسة الخصوصية', 'shield', 'بياناتك تبقى معك'), R('/sources', 'المصادر والحقوق', 'book', 'من أين أخذنا المحتوى')], false)}
+  ${moreGroups(G)}
   ${devCredit()}`;
+}
+
+function Customize() {
+  const hc = homeCfg(), mc = moreCfg(), tab = DB.get('ctab', 'home') === 'more' ? 'more' : 'home', isH = tab === 'home';
+  const keys = isH ? HOME_KEYS : MORE_KEYS, cfg = isH ? hc : mc, lock = isH ? [] : ['s-slate', 's-help'];
+  const nm = Object.fromEntries(keys);
+  return `<div class="top"><div><a class="sub" href="#/more">${icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} المزيد</a><h1>تخصيص الصفحات</h1></div></div>
+  <div class="seg cseg" role="tablist"><button role="tab" data-ct="home" aria-pressed="${isH}">الرئيسية</button><button role="tab" data-ct="more" aria-pressed="${!isH}">المزيد</button></div>
+  ${isH ? `<div class="cfix card"><span class="cl">${icon('clock')}</span><span class="grow"><b>الصلاة القادمة وأوقات اليوم</b><small>ثابتة في أعلى الرئيسية</small></span><span class="cs">${icon('shield')}</span></div>` : ''}
+  <div class="clist" id="clist">${cfg.o.map((k) => `<div class="citem" data-k="${k}"><button class="cdrag" aria-label="اسحب لإعادة الترتيب: ${nm[k]}">${icon('more')}</button><span class="grow"><b>${nm[k]}</b></span>${lock.includes(k) ? `<span class="cs">${icon('shield')}</span>` : `<button class="tgl" role="switch" aria-checked="${!cfg.h.includes(k)}" aria-label="إظهار ${nm[k]}"><i></i></button>`}</div>`).join('')}</div>
+  <p class="sub" style="margin:10px 4px">اسحب المقبض لتغيير الترتيب، وأوقف المفتاح لإخفاء القسم. يُحفظ اختيارك على جهازك.</p>
+  <button class="btn ghost" id="crs" style="width:100%;margin-top:6px">استعادة الترتيب الافتراضي</button>`;
+}
+function bindCustomize() {
+  const isH = DB.get('ctab', 'home') !== 'more', key = isH ? 'hc' : 'mc', get = () => (isH ? homeCfg() : moreCfg()), list = $('#clist');
+  const save = (c) => { DB.set(key, c); };
+  document.querySelectorAll('[data-ct]').forEach((b) => b.onclick = () => { DB.set('ctab', b.dataset.ct); route(); });
+  list.querySelectorAll('.tgl').forEach((b) => b.onclick = () => { const k = b.closest('.citem').dataset.k, c = get(); c.h = c.h.includes(k) ? c.h.filter((x) => x !== k) : [...c.h, k]; save(c); b.setAttribute('aria-checked', String(!c.h.includes(k))); });
+  $('#crs').onclick = async () => { if (await confirmBox('استعادة الافتراضي', 'سيعود ترتيب هذه الصفحة وظهور أقسامها كما كان.', 'استعادة')) { DB.del(key); route(); } };
+  list.querySelectorAll('.cdrag').forEach((h) => {
+    h.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); const it = h.closest('.citem'); it.classList.add('drag'); h.setPointerCapture(e.pointerId);
+      const move = (ev) => { const items = [...list.children].filter((x) => x !== it); for (const o of items) { const r = o.getBoundingClientRect(); if (ev.clientY > r.top && ev.clientY < r.bottom) { list.insertBefore(it, ev.clientY < r.top + r.height / 2 ? o : o.nextSibling); break; } } };
+      const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); it.classList.remove('drag'); const c = get(); c.o = [...list.children].map((x) => x.dataset.k); save(c); };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('keydown', (e) => { const it = h.closest('.citem'); if (e.key === 'ArrowUp' && it.previousElementSibling) it.parentNode.insertBefore(it, it.previousElementSibling); else if (e.key === 'ArrowDown' && it.nextElementSibling) it.parentNode.insertBefore(it.nextElementSibling, it); else return; e.preventDefault(); const c = get(); c.o = [...list.children].map((x) => x.dataset.k); save(c); h.focus(); });
+  });
 }
 function bindMore() {
   const q = $('#msq'); if (!q) return;
@@ -402,6 +440,7 @@ async function route() {
     try { await Quran.load(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل المصحف. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
     if (a === 'wird') { html = Wird.daily(); after = Wird.bindDaily; } else if (a === 'khatma') { html = Wird.khatma(); after = Wird.bindKhatma; } else { html = Wird.hifz(); after = Wird.bindHifz; }
   }
+  else if (a === 'customize') { html = Customize(); after = bindCustomize; }
   else if (a === 'feedback') { html = Info.feedback(b); after = Info.bindFeedback; }
   else if (a === 'sources') html = Info.sources();
   else if (a === 'tour') html = Info.tour();
