@@ -339,7 +339,11 @@ export const SOUNDS = [
   ['adhan2', 'أذان ٢', { len: 187, author: 'ejaz215', lic: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg' }],
   ['adhan3', 'أذان ٣', { len: 65, author: 'Isaacayodele32', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg' }],
   ['adhan4', 'أذان الحرم المكي', { len: 204, author: 'الحقوق لأصحابها', lic: 'الحرم', url: '' }],
-  ['adhan5', 'الشيخ مشاري راشد العفاسي', { len: 241, author: 'الحقوق لأصحابها', lic: 'العفاسي' }]];
+  ['adhan5', 'الشيخ مشاري راشد العفاسي', { len: 241, author: 'الحقوق لأصحابها', lic: 'العفاسي' }],
+  ['adhan6', 'الشيخ أحمد · مسجد عمر مكرم، القاهرة', { len: 126, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237169' }],
+  ['adhan7', 'الشيخ سعيد · مسجد السلطان حسن، القاهرة', { len: 165, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237239' }],
+  ['adhan8', 'الشيخ محمد · مسجد الشيخ عبدالله، القاهرة', { len: 122, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237235' }],
+  ['adhan9', 'الشيخ عنتر · مسجد قانصوه الغوري، القاهرة', { len: 135, author: 'جامعة كامبريدج', lic: 'CC BY-NC-ND 3.0', url: 'https://repository.cam.ac.uk/handle/1810/237174' }]];
 export const soundId = () => { const s = C.DB.get('p:alerts', {}).sound; return SOUNDS.some((x) => x[0] === s) ? s : 'default'; };
 let prev = null;
 export function stopPreview() { if (prev) { prev.pause(); prev = null; } }
