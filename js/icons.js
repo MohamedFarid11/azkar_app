@@ -4,6 +4,8 @@ const P = {
  beads:'<circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="10" r="2.2"/><circle cx="18" cy="10" r="2.2"/><circle cx="8" cy="17" r="2.2"/><circle cx="16" cy="17" r="2.2"/>',
  quran:'<path d="M12 6c-2-2-5-2.5-8-2v14c3-.5 6 0 8 2 2-2 5-2.5 8-2V4c-3-.5-6 0-8 2zM12 6v14"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ sunrise:'<path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 4v6M9.3 6.7L12 4l2.7 2.7M4.5 13l1.6 1M19.5 13l-1.6 1"/>',
+ sunset:'<path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 4v6M9.3 7.3L12 10l2.7-2.7M4.5 13l1.6 1M19.5 13l-1.6 1"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
  star:'<path d="M12 3l2.4 5.6L20.5 9l-4.6 4 1.4 6L12 16l-5.3 3 1.4-6L3.5 9l6.1-.4z"/>',
