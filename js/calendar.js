@@ -3,7 +3,8 @@ export function init(ctx) { C = ctx; }
 const MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
 const EVENTS = [[1, 1, 'رأس السنة الهجرية'], [1, 10, 'يوم عاشوراء'], [3, 12, 'المولد النبوي (على المشهور)'], [7, 27, 'الإسراء والمعراج (على المشهور)'], [8, 15, 'ليلة النصف من شعبان'], [9, 1, 'بداية شهر رمضان'], [9, 27, 'ليلة السابع والعشرين من رمضان (يُرجى فيها ليلة القدر)'], [10, 1, 'عيد الفطر'], [12, 9, 'يوم عرفة'], [12, 10, 'عيد الأضحى']];
 const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
-export const hij = (d) => { const o = {}; f.formatToParts(d).forEach((p) => { if (p.type !== 'literal') o[p.type] = parseInt(p.value, 10); }); return { d: o.day, m: o.month, y: o.relatedYear || o.year }; };
+export const shiftH = (d) => new Date(+d + (C?.DB?.get('hoff', 0) || 0) * 864e5);
+export const hij = (d) => { d = shiftH(d); const o = {}; f.formatToParts(d).forEach((p) => { if (p.type !== 'literal') o[p.type] = parseInt(p.value, 10); }); return { d: o.day, m: o.month, y: o.relatedYear || o.year }; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const noon = (d) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
 const startOfMonth = (d) => { let x = noon(d); while (hij(x).d !== 1) x = addDays(x, -1); return x; };

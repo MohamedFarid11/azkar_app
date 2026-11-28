@@ -4,6 +4,8 @@ const cap = window.Capacitor;
 const LN = cap?.isNativePlatform?.() ? cap.Plugins?.LocalNotifications : null;
 export const on = !!LN;
 const CH = { prayer: 'azkari_prayer', rem: 'azkari_rem' };
+const SND = ['adhan1', 'adhan2', 'adhan3'];
+const chFor = (group, i) => (group === 'prayer' && SND.includes(i.sound) ? 'azkari_prayer_' + i.sound : CH[group]);
 export const RANGE = { prayer: [1000, 1999], rem: [5000, 9999] };
 export let exactOk = true;
 if (on) {
@@ -15,6 +17,7 @@ if (on) {
     }
     const p = await LN.checkPermissions(); window.Notification.permission = p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'default';
     await LN.createChannel({ id: CH.prayer, name: 'مواقيت الصلاة', description: 'تنبيه عند دخول وقت الصلاة', importance: 5, visibility: 1, vibration: true });
+    for (const s of SND) await LN.createChannel({ id: 'azkari_prayer_' + s, name: 'مواقيت الصلاة (' + s.replace('adhan', 'أذان ') + ')', description: 'تنبيه عند دخول وقت الصلاة بصوت الأذان', importance: 5, visibility: 1, vibration: true, sound: s + '.mp3' });
     await LN.createChannel({ id: CH.rem, name: 'تذكيرات الأذكار', description: 'تذكيرات الأذكار في الأوقات التي تختارها', importance: 4, visibility: 1, vibration: true });
     try { exactOk = (await LN.checkExactNotificationSetting()).exact_alarm !== 'denied'; } catch {}
     LN.addListener('localNotificationActionPerformed', (e) => { const l = e.notification?.extra?.link; if (l) location.hash = '#' + l; });
@@ -28,7 +31,7 @@ export async function replace(group, items) {
     const [lo, hi] = RANGE[group], pend = (await LN.getPending()).notifications.filter((n) => n.id >= lo && n.id <= hi);
     if (pend.length) await LN.cancel({ notifications: pend.map((n) => ({ id: n.id })) });
     if (!items.length || window.Notification?.permission !== 'granted') return;
-    await LN.schedule({ notifications: items.map((i) => ({ id: i.id, title: i.title, body: i.body, channelId: CH[group], smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: i.link }, schedule: { at: i.at, allowWhileIdle: true } })) });
+    await LN.schedule({ notifications: items.map((i) => ({ id: i.id, title: i.title, body: i.body, channelId: chFor(group, i), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: i.link }, schedule: { at: i.at, allowWhileIdle: true } })) });
   } catch (e) { console.warn('native schedule', e); }
 }
 export async function pendingCount() { try { return (await LN.getPending()).notifications.length; } catch { return 0; } }
