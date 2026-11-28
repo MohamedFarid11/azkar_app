@@ -357,3 +357,27 @@ a.dev:active{transform:scale(.97)}
 .psec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:0;padding-top:0}
 .psec span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.1);font-size:.78rem;text-align:center}
 .psec b{margin:0;font-size:.95rem;white-space:nowrap}
+/* responsive: small phones, wide screens, landscape, safe areas */
+main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+@media(max-width:899px){
+ .nav{inset-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));max-width:560px;margin-inline:auto}
+ .mbar{max-width:600px;margin-inline:auto}
+}
+@media(max-width:360px){
+ .pname{font-size:2.1rem}.ptime{font-size:1.1rem}
+ .ptimes b{font-size:.7rem}.ptimes small{font-size:.66rem}
+ .nav a{font-size:.64rem}.nav a svg{width:23px;height:23px}
+ .home-head h1{font-size:1.4rem!important}
+ .qi{width:50px;height:50px}.qgrid{gap:6px}
+ .seg button{padding:8px 10px}
+ .hero.pray{padding:18px 14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--nav-h:54px}
+ .nav{height:54px;min-height:54px;max-height:54px;bottom:calc(4px + env(safe-area-inset-bottom))}
+ .nav a svg{width:22px;height:22px}.nav a{font-size:.62rem;gap:1px}
+ .nav .home-btn svg{width:24px;height:24px;padding:10px;margin-top:-16px;border-width:3px}
+ .rcard{height:clamp(220px,calc(100dvh - 200px),420px)}
+}
+@media(min-width:600px) and (max-width:899px){.rcard{height:clamp(360px,calc(100dvh - 420px),640px)}.zekr{font-size:calc(var(--fs)*1.1)}}
+.ptimes b{white-space:nowrap}@media(max-width:360px){.ptimes{gap:2px}.ptimes div{padding:8px 0}}
