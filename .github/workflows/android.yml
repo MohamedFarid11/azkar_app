@@ -76,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: azkari-apk, path: azkari.apk }
       - uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
         with:
           tag_name: apk-${{ github.run_number }}
           name: Azkari APK ${{ github.run_number }}
