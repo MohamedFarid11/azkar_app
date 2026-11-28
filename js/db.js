@@ -21,8 +21,9 @@ export async function init() {
   try { persisted = (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false; } catch {}
 }
 export const get = (k, d) => (k in cache ? cache[k] : d);
-export function set(k, v) { cache[k] = v; if (k[0] !== '_') mirror(k, v); try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) { console.warn('save failed', e); } }
-export function del(k) { delete cache[k]; try { localStorage.removeItem('az:' + k); } catch {} try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch {} }
+let hook = null; export const setHook = (f) => { hook = f; };
+export function set(k, v) { cache[k] = v; try { hook?.(k, false); } catch {} if (k[0] !== '_') mirror(k, v); try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) { console.warn('save failed', e); } }
+export function del(k) { delete cache[k]; try { hook?.(k, true); } catch {} try { localStorage.removeItem('az:' + k); } catch {} try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch {} }
 export function logEvent(type, data = {}) {
   const e = { ts: Date.now(), day: dayKey(), type, ...data };
   if (db) db.transaction('events', 'readwrite').objectStore('events').add(e);

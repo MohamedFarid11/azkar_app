@@ -8,6 +8,7 @@ import * as Cal from './calendar.js';
 import * as Health from './health.js';
 import * as Extra from './extras.js';
 import * as Learn from './learn.js';
+import * as Account from './account.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nf = (n) => Number(n).toLocaleString('ar-EG');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -54,7 +55,7 @@ function applyPrefs() {
 }
 
 const ctx = { shiftH: (d) => Cal.shiftH(d), today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
-[Quran, Prayer, Cal, Extra, Health, Learn].forEach((m) => m.init(ctx));
+[Quran, Prayer, Cal, Extra, Health, Learn, Account].forEach((m) => m.init(ctx));
 ctx.widget = () => { try { Native.saveWidget(Prayer.widgetData((d) => Cal.hijriLabel(d))); } catch {} };
 function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
@@ -334,7 +335,7 @@ function bindSettings() {
   $('#ib')?.addEventListener('click', async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; route(); });
 }
 const About = () => `<div class="top"><div><h1>عن سكينة</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>سكينة تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p><p class="sub" style="margin-top:10px">مصدر الأذكار: حصن المسلم، كما وردت في بيانات المشروع الأصلية. ما لم يُذكر فيه حكم الحديث نتركه فارغًا ولا نخمّنه.</p><p class="sub" style="margin-top:10px">حدود المحافظات المصرية المستخدمة لمعرفة محافظتك دون إنترنت: geoBoundaries، من بيانات © مساهمي OpenStreetMap، برخصة ODbL.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a></div>`;
-const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>لا نجمع أي بيانات شخصية. كل ما تفعله في سكينة (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p></div>`;
+const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>${Account.enabled ? 'لا نجمع أي بيانات إلا إذا أنشأت حسابًا بنفسك. بدون حساب، كل ما تفعله في سكينة يُحفظ على جهازك فقط ولا يُرسل إلى أي خادم.' : 'لا نجمع أي بيانات شخصية. كل ما تفعله في سكينة (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.'}</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p>${Account.enabled ? '<p style="margin-top:10px">عند إنشاء حساب (اختياري) نخزّن إيميلك وبيانات المزامنة على خوادم Google (Firebase) مربوطة بحسابك: المفضلة، العلامات، العدّادات، الملاحظات، الإعدادات ومكان القراءة. سجل الصلاة والموقع وسجل صلاة الأسرة لا تُرسل أبدًا. لا نستخدم التحليلات أو الإعلانات. يمكنك حذف حسابك وكل بياناتك السحابية من الإعدادات في أي وقت.</p>' : ''}</div>`;
 const Terms = () => `<div class="top"><h1>شروط الاستخدام</h1></div><div class="card"><p>سكينة مقدَّم كما هو، مجانًا، لأغراض العبادة والتذكير. نبذل جهدنا في دقة المحتوى، وإن وجدت خطأً فنرجو التنبيه عليه لنصحّحه.</p><p style="margin-top:10px">التطبيق ليس مرجعًا للفتوى. للمسائل الشرعية ارجع لأهل العلم.</p></div>`;
 const NotFound = () => `<div class="card empty"><p>الصفحة غير موجودة.</p><a class="btn" href="#/" style="margin-top:12px">الرئيسية</a></div>`;
 
@@ -370,7 +371,7 @@ async function route() {
   else if (a === 'more') html = More();
   else if (a === 'favorites') { const f = b ? decodeURIComponent(b) : ''; html = Extra.favorites(f, ctx.state.fq || ''); after = () => Extra.bindFavorites(f); ctx.state.fq = ''; }
   else if (a === 'stats') html = await Stats();
-  else if (a === 'settings') { html = Settings(); after = bindSettings; }
+  else if (a === 'settings') { html = Settings() + Account.card(); after = () => { bindSettings(); Account.bind(); }; }
   else if (a === 'about') html = About();
   else if (a === 'privacy') html = Privacy();
   else if (a === 'terms') html = Terms();
