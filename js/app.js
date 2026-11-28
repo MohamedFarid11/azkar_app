@@ -426,8 +426,10 @@ async function route() {
   document.body.classList.toggle('on-home', path === '/'); document.body.classList.toggle('welcome', a === 'welcome');
   leaveAll(); renderNav(path); if (!path.startsWith('/calendar')) ctx.state.cal = null;
   if (!DATA) { view.innerHTML = '<div class="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'; return; }
+  if (path === '/' && !localStorage.getItem('azsetup') && !Account.firstRun()) { location.hash = '#/setup'; return; }
   let html = '', after = () => {};
-  if (path === '/') { html = await Home(); after = bindHome; }
+  if (a === 'setup') { html = await Info.setup(); after = Info.bindSetup; }
+  else if (path === '/') { html = await Home(); after = bindHome; }
   else if (a === 'adhkar' && b) { html = Reader(b, c); after = () => bindReader(b, c); }
   else if (a === 'adhkar') { html = Adhkar(); after = bindSearch; }
   else if (a === 'tasbeeh') { html = Tasbeeh(); after = bindTasbeeh; }

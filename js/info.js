@@ -2,6 +2,7 @@
 import { FIREBASE } from './fbconfig.js';
 import { BUILD } from './version.js';
 import * as Quran from './quran.js';
+import * as Native from './native.js';
 let C;
 export function init(ctx) { C = ctx; }
 const back = () => `<a class="sub" href="#/more">${C.icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} المزيد</a>`;
@@ -118,4 +119,38 @@ export function bindDownloads() {
       C.DB.set(`dl:${r.folder}:${n}`, bytes); dlBusy = null; C.toast('اكتمل التنزيل'); C.route();
     } catch { dlBusy = null; say('توقف التنزيل قبل اكتماله. ما نزل محفوظ، اضغط "أكمل" لاحقًا.'); st.className = 'fbres bad'; document.querySelectorAll('[data-dl]').forEach((x) => x.disabled = false); }
   });
+}
+
+/* ---------- first-run permissions ---------- */
+const PERM = { notif: 'unknown', loc: 'unknown' };
+async function states() {
+  if (Native.on) { try { PERM.notif = (await Native.enabled()) ? 'granted' : 'default'; } catch {} }
+  else PERM.notif = 'Notification' in window ? (Notification.permission === 'default' ? 'default' : Notification.permission) : 'unsupported';
+  try { const q = await navigator.permissions?.query({ name: 'geolocation' }); PERM.loc = q ? q.state : 'default'; } catch { PERM.loc = 'default'; }
+  PERM.cfg = C.DB.get('p:cfg', null); PERM.H = Native.on ? await Native.health() : null;
+}
+const stt = (ok, t) => `<span class="pst ${ok ? 'ok' : ''}">${t}</span>`;
+export async function setup() {
+  await states(); const H = PERM.H, hasLoc = !!(PERM.cfg && PERM.cfg.lat != null);
+  const card = (ic, t, d, state, btn) => `<section class="card pcard"><span class="wi">${C.icon(ic)}</span><div class="grow"><b>${t}</b><p>${d}</p>${state}</div>${btn}</section>`;
+  const nOk = PERM.notif === 'granted', lOk = hasLoc;
+  return `<div class="top"><div><h1>تجهيز سكينة</h1><p class="sub">أذونات قليلة ليعمل التطبيق كما ينبغي. لا نشاركها مع أحد.</p></div></div>
+  ${card('clock', 'الإشعارات', 'لتصلك تنبيهات الصلاة والأذكار في وقتها، والتطبيق مغلق.', stt(nOk, nOk ? 'مفعّلة' : PERM.notif === 'denied' ? 'مرفوضة، فعّلها من إعدادات الجهاز' : PERM.notif === 'unsupported' ? 'غير مدعومة في هذا المتصفح' : 'غير مفعّلة'), nOk || PERM.notif === 'unsupported' ? '' : `<button class="btn" id="pn">السماح</button>`)}
+  ${card('compass', 'الموقع', 'لحساب مواقيت الصلاة واتجاه القبلة في مكانك. يبقى على جهازك ولا يُرسل لأي جهة. يمكنك اختيار مدينة يدويًا بدلًا منه.', stt(lOk, lOk ? 'محدّد: ' + C.esc(PERM.cfg.label || '') : PERM.loc === 'denied' ? 'مرفوض، اختر مدينة من المواقيت' : 'غير محدّد'), lOk ? '' : `<button class="btn" id="pl">السماح</button>`)}
+  ${H ? card('gear', 'المنبّه الدقيق', 'يوقظ الجهاز وقت الصلاة بالثانية.', stt(H.exactAlarm, H.exactAlarm ? 'مفعّل' : 'مغلق'), H.exactAlarm ? '' : '<button class="btn" id="pe">فتح الإعداد</button>') : ''}
+  ${H ? card('shield', 'تحسين البطارية', 'بعض الأجهزة توقف التطبيقات في الخلفية فتتأخر التنبيهات. استثناء سكينة من توفير البطارية يمنع ذلك.', stt(H.ignoringBattery, H.ignoringBattery ? 'سكينة مستثناة' : 'خاضعة للتوفير'), H.ignoringBattery ? '' : '<button class="btn" id="pb">استثناء سكينة</button>') : ''}
+  <p class="fbres" id="pmsg" role="status" aria-live="polite" hidden></p>
+  <button class="btn" id="pdone" style="width:100%;min-height:52px;margin-top:6px">${nOk && lOk ? 'ابدأ' : 'متابعة'}</button>
+  <p class="sub" style="text-align:center;margin:10px 4px">يمكنك تغيير هذا لاحقًا من الإعدادات وصحة الإشعارات. ${Native.on ? '' : 'التنبيه والتطبيق مغلق يتطلب تثبيت تطبيق الأندرويد.'}</p>`;
+}
+export function bindSetup() {
+  const msg = document.getElementById('pmsg'), say = (t) => { msg.hidden = false; msg.className = 'fbres bad'; msg.textContent = t; };
+  document.getElementById('pn')?.addEventListener('click', async () => { let ok = false; try { if (Native.on) ok = await Native.requestPerm(); else ok = (await Notification.requestPermission()) === 'granted'; } catch {} if (!ok) { say('لم يُمنح الإذن. يمكنك تفعيله لاحقًا من إعدادات الجهاز.'); setTimeout(() => C.route(), 1500); return; } C.route(); });
+  document.getElementById('pl')?.addEventListener('click', () => {
+    if (!navigator.geolocation) { say('الجهاز لا يدعم تحديد الموقع. اختر مدينة من صفحة المواقيت.'); return; }
+    navigator.geolocation.getCurrentPosition((p) => { C.DB.set('p:cfg', { ...C.DB.get('p:cfg', {}), lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), label: 'موقعي الحالي', gps: true }); C.route(); }, (e) => say(e.code === 1 ? 'لم يُمنح إذن الموقع. اختر مدينة من صفحة المواقيت.' : 'تعذّر تحديد الموقع. حاول لاحقًا أو اختر مدينة.'), { timeout: 15000, maximumAge: 600000 });
+  });
+  document.getElementById('pe')?.addEventListener('click', () => Native.openExactSetting());
+  document.getElementById('pb')?.addEventListener('click', async () => { await Native.openSetting('requestIgnoreBattery'); });
+  document.getElementById('pdone')?.addEventListener('click', () => { localStorage.setItem('azsetup', '1'); location.hash = '#/'; });
 }

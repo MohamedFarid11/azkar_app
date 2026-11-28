@@ -728,3 +728,4 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .mc-moon{width:84px;height:84px;flex:none;filter:drop-shadow(0 0 14px rgba(241,227,181,.35))}.mc-t small{opacity:.75}.mc-t h2{margin:2px 0 6px;font-size:1.35rem}.mc-t p{margin:0;font-size:.88rem;opacity:.9;line-height:1.7}.mc-t .mc-n{opacity:.6;font-size:.72rem;margin-top:4px}
 .cadj{margin-top:14px}.cadj .wstep{align-items:center}.cadjv{min-width:26px;text-align:center}
 .item .wi{margin-inline-end:0}
+.pcard{display:flex;align-items:center;gap:12px;margin-bottom:12px}.pcard .grow{flex:1}.pcard p{margin:4px 0 6px;color:var(--muted);font-size:.88rem;line-height:1.7}.pst{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;background:#f6ecc9;color:#8a6a0a}.pst.ok{background:#d7eadf;color:#17533a}
