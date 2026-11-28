@@ -1,6 +1,6 @@
 // Help pages: feedback (real in-app send), privacy, sources and rights, app tour.
 import { FIREBASE } from './fbconfig.js';
-import { BUILD } from './version.js';
+import { BUILD, VER } from './version.js';
 import * as Quran from './quran.js';
 import * as Native from './native.js';
 let C;
@@ -47,8 +47,8 @@ export function bindFeedback() {
     try {
       const app = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-app.js`), fs = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-firestore.js`);
       const ap = app.getApps().length ? app.getApp() : app.initializeApp(FIREBASE), db = fs.getFirestore(ap);
-      await Promise.race([fs.addDoc(fs.collection(db, 'feedback'), { kind, msg, name, ver: String(BUILD).slice(0, 20), dev: device().slice(0, 40), ts: fs.serverTimestamp() }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]);
-      if (W3K) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3K, subject: 'سكينة: ' + (kind === 'idea' ? 'اقتراح' : 'مشكلة'), from_name: 'سكينة', name: name || 'بدون اسم', message: msg + '\n\nالإصدار: ' + String(BUILD).slice(0, 20) + ' · الجهاز: ' + device().slice(0, 40), botcheck: '' }) }).catch(() => {});
+      await Promise.race([fs.addDoc(fs.collection(db, 'feedback'), { kind, msg, name, ver: (VER + ' (' + BUILD + ')').slice(0, 20), dev: device().slice(0, 40), ts: fs.serverTimestamp() }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]);
+      if (W3K) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3K, subject: 'سكينة: ' + (kind === 'idea' ? 'اقتراح' : 'مشكلة'), from_name: 'سكينة', name: name || 'بدون اسم', message: msg + '\n\nالإصدار: ' + (VER + ' (' + BUILD + ')').slice(0, 20) + ' · الجهاز: ' + device().slice(0, 40), botcheck: '' }) }).catch(() => {});
       localStorage.setItem(LAST, String(Date.now())); ta.value = ''; document.getElementById('fbn').textContent = '0';
       say('وصلتنا رسالتك. جزاك الله خيرًا.', true);
     } catch (e) {
@@ -56,7 +56,7 @@ export function bindFeedback() {
       say(denied ? 'خدمة استقبال الرسائل غير مفعّلة بعد، ولم تصلنا رسالتك. حاول لاحقًا.' : 'تعذّر الإرسال، ولم تصلنا رسالتك. تحقق من الاتصال وحاول مرة أخرى.', false);
       let w = FB_WA ? document.getElementById('fbwa') : null;
       if (FB_WA && !w) { w = document.createElement('a'); w.id = 'fbwa'; w.className = 'fbwa'; w.target = '_blank'; w.rel = 'noopener noreferrer'; r.after(w); }
-      if (w) { w.href = 'https://wa.me/' + FB_WA + '?text=' + encodeURIComponent((kind === 'idea' ? 'اقتراح: ' : 'مشكلة: ') + msg + (name ? '\nالاسم: ' + name : '') + '\nالإصدار: ' + String(BUILD));
+      if (w) { w.href = 'https://wa.me/' + FB_WA + '?text=' + encodeURIComponent((kind === 'idea' ? 'اقتراح: ' : 'مشكلة: ') + msg + (name ? '\nالاسم: ' + name : '') + '\nالإصدار: ' + VER + ' (' + BUILD + ')');
       w.textContent = 'إرسال الرسالة بالواتساب'; }
     }
     b.disabled = false; b.innerHTML = C.icon('share') + ' إرسال';

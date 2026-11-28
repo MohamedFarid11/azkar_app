@@ -11,7 +11,7 @@ import * as Health from './health.js';
 import * as Extra from './extras.js';
 import * as Learn from './learn.js';
 import * as Account from './account.js';
-import { BUILD } from './version.js';
+import { BUILD, VER } from './version.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nowAdhkarId = (hr) => {
   const dt = Prayer.dayTimes(); if (!dt) return hr >= 4 && hr < 11 ? 'morning' : hr >= 15 && hr < 20 ? 'evening' : hr >= 21 || hr < 4 ? 'sleep' : 'after-prayer';
@@ -291,7 +291,7 @@ function bindTasbeeh() {
 const Soon = (t, d) => `<div class="top"><div><h1>${t}</h1></div></div><div class="card empty">${icon('clock').replace('<svg', '<svg style="width:40px;height:40px;color:var(--gold)"')}<p style="margin-top:10px"><b>قريبًا</b></p><p class="sub">${d}</p></div>`;
 
 const DEV = { name: 'Eng Mohamed Farid', fb: 'https://www.facebook.com/share/1BJRSXU8S2/?mibextid=wwXIfr', tel: '01023226761', intl: '201023226761' };
-const VERSION = BUILD === 'dev' ? 'تجريبي' : BUILD;
+const VERSION = VER;
 function devCredit() {
   return `<footer class="mfoot2"><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 3.3 4-.6.6 4 3.3 2.4-2.3 3.3.6 4-4-.1L12 22l-2.6-3.7-4 .1.6-4L3.7 11.3 7 8.9l.6-4 4 .6z"/></svg><i></i></div>
   <p class="mf-app"><b>سكينة</b> · الإصدار <span dir="ltr">${VERSION}</span></p>

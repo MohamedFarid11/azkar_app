@@ -17,14 +17,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare web assets
         run: |
-          printf "export const BUILD = '%s';\n" "${{ github.run_number }}" > js/version.js
+          printf "export const BUILD = '%s';\nexport const VER = '%s';\n" "${{ github.run_number }}" "$(cat version.txt)" > js/version.js
           mkdir www
           cp -r index.html css js data fonts icons sounds manifest.webmanifest sw.js www/
       - run: npm install --legacy-peer-deps
       - run: npx cap add android
       - name: Android version number follows the build number
         run: |
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$(cat version.txt)\"/" android/app/build.gradle
           grep -n 'versionCode\|versionName' android/app/build.gradle
           grep -q "versionCode ${{ github.run_number }}" android/app/build.gradle
       - name: Bundle Google sign-in library (the plugin leaves it out by default and crashes at startup without it)
@@ -116,10 +116,10 @@ jobs:
           cp sakina.apk /tmp/sakina.apk
           git fetch origin main
           git checkout -q -f -B main origin/main
-          printf "export const BUILD = '%s';\n" "${{ github.run_number }}" > js/version.js
+          printf "export const BUILD = '%s';\nexport const VER = '%s';\n" "${{ github.run_number }}" "$(cat version.txt)" > js/version.js
           mkdir -p download
           cp /tmp/sakina.apk download/sakina.apk
-          printf '{"build":"%s","size":%s,"sha256":"%s","date":"%s"}\n' "${{ github.run_number }}" "$SIZE" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > download/version.json
+          printf '{"version":"%s","build":"%s","size":%s,"sha256":"%s","date":"%s"}\n' "$(cat version.txt)" "${{ github.run_number }}" "$SIZE" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > download/version.json
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add download/sakina.apk download/version.json js/version.js
           git commit -qm "Publish sakina.apk build ${{ github.run_number }} [skip ci]"
