@@ -310,7 +310,7 @@ function More() {
   const G = {};
   const S = (cls, t, d, ic, rows, open) => (G[cls] = `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span><span class="wm" aria-hidden="true">${icon(ic)}</span></summary><div class="mgrid">${rows.join('')}</div></details>`, '');
   const nm = (DB.get('name', '') || '').trim();
-  return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>${nm ? 'أهلًا، ' + esc(nm) : 'أهلًا'}</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
+  return `<a class="mhead" href="#/profile" aria-label="رحلتك"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>${nm ? 'أهلًا، ' + esc(nm) : 'أهلًا'}</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><span class="mh-j">رحلتك ${icon('fwd')}</span></div></div></a>
   <label class="msrch">${icon('search')}<input id="msq" type="search" placeholder="ابحث في الأقسام" aria-label="ابحث في الأقسام" autocomplete="off" enterkeyhint="search"></label>
   <p class="msnone card" id="msn" hidden>لا قسم بهذا الاسم</p>
   ${S('s-green', 'القرآن', 'القراءة والختمة والورد والحفظ', 'quran', [R('/quran', 'المصحف', 'quran', '114 سورة'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/quran/notes', 'ملاحظاتي', 'copy', 'على الآيات'), R('/wird', 'الورد اليومي', 'fire', 'هدف صفحاتك كل يوم'), R('/khatma', 'الختمة', 'book', 'خطة بمدة تختارها'), R('/hifz', 'الحفظ والمراجعة', 'star', 'سورك وجدول المراجعة')], false)}

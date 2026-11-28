@@ -58,3 +58,24 @@ export async function test(sec, sound, title, body, large, summary) {
     return true;
   } catch (e) { console.warn('test notif', e); return false; }
 }
+
+// Location: one place for the browser, iPhone Safari and the APK. Long timeout (the permission prompt counts on some browsers), one retry, clear Arabic errors.
+const ua = navigator.userAgent || '';
+export function locMsg(code) {
+  if (code === 1) return cap?.isNativePlatform?.() ? 'إذن الموقع مرفوض. فعّله من إعدادات الهاتف: التطبيقات ثم سكينة ثم الأذونات ثم الموقع. أو اختر مدينة.'
+    : /iphone|ipad/i.test(ua) ? 'إذن الموقع مرفوض. فعّله من الإعدادات: الخصوصية والأمان ثم خدمات الموقع ثم Safari. أو اختر مدينة.'
+    : 'إذن الموقع مرفوض. فعّله من إعدادات المتصفح للموقع، أو اختر مدينة.';
+  if (code === 3) return 'تأخّر تحديد الموقع. تأكد أن خدمات الموقع مفعّلة وحاول مجددًا، أو اختر مدينة.';
+  if (code === 0) return 'هذا الجهاز لا يدعم تحديد الموقع. اختر مدينة.';
+  return 'تعذّر تحديد الموقع. فعّل خدمات الموقع في الهاتف وحاول مجددًا، أو اختر مدينة.';
+}
+export function locate() {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) { no({ code: 0 }); return; }
+    const go = (hi, last) => navigator.geolocation.getCurrentPosition(
+      (p) => ok({ lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) }),
+      (e) => { if (!last && e.code !== 1) go(true, true); else no({ code: e.code }); },
+      { enableHighAccuracy: hi, timeout: 30000, maximumAge: 600000 });
+    go(false, false);
+  });
+}

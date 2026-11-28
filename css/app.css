@@ -930,3 +930,6 @@ body.mushaf .nav{display:flex!important}
 .mhead .mh-c{flex-wrap:nowrap;gap:6px}
 .mhead .mh-d,.mhead .mh-j{font-size:.78rem;padding-inline:10px;white-space:nowrap}
 .mhead .mh-d svg,.mhead .mh-j svg{width:14px;height:14px}
+
+.mhead{text-decoration:none;color:#fff;-webkit-tap-highlight-color:transparent}.mhead::after,.mhead::before{pointer-events:none}.mhead:active{filter:brightness(1.08)}
+.fbwa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0 0 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:600;text-decoration:none}

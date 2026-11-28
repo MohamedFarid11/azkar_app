@@ -75,9 +75,9 @@ export function bindPrayer() {
   const c = cfg(), setLoc = (lat, lon, label, gps) => { save({ ...cfg(), lat, lon, label, gps: !!gps }); C.route(); };
   const err = document.getElementById('gerr');
   document.getElementById('gps').onclick = () => {
-    if (!navigator.geolocation) { err.textContent = 'متصفحك لا يدعم تحديد الموقع. اختر مدينة.'; return; }
-    err.textContent = 'جارٍ تحديد الموقع…';
-    navigator.geolocation.getCurrentPosition(async (p) => { const la = +p.coords.latitude.toFixed(4), lo = +p.coords.longitude.toFixed(4); setLoc(la, lo, (await govName(la, lo)) || 'موقعي الحالي', true); }, (e) => { err.textContent = e.code === 1 ? 'تم رفض إذن الموقع. فعّله من إعدادات المتصفح أو اختر مدينة.' : e.code === 3 ? 'انتهت مهلة تحديد الموقع. حاول مجددًا أو اختر مدينة.' : 'تعذّر تحديد الموقع. اختر مدينة.'; }, { timeout: 15000, maximumAge: 600000 });
+    const gb = document.getElementById('gps'); if (gb.disabled) return;
+    err.style.color = 'var(--muted)'; err.textContent = 'جارٍ تحديد الموقع…'; gb.disabled = true;
+    Native.locate().then(async ({ lat, lon }) => { setLoc(lat, lon, (await govName(lat, lon)) || 'موقعي الحالي', true); }, (e) => { gb.disabled = false; err.style.color = '#b3402f'; err.textContent = Native.locMsg(e.code); });
   };
   document.getElementById('city').onchange = (e) => { const x = CITIES[e.target.value]; if (x) setLoc(x[1], x[2], x[0]); };
   document.getElementById('mset').onclick = () => { const la = parseFloat(document.getElementById('mla').value.replace(',', '.')), lo = parseFloat(document.getElementById('mlo').value.replace(',', '.')); if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) { err.textContent = 'إحداثيات غير صالحة.'; return; } setLoc(la, lo, 'موقع مخصّص'); };

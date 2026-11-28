@@ -11,6 +11,7 @@ let kind = 'problem';
 const device = () => { const u = navigator.userAgent; const os = /android/i.test(u) ? 'Android' : /iphone|ipad|ipod/i.test(u) ? 'iOS' : /windows|macintosh|linux/i.test(u) ? 'Desktop' : 'Other'; return os + (window.Capacitor ? ' (app)' : ' (web)'); };
 const LAST = 'fbk:last';
 
+const FB_WA = ''; // optional WhatsApp fallback number (digits with country code); empty = no fallback button
 export function feedback(k) {
   kind = k === 'idea' ? 'idea' : 'problem';
   const P = kind === 'problem';
@@ -41,7 +42,14 @@ export function bindFeedback() {
       await Promise.race([fs.addDoc(fs.collection(db, 'feedback'), { kind, msg, name, ver: String(BUILD).slice(0, 20), dev: device().slice(0, 40), ts: fs.serverTimestamp() }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]);
       localStorage.setItem(LAST, String(Date.now())); ta.value = ''; document.getElementById('fbn').textContent = '0';
       say('وصلتنا رسالتك. جزاك الله خيرًا.', true);
-    } catch (e) { say('تعذّر الإرسال، ولم تصلنا رسالتك. تحقق من الاتصال وحاول مرة أخرى.', false); }
+    } catch (e) {
+      const denied = /permission|PERMISSION/.test((e && (e.code || e.message)) || '');
+      say(denied ? 'خدمة استقبال الرسائل غير مفعّلة بعد، ولم تصلنا رسالتك. حاول لاحقًا.' : 'تعذّر الإرسال، ولم تصلنا رسالتك. تحقق من الاتصال وحاول مرة أخرى.', false);
+      let w = FB_WA ? document.getElementById('fbwa') : null;
+      if (FB_WA && !w) { w = document.createElement('a'); w.id = 'fbwa'; w.className = 'fbwa'; w.target = '_blank'; w.rel = 'noopener noreferrer'; r.after(w); }
+      if (w) { w.href = 'https://wa.me/' + FB_WA + '?text=' + encodeURIComponent((kind === 'idea' ? 'اقتراح: ' : 'مشكلة: ') + msg + (name ? '\nالاسم: ' + name : '') + '\nالإصدار: ' + String(BUILD));
+      w.textContent = 'إرسال الرسالة بالواتساب'; }
+    }
     b.disabled = false; b.innerHTML = C.icon('share') + ' إرسال';
   };
 }
@@ -159,8 +167,7 @@ export function bindSetup() {
   const msg = document.getElementById('pmsg'), say = (t) => { msg.hidden = false; msg.className = 'fbres bad'; msg.textContent = t; };
   document.getElementById('pn')?.addEventListener('click', async () => { let ok = false; try { if (Native.on) ok = await Native.requestPerm(); else ok = (await Notification.requestPermission()) === 'granted'; } catch {} if (!ok) { say('لم يُمنح الإذن. يمكنك تفعيله لاحقًا من إعدادات الجهاز.'); setTimeout(() => C.route(), 1500); return; } C.route(); });
   document.getElementById('pl')?.addEventListener('click', () => {
-    if (!navigator.geolocation) { say('الجهاز لا يدعم تحديد الموقع. اختر مدينة من صفحة المواقيت.'); return; }
-    navigator.geolocation.getCurrentPosition((p) => { C.DB.set('p:cfg', { ...C.DB.get('p:cfg', {}), lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), label: 'موقعي الحالي', gps: true }); C.route(); }, (e) => say(e.code === 1 ? 'لم يُمنح إذن الموقع. اختر مدينة من صفحة المواقيت.' : 'تعذّر تحديد الموقع. حاول لاحقًا أو اختر مدينة.'), { timeout: 15000, maximumAge: 600000 });
+    Native.locate().then(({ lat, lon }) => { C.DB.set('p:cfg', { ...C.DB.get('p:cfg', {}), lat, lon, label: 'موقعي الحالي', gps: true }); C.route(); }, (e) => say(Native.locMsg(e.code)));
   });
   document.getElementById('pe')?.addEventListener('click', () => Native.openExactSetting());
   document.getElementById('pb')?.addEventListener('click', async () => { await Native.openSetting('requestIgnoreBattery'); });
