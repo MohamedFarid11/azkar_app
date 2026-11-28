@@ -22,9 +22,11 @@ public class AzkariWidget {
     public static final String ACTION_REFRESH = "app.azkari.android.WIDGET_REFRESH";
     static final String[] KEYS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
     static final String[] NAMES = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
-    static final int[] CELL = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4};
-    static final int[] CN = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
-    static final int[] CT = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
+    static final String[] K6 = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
+    static final String[] N6 = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
+    static final int[] M6 = {0, 2, 3, 4, 5}; // index of each of the 5 prayers inside the 6 cells
+    static final int[] CN = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5};
+    static final int[] CT = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5};
 
     static JSONObject load(Context c) {
         try {
@@ -66,7 +68,7 @@ public class AzkariWidget {
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         if (open != null) v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, 0, open, fl));
         long now = System.currentTimeMillis(), next = -1, prev = -1;
-        int nextIdx = -1; String hijri = "", loc = ""; boolean h24 = false;
+        int nextIdx = -1, prevIdx = -1; String hijri = "", loc = ""; boolean h24 = false;
         JSONObject d = load(ctx);
         try {
             if (d != null) {
@@ -80,39 +82,43 @@ public class AzkariWidget {
                     JSONObject t = day.getJSONObject("t");
                     for (int k = 0; k < 5; k++) {
                         long at = t.getLong(KEYS[k]);
-                        if (at <= now) { prev = at; }
+                        if (at <= now) { prev = at; prevIdx = k; }
                         else if (next < 0) { next = at; nextIdx = k; }
                     }
                 }
                 if (medium && todayObj != null) {
                     JSONObject t = todayObj.getJSONObject("t");
-                    for (int k = 0; k < 5; k++) {
-                        v.setTextViewText(CN[k], NAMES[k]);
-                        v.setTextViewText(CT[k], fmt(t.getLong(KEYS[k]), h24));
-                        v.setInt(CELL[k], "setBackgroundResource", k == nextIdx ? R.drawable.azkari_cell_on : R.drawable.azkari_cell_off);
+                    for (int c = 0; c < 6; c++) {
+                        v.setTextViewText(CN[c], N6[c]);
+                        v.setTextViewText(CT[c], fmt(t.getLong(K6[c]), h24));
+                        v.setTextColor(CN[c], nextIdx >= 0 && M6[nextIdx] == c ? 0xFFE9CF93 : 0xAAFFFFFF);
                     }
                 }
             }
         } catch (Exception e) { next = -1; }
         if (next < 0) {
             v.setTextViewText(R.id.name, "افتح أذكاري");
+            v.setViewVisibility(R.id.cd, View.GONE);
             v.setTextViewText(R.id.time, "لتحديث المواقيت");
-            v.setViewVisibility(R.id.cdrow, View.GONE);
-            v.setProgressBar(R.id.prog, 1000, 0, false);
-            if (medium) { for (int k = 0; k < 5; k++) { v.setTextViewText(CN[k], NAMES[k]); v.setTextViewText(CT[k], "--"); v.setInt(CELL[k], "setBackgroundResource", R.drawable.azkari_cell_off); } }
+            if (medium) { v.setViewVisibility(R.id.elrow, View.GONE); for (int c = 0; c < 6; c++) { v.setTextViewText(CN[c], N6[c]); v.setTextViewText(CT[c], "--"); v.setTextColor(CN[c], 0xAAFFFFFF); } }
         } else {
             v.setTextViewText(R.id.name, NAMES[nextIdx]);
             v.setTextViewText(R.id.time, fmt(next, h24));
-            int pr = prev > 0 ? (int) Math.max(0, Math.min(1000, (now - prev) * 1000L / (next - prev))) : 0;
-            v.setProgressBar(R.id.prog, 1000, pr, false);
             if (Build.VERSION.SDK_INT >= 24) {
-                v.setViewVisibility(R.id.cdrow, View.VISIBLE);
+                v.setViewVisibility(R.id.cd, View.VISIBLE);
                 v.setChronometerCountDown(R.id.cd, true);
                 v.setChronometer(R.id.cd, SystemClock.elapsedRealtime() + (next - now), null, true);
-            } else v.setViewVisibility(R.id.cdrow, View.GONE);
+            } else v.setViewVisibility(R.id.cd, View.GONE);
+            if (medium) {
+                if (prev > 0 && Build.VERSION.SDK_INT >= 24) {
+                    v.setViewVisibility(R.id.elrow, View.VISIBLE);
+                    v.setTextViewText(R.id.prevl, "منذ أذان " + NAMES[prevIdx]);
+                    v.setChronometerCountDown(R.id.el, false);
+                    v.setChronometer(R.id.el, SystemClock.elapsedRealtime() - (now - prev), null, true);
+                } else v.setViewVisibility(R.id.elrow, View.GONE);
+            }
         }
-        if (medium) v.setTextViewText(R.id.hijri, hijri.isEmpty() ? "" : hijri);
-        if (medium) v.setTextViewText(R.id.place, loc);
+        if (medium) { v.setTextViewText(R.id.hijri, hijri); v.setTextViewText(R.id.place, loc); }
         m.updateAppWidget(id, v);
         return next;
     }
