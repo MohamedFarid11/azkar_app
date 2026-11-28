@@ -350,12 +350,12 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
   route(); Extra.schedule(); Prayer.schedule();
   if ('serviceWorker' in navigator) {
-    const reg = await navigator.serviceWorker.register('sw.js').catch(() => null);
+    const had = !!navigator.serviceWorker.controller;
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
     if (reg) {
-      const ask = (w) => toast('يتوفر إصدار جديد', { label: 'تحديث', fn: () => w.postMessage('SKIP') });
-      if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
-      reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
-      let r; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!r) { r = 1; location.reload(); } });
+      let r; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !r) { r = 1; location.reload(); } });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
     }
   }
 })();
