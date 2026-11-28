@@ -12,7 +12,7 @@ const device = () => { const u = navigator.userAgent; const os = /android/i.test
 const LAST = 'fbk:last';
 
 const SUPPORT = 'sakina.app.support@gmail.com'; // support address shown in the app
-const W3K = ''; // Web3Forms access key (public by design); empty = no email relay
+const W3K = '6e35cd93-572d-472d-acde-fc4cf8c21300'; // Web3Forms access key (public by design); empty = no email relay
 const FB_WA = ''; // optional WhatsApp fallback number (digits with country code); empty = no fallback button
 export function feedback(k) {
   kind = k === 'idea' ? 'idea' : 'problem';
