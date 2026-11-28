@@ -338,7 +338,8 @@ export const SOUNDS = [
   ['adhan1', 'أذان ١', { len: 87, author: 'Atcovi', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3' }],
   ['adhan2', 'أذان ٢', { len: 187, author: 'ejaz215', lic: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg' }],
   ['adhan3', 'أذان ٣', { len: 65, author: 'Isaacayodele32', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg' }],
-  ['adhan4', 'أذان الحرم المكي', { len: 204, author: 'الحقوق لأصحابها', lic: 'الحرم', url: '' }]];
+  ['adhan4', 'أذان الحرم المكي', { len: 204, author: 'الحقوق لأصحابها', lic: 'الحرم', url: '' }],
+  ['adhan5', 'الشيخ مشاري راشد العفاسي', { len: 241, author: 'الحقوق لأصحابها', lic: 'العفاسي' }]];
 export const soundId = () => { const s = C.DB.get('p:alerts', {}).sound; return SOUNDS.some((x) => x[0] === s) ? s : 'default'; };
 let prev = null;
 export function stopPreview() { if (prev) { prev.pause(); prev = null; } }

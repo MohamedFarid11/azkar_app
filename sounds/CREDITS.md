@@ -9,3 +9,4 @@ All three were downloaded from Wikimedia Commons. Each was checked to contain th
    https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg
 
 4. adhan4.mp3 - Makkah Haram adhan, file supplied by the app owner. Rights remain with the original rights holders. Loudness normalised, re-encoded 48 kbps mono.
+5. adhan5.mp3 - Adhan attributed to Sheikh Mishary Rashid Alafasy by the app owner who supplied the file. Rights remain with the rights holders. Loudness normalised, re-encoded 64 kbps mono.
