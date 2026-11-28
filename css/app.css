@@ -213,3 +213,12 @@ body.mushaf main{padding-bottom:96px}
 .qsbar{position:fixed;inset-inline:12px;bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));z-index:15;max-width:560px;margin:auto}
 .qsbar input{width:100%;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:999px;background:var(--surface)}
 #qlist{padding-bottom:70px}
+.av{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:1.15rem;flex:none}
+.rcur{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:16px;background:var(--primary);color:var(--on-primary)}
+.rcur .av{background:var(--gold);color:#1b1b1b}
+.rlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer}
+.rrow.on{border-color:var(--gold)}
+.rdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none;color:#1b1b1b}
+.rrow.on .rdot{background:var(--gold);border-color:var(--gold)}
+.rpv{background:var(--bg);width:36px;height:36px;font-size:.9rem}

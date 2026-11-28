@@ -1,7 +1,10 @@
 // Quran: text from quran-json (Uthmani, quranenc.com), audio streamed from everyayah.com (Alafasy).
 let C, Q = null, TR = null, NORM = null, juz = null, PG = null;
 const pad = (n) => String(n).padStart(3, '0');
-const audioUrl = (s, v) => `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(v)}.mp3`;
+// [name, everyayah folder, style (m = murattal, j = mujawwad), country]
+const RECS = [['مشاري راشد العفاسي','Alafasy_128kbps','m','الكويت'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps','m','السعودية'],['سعود الشريم','Saood_ash-Shuraym_128kbps','m','السعودية'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','m','السعودية'],['سعد الغامدي','Ghamadi_40kbps','m','السعودية'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps','m','مصر'],['عبد الباسط عبد الصمد','Abdul_Basit_Mujawwad_128kbps','j','مصر'],['محمود خليل الحصري','Husary_128kbps','m','مصر'],['محمود خليل الحصري','Husary_128kbps_Mujawwad','j','مصر'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps','m','مصر'],['محمد صديق المنشاوي','Minshawy_Mujawwad_192kbps','j','مصر'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps','j','مصر'],['محمد جبريل','Muhammad_Jibreel_128kbps','m','مصر'],['محمد عبد الكريم','Muhammad_AbdulKareem_128kbps','m','مصر'],['أحمد نعينع','Ahmed_Neana_128kbps','j','مصر'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps','j','مصر'],['علي حجاج السويسي','Ali_Hajjaj_AlSuesy_128kbps','m','مصر'],['ياسر سلامة','Yaser_Salamah_128kbps','m',''],['هاني الرفاعي','Hani_Rifai_192kbps','m','السعودية'],['علي الحذيفي','Hudhaify_128kbps','m','السعودية'],['عبد الله بصفر','Abdullah_Basfar_192kbps','m','السعودية'],['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps','m','السعودية'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps','m','السعودية'],['أحمد بن علي العجمي','ahmed_ibn_ali_al_ajamy_128kbps','m','السعودية'],['صلاح بوخاطر','Salaah_AbdulRahman_Bukhatir_128kbps','m','الإمارات'],['خليفة الطنيجي','khalefa_al_tunaiji_64kbps','m','الإمارات'],['محسن القاسم','Muhsin_Al_Qasim_192kbps','m','السعودية'],['صلاح البدير','Salah_Al_Budair_128kbps','m','السعودية'],['عبد الله مطرود','Abdullah_Matroud_128kbps','m','السعودية'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps','m','السعودية'],['خالد القحطاني','Khaalid_Abdullaah_al-Qahtaanee_192kbps','m','السعودية'],['سهل ياسين','Sahl_Yassin_128kbps','m','السعودية'],['فارس عباد','Fares_Abbad_64kbps','m','السعودية'],['علي جابر','Ali_Jaber_64kbps','m','السعودية'],['أيمن سويد','Ayman_Sowaid_64kbps','m','سوريا'],['محمد أيوب','Muhammad_Ayyoub_128kbps','m','السعودية']];
+const recIdx = () => { const i = C.DB.get('q:rec', 0); return RECS[i] ? i : 0; };
+const audioUrl = (s, v) => `https://everyayah.com/data/${RECS[recIdx()][1]}/${pad(s)}${pad(v)}.mp3`;
 const nz = (s) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ۥ|ۦ/g, '');
 export async function load() {
   if (!Q) { Q = await (await fetch('data/quran.json')).json(); juz = await (await fetch('data/juz.json')).json(); PG = await (await fetch('data/pages.json')).json(); }
@@ -159,7 +162,7 @@ export function page(p) {
      <button class="mb" id="mrep" aria-pressed="false" aria-label="تكرار الآية">↻</button>
      <button class="mb mplay" id="mplay" aria-label="تشغيل">▶</button>
      <button class="mb" id="mhide" aria-pressed="${hide}" aria-label="إخفاء النص للحفظ">◐</button>
-     <a class="mb" href="#/quran" aria-label="فهرس السور">${icon('quran')}</a>
+     <button class="mb" id="mrec" aria-label="اختيار القارئ">${icon('beads')}</button>
      <a class="mb home" href="#/" aria-label="الرئيسية">${icon('home')}</a></div>`;
   return pg;
 }
@@ -180,6 +183,7 @@ export function bindPage(p) {
       else if (a === 'share') { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch {} } }
       else if (a === 'last') { DB.set('q:last', { s, v }); toast('تم الحفظ'); } };
     d.showModal(); }
+  document.getElementById('mrec').onclick = () => reciters();
   document.getElementById('mbm').onclick = () => { const [s, v] = cur0().split(':').map(Number); DB.set('q:bm', isBm(s, v) ? bms().filter((b) => !(b.s === s && b.v === v)) : [...bms(), { s, v }]); toast(isBm(s, v) ? 'أُزيلت العلامة' : 'تمت إضافة العلامة'); C.route(); };
   document.getElementById('mhide').onclick = (e) => { const h = !DB.get('q:hide', false); DB.set('q:hide', h); root.classList.toggle('hide', h); e.currentTarget.setAttribute('aria-pressed', h); toast(h ? 'النص مخفي. اضغط على الآية لإظهارها' : 'النص ظاهر'); };
   root.addEventListener('click', (e) => { const m = e.target.closest('.mv'); if (m && root.classList.contains('hide')) m.classList.toggle('peek'); });
@@ -207,3 +211,24 @@ export function bindPage(p) {
   if (location.hash.split('/')[4] && /^\d+$/.test(location.hash.split('/')[4]) && location.hash.split('/')[3] !== 'p') {}
 }
 export function init(ctx) { C = ctx; }
+
+function reciters() {
+  const { nf, esc, DB } = C, d = document.getElementById('dlg'); let tab = 'all', q = '', pv = null;
+  const draw = () => { const cur = recIdx(), c = RECS[cur];
+    const rows = RECS.map((r, i) => [r, i]).filter(([r]) => (tab === 'all' || r[2] === tab) && (!q || nz(r[0]).includes(nz(q))));
+    d.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">اختر القارئ</h2><button class="btn sm" data-a="done">تم</button></div>
+    <input type="search" id="rq" placeholder="ابحث عن قارئ" value="${esc(q)}" aria-label="بحث عن قارئ">
+    <div class="rcur"><span class="av">${esc(c[0][0])}</span><div><small>القارئ الحالي</small><br><b>${esc(c[0])}</b><br><small>${c[3] ? esc(c[3]) + ' · ' : ''}${c[2] === 'j' ? 'مجوّد' : 'مرتّل'}</small></div></div>
+    <div class="chips" style="margin:10px 0">${[['all', 'الكل'], ['m', 'مرتّل'], ['j', 'مجوّد']].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
+    <div class="rlist">${rows.map(([r, i]) => `<div class="rrow${i === cur ? ' on' : ''}" data-i="${i}" role="radio" aria-checked="${i === cur}" tabindex="0"><span class="rdot">${i === cur ? '✓' : ''}</span><button class="mb rpv" data-p="${i}" aria-label="معاينة">${pv === i ? '❚❚' : '▶'}</button><span class="grow"><b>${esc(r[0])}</b><br><small>${r[3] ? esc(r[3]) + ' · ' : ''}${r[2] === 'j' ? 'مجوّد' : 'مرتّل'}</small></span><span class="av">${esc(r[0][0])}</span></div>`).join('') || '<div class="empty">لا نتائج</div>'}</div><p class="sub" style="margin-top:10px">المصدر: everyayah.com. التلاوة تحتاج اتصالًا بالإنترنت.</p>`;
+    const rq = d.querySelector('#rq'); rq.oninput = () => { q = rq.value; const pos = rq.selectionStart; draw(); const n = d.querySelector('#rq'); n.focus(); n.setSelectionRange(pos, pos); };
+  };
+  d.onclick = (e) => { const t = e.target.closest('[data-t]'), pbt = e.target.closest('[data-p]'), row = e.target.closest('[data-i]'), a = e.target.dataset.a;
+    if (a === 'done') { prev?.pause(); d.close(); return; }
+    if (t) { tab = t.dataset.t; draw(); return; }
+    if (pbt) { const i = +pbt.dataset.p; if (pv === i) { prev.pause(); pv = null; } else { prev?.pause(); prev = new Audio(`https://everyayah.com/data/${RECS[i][1]}/001001.mp3`); prev.play().catch(() => C.toast('المعاينة تحتاج اتصالًا بالإنترنت')); prev.onended = () => { pv = null; draw(); }; pv = i; } draw(); return; }
+    if (row) { DB.set('q:rec', +row.dataset.i); if (audio) { audio.pause(); audio = null; } draw(); } };
+  d.onclose = () => { prev?.pause(); };
+  draw(); d.showModal();
+}
+let prev = null;
