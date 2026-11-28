@@ -351,3 +351,9 @@ a.dev:active{transform:scale(.97)}
 .card.now.lit{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 45%,transparent);animation:glow2 2.6s ease-in-out infinite}
 @keyframes glow2{50%{box-shadow:0 0 0 1px var(--gold),0 0 28px color-mix(in srgb,var(--gold) 70%,transparent)}}
 @media(prefers-reduced-motion:reduce){.card.now.lit{animation:none}}
+.card.moon .hd{font-size:1.4rem;display:block}.card.moon .mtxt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:92px}.card.moon .mtxt b{font-size:.95rem}
+.card.moon .hnote{font-size:.72rem;color:var(--muted)}
+.card.moon{background:linear-gradient(150deg,#1b2d4a,#122036);color:#ecebe0;border-color:#2c4266}.card.moon .meta{color:#b9c4d6}.card.moon .meta.gold{color:#e9cf93}
+.psec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:0;padding-top:0}
+.psec span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.1);font-size:.78rem;text-align:center}
+.psec b{margin:0;font-size:.95rem;white-space:nowrap}
