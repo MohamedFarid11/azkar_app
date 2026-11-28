@@ -1,52 +1,11 @@
-const cacheName = 'azkary-cache-v2'; // [تحديث] تغيير الإصدار إلى v2 لإجبار المتصفح على التحديث
-const assets = [
-  './',
-  './index.html',
-  './style.css',
-  './script.js',
-  './azkar.json',
-  './icon.png'
-];
-
-// تثبيت وتخزين الملفات محلياً
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(cacheName).then(cache => {
-      return cache.addAll(assets);
-    }).then(() => self.skipWaiting()) // إجبار الـ Service Worker الجديد على التنشيط فوراً
-  );
-});
-
-// تنظيف الكاش القديم (v1) تلقائياً عند تفعيل الكاش الجديد
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys.map(key => {
-          if (key !== cacheName) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
-  );
-});
-
-// [تحديث] إستراتيجية استدعاء ذكية: جلب الملف من شبكة الإنترنت أولاً لتحديث الداتا، وإذا انقطع النت يتم الجلب من الكاش
-self.addEventListener('fetch', e => {
-  e.respondWith(
-    fetch(e.request)
-      .then(networkResponse => {
-        // لو النت شغال، خذ النسخة الجديدة وخزنها في الكاش ورجعها للمستخدم
-        if (networkResponse && networkResponse.status === 200) {
-          const cacheCopy = networkResponse.clone();
-          caches.open(cacheName).then(cache => cache.put(e.request, cacheCopy));
-        }
-        return networkResponse;
-      })
-      .catch(() => {
-        // لو النت مقطوع (أوفلاين)، رجع النسخة المتخزنة في الكاش فوراً
-        return caches.match(e.request);
-      })
-  );
+const V = 'azkari-v1';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/icons.js', 'data/adhkar.json', 'manifest.webmanifest',
+  'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', 'fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL))));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('message', (e) => { if (e.data === 'SKIP') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => {
+  const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }).catch(() => r.mode === 'navigate' ? caches.match('index.html') : Response.error())));
 });
