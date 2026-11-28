@@ -1,5 +1,7 @@
 // IndexedDB: kv store (cached in memory for sync reads) + append-only events log.
 let db, cache = {};
+export let persisted = false;
+const mirror = (k, v) => { try { localStorage.setItem('az:' + k, JSON.stringify(v)); } catch {} };
 const open = () => new Promise((res, rej) => {
   const r = indexedDB.open('azkari', 1);
   r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('events', { autoIncrement: true }); };
@@ -13,12 +15,14 @@ export async function init() {
       tx.onsuccess = () => { const c = tx.result; if (c) { cache[c.key] = c.value; c.continue(); } else res(); };
       tx.onerror = res;
     });
-    navigator.storage?.persist?.();
-  } catch (e) { console.warn('IndexedDB unavailable, memory only', e); }
+  } catch (e) { console.warn('IndexedDB unavailable, using localStorage only', e); db = null; }
+  // second copy in localStorage: recovers values if IndexedDB is unavailable or was emptied by the browser
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('az:')) { const kk = k.slice(3); if (!(kk in cache)) { cache[kk] = JSON.parse(localStorage.getItem(k)); if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(cache[kk], kk); } } } } catch {}
+  try { persisted = (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false; } catch {}
 }
 export const get = (k, d) => (k in cache ? cache[k] : d);
-export function set(k, v) { cache[k] = v; if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); }
-export function del(k) { delete cache[k]; if (db) db.transaction('kv', 'readwrite').objectStore('kv').delete(k); }
+export function set(k, v) { cache[k] = v; if (k[0] !== '_') mirror(k, v); try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) { console.warn('save failed', e); } }
+export function del(k) { delete cache[k]; try { localStorage.removeItem('az:' + k); } catch {} try { if (db) db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch {} }
 export function logEvent(type, data = {}) {
   const e = { ts: Date.now(), day: dayKey(), type, ...data };
   if (db) db.transaction('events', 'readwrite').objectStore('events').add(e);
@@ -40,7 +44,7 @@ export async function importAll(o) {
 }
 export function clearAll() {
   return new Promise((res) => {
-    cache = {};
+    cache = {}; try { Object.keys(localStorage).filter((k) => k.startsWith('az:')).forEach((k) => localStorage.removeItem(k)); } catch {}
     if (!db) return res();
     const tx = db.transaction(['kv', 'events'], 'readwrite');
     tx.objectStore('kv').clear(); tx.objectStore('events').clear(); tx.oncomplete = res;

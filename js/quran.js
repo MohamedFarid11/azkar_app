@@ -207,6 +207,7 @@ export function bindPage(p) {
   playBtn.onclick = () => { if (audio && !audio.paused) audio.pause(); else if (audio && audio.src && cur && el(cur.s + ':' + cur.v)) audio.play(); else run(cur0()); };
   document.getElementById('mrep').onclick = (e) => { rep = !rep; e.currentTarget.setAttribute('aria-pressed', rep); toast(rep ? 'تكرار الآية مفعّل' : 'تكرار الآية متوقف'); };
   if (location.hash.endsWith('/play')) setTimeout(() => run(cur0()), 200);
+  { const l0 = vs[vs.length - 1]; if (l0) DB.set('q:last', { s: l0[0], v: l0[1], p }); } // reading position is saved the moment a page opens
   // read tracking: page open and visible for 8s
   timers.page = setTimeout(() => { if (document.visibilityState !== 'visible') return; const by = {}; vs.forEach(([s, v]) => (by[s] ||= []).push(v)); for (const s in by) DB.set('qr:' + s, [...new Set([...DB.get('qr:' + s, []), ...by[s]])]); const l = vs[vs.length - 1]; DB.set('q:last', { s: l[0], v: l[1], p }); C.markActive(); }, 8000);
   if (location.hash.split('/')[4] && /^\d+$/.test(location.hash.split('/')[4]) && location.hash.split('/')[3] !== 'p') {}

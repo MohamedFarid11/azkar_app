@@ -308,7 +308,7 @@ function Settings() {
   <div class="set"><span>هدف التسبيح اليومي</span>${seg('goal:tsb', [[0, 'بدون'], [100, '١٠٠'], [300, '٣٠٠'], [1000, '١٠٠٠']], DB.get('goal:tsb', 0))}</div>
   <div class="set"><span>الاهتزاز</span>${seg('haptic', [[true, 'تشغيل'], [false, 'إيقاف']], DB.get('haptic', true))}</div>
   <div class="set"><span>الصوت</span>${seg('sound', [[true, 'تشغيل'], [false, 'إيقاف']], DB.get('sound', false))}</div></div>
-  <h2>بياناتك</h2><div class="card"><p class="sub" style="margin-bottom:12px">كل بياناتك محفوظة على جهازك فقط. لا حسابات ولا تتبّع.</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" id="exp">تصدير نسخة احتياطية</button><button class="btn ghost sm" id="imp">استعادة نسخة</button><button class="btn ghost sm" id="clr" style="color:#b3402f">مسح كل البيانات</button></div><input type="file" id="file" accept="application/json" hidden></div>
+  <h2>بياناتك</h2><div class="card"><p class="sub" style="margin-bottom:12px">كل بياناتك محفوظة على جهازك فقط. لا حسابات ولا تتبّع. موضع القراءة والإعدادات والمفضلة والتقدّم لا تُصفَّر من تلقاء نفسها، ما عدا عدّادات الأذكار فتبدأ من جديد كل يوم وسجلّها يبقى في الإحصاءات. ${DB.persisted ? 'حماية التخزين من حذف المتصفح: مفعّلة.' : 'حماية التخزين من حذف المتصفح: لم يمنحها المتصفح، فاحتفظ بنسخة احتياطية.'}</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" id="exp">تصدير نسخة احتياطية</button><button class="btn ghost sm" id="imp">استعادة نسخة</button><button class="btn ghost sm" id="clr" style="color:#b3402f">مسح كل البيانات</button></div><input type="file" id="file" accept="application/json" hidden></div>
   <div id="inst"></div>`;
 }
 function bindSettings() {
