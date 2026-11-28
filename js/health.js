@@ -53,7 +53,7 @@ export function bind() {
   const run = async (sec) => {
     if (Native.on) {
       if (!(await Native.enabled())) { if (!(await Native.requestPerm())) { msg.textContent = 'الإشعارات مغلقة. فعّلها أولًا من الفحص بالأسفل.'; return; } }
-      const ok = await Native.test(sec, snd, title, body); msg.textContent = ok ? (sec > 5 ? 'سيصلك إشعار بعد دقيقة. اقفل الشاشة وانتظر.' : 'أُرسل. انتظر ثانيتين.') : 'تعذّر جدولة الإشعار.'; return;
+      const nt = Prayer.notifText('asr', 0, new Date()), ok = await Native.test(sec, snd, nt.title, nt.body, nt.large, 'تجربة التنبيه'); msg.textContent = ok ? (sec > 5 ? 'سيصلك إشعار بعد دقيقة. اقفل الشاشة وانتظر.' : 'أُرسل. انتظر ثانيتين.') : 'تعذّر جدولة الإشعار.'; return;
     }
     if (!('Notification' in window)) { msg.textContent = 'المتصفح لا يدعم الإشعارات.'; return; }
     if (Notification.permission === 'default') await Notification.requestPermission();

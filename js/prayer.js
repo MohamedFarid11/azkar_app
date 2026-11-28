@@ -7,6 +7,23 @@ const ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const METHODS = [['Egyptian', 'الهيئة المصرية العامة للمساحة'], ['MuslimWorldLeague', 'رابطة العالم الإسلامي'], ['UmmAlQura', 'أم القرى (مكة)'], ['Karachi', 'جامعة العلوم الإسلامية، كراتشي'], ['NorthAmerica', 'أمريكا الشمالية (ISNA)'], ['Dubai', 'دبي'], ['Kuwait', 'الكويت'], ['Qatar', 'قطر'], ['Turkey', 'تركيا (ديانت)'], ['Singapore', 'سنغافورة']];
 const CITIES = [['القاهرة', 30.0444, 31.2357], ['الإسكندرية', 31.2001, 29.9187], ['الجيزة', 30.0131, 31.2089], ['كفر الشيخ', 31.1107, 30.9388], ['طنطا', 30.7865, 31.0004], ['المنصورة', 31.0409, 31.3785], ['دمياط', 31.4165, 31.8133], ['بورسعيد', 31.2653, 32.3019], ['السويس', 29.9668, 32.5498], ['الإسماعيلية', 30.5965, 32.2715], ['الزقازيق', 30.5877, 31.502], ['شبين الكوم', 30.5972, 30.9876], ['بنها', 30.4659, 31.1848], ['دمنهور', 31.0341, 30.4682], ['الفيوم', 29.3084, 30.8428], ['بني سويف', 29.0661, 31.0994], ['المنيا', 28.1099, 30.7503], ['أسيوط', 27.1809, 31.1837], ['سوهاج', 26.5591, 31.6948], ['قنا', 26.1551, 32.716], ['الأقصر', 25.6872, 32.6396], ['أسوان', 24.0889, 32.8998], ['الغردقة', 27.2579, 33.8116], ['مرسى مطروح', 31.3543, 27.2373], ['مكة المكرمة', 21.3891, 39.8579], ['المدينة المنورة', 24.5247, 39.5692], ['الرياض', 24.7136, 46.6753], ['جدة', 21.4858, 39.1925], ['دبي', 25.2048, 55.2708], ['الكويت', 29.3759, 47.9774], ['الدوحة', 25.2854, 51.531], ['عمّان', 31.9454, 35.9284], ['بغداد', 33.3152, 44.3661], ['دمشق', 33.5138, 36.2765], ['بيروت', 33.8938, 35.5018], ['القدس', 31.7683, 35.2137], ['الدار البيضاء', 33.5731, -7.5898], ['الجزائر', 36.7538, 3.0588], ['تونس', 36.8065, 10.1815], ['الخرطوم', 15.5007, 32.5599], ['إسطنبول', 41.0082, 28.9784]];
 export const cfg = () => ({ method: 'Egyptian', madhab: 'Shafi', adj: {}, h24: false, ...C.DB.get('p:cfg', {}) });
+// Governorate from coordinates, fully offline: point-in-polygon on bundled boundaries (geoBoundaries / OpenStreetMap, ODbL).
+let GOV = null;
+const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+export async function govName(lat, lon) {
+  try { GOV = GOV || await (await fetch('data/governorates.json')).json(); } catch { return null; }
+  for (const g of GOV) for (const r of g.p) if (inRing(lon, lat, r)) return g.n;
+  let best = null, bd = 0.14; // coast / border fixes: nearest boundary point within ~15 km
+  for (const g of GOV) for (const r of g.p) for (const [x, y] of r) { const d = Math.hypot(x - lon, y - lat); if (d < bd) { bd = d; best = g.n; } }
+  return best;
+}
+export async function upgradeLabel() { const c = cfg(); if (!hasLoc(c) || !(c.gps || c.label === 'موقعي الحالي')) return; const g = await govName(c.lat, c.lon); if (g && g !== c.label) { save({ ...cfg(), label: g, gps: true }); C.route(); } }
+export const iqamaMin = () => { const v = cfg().iqama; return Number.isFinite(v) ? v : 15; };
+export const fmtAt = (d) => fmt(d, cfg());
+import { POOL } from './notifpool.js';
+// Title + big-text body (a real dua/hadith from the verified data + its source), rotating by day and prayer.
+export const notifText = (k, i, d) => { const day = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000), p = POOL[(day * 5 + i) % POOL.length], c = cfg();
+  return { title: `حان الآن موعد صلاة ${NAMES[k]}`, body: `${p.t}\n${p.s}`, large: `${p.t}\n${p.s}`, summary: `${fmt(calc(c, d)[k], c)}${c.label ? ' · ' + c.label : ''}` }; };
 const save = (c) => { C.DB.set('p:cfg', c); setTimeout(() => C.widget?.(), 0); };
 const hasLoc = (c) => typeof c.lat === 'number' && typeof c.lon === 'number';
 function calc(c, date = new Date()) {
@@ -21,7 +38,7 @@ export function nextPrayer() {
   if (n === 'none') { const tm = new Date(now); tm.setDate(tm.getDate() + 1); t = calc(c, tm); n = 'fajr'; }
   return { name: n === 'sunrise' ? 'sunrise' : n, label: NAMES[n], at: t[n] };
 }
-export const countdown = (at) => { let s = Math.max(0, Math.floor((at - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${C.nf(h)} س ${C.nf(m)} د`; };
+export const countdown = (at) => { let s = Math.max(0, Math.floor((at - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${C.nf(h)} س ${C.nf(m)} د` : s < 60 ? 'أقل من دقيقة' : `${C.nf(m)} دقيقة`; };
 let tick, off = 0;
 const bell = (on) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>${on ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
 const dayDate = () => { const d = new Date(); d.setDate(d.getDate() + off); return d; };
@@ -49,15 +66,16 @@ export function prayer() {
    <div class="set"><span>طريقة الحساب</span><select id="meth" style="max-width:210px">${METHODS.map(([k, l]) => `<option value="${k}" ${c.method === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
    <div class="set"><span>حساب العصر</span><div class="seg">${[['Shafi', 'الجمهور'], ['Hanafi', 'الحنفي']].map(([v, l]) => `<button data-mad="${v}" aria-pressed="${c.madhab === v}">${l}</button>`).join('')}</div></div>
    <div class="set"><span>صيغة الوقت</span><div class="seg">${[[false, '١٢ ساعة'], [true, '٢٤ ساعة']].map(([v, l]) => `<button data-h24="${v}" aria-pressed="${c.h24 === v}">${l}</button>`).join('')}</div></div>
+   <p class="sub" style="margin:10px 0 0">الإقامة بعد الأذان (بالدقائق، ٠ = إيقاف)</p><div class="set"><span>مدة ما بين الأذان والإقامة</span><div class="row" style="gap:8px"><button class="icon-btn" data-iq="-1" aria-label="تقليل">−</button><b style="min-width:32px;text-align:center">${nf(iqamaMin())}</b><button class="icon-btn" data-iq="1" aria-label="زيادة">+</button></div></div><p class="sub" style="font-size:.78rem;margin:4px 0 0">تختلف الإقامة من مسجد لآخر، فاضبطها على مسجدك. تظهر في الرئيسية بعد الأذان.</p>
    <p class="sub" style="margin:10px 0 0">تعديل بالدقائق</p>${['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => `<div class="set"><span>${NAMES[k]}</span><div class="row" style="gap:8px"><button class="icon-btn" data-adj="${k}" data-d="-1" aria-label="تقليل">−</button><b style="min-width:32px;text-align:center">${nf(c.adj?.[k] || 0)}</b><button class="icon-btn" data-adj="${k}" data-d="1" aria-label="زيادة">+</button></div></div>`).join('')}</div>`;
 }
 export function bindPrayer() {
-  const c = cfg(), setLoc = (lat, lon, label) => { save({ ...cfg(), lat, lon, label }); C.route(); };
+  const c = cfg(), setLoc = (lat, lon, label, gps) => { save({ ...cfg(), lat, lon, label, gps: !!gps }); C.route(); };
   const err = document.getElementById('gerr');
   document.getElementById('gps').onclick = () => {
     if (!navigator.geolocation) { err.textContent = 'متصفحك لا يدعم تحديد الموقع. اختر مدينة.'; return; }
     err.textContent = 'جارٍ تحديد الموقع…';
-    navigator.geolocation.getCurrentPosition((p) => setLoc(+p.coords.latitude.toFixed(4), +p.coords.longitude.toFixed(4), 'موقعي الحالي'), (e) => { err.textContent = e.code === 1 ? 'تم رفض إذن الموقع. فعّله من إعدادات المتصفح أو اختر مدينة.' : e.code === 3 ? 'انتهت مهلة تحديد الموقع. حاول مجددًا أو اختر مدينة.' : 'تعذّر تحديد الموقع. اختر مدينة.'; }, { timeout: 15000, maximumAge: 600000 });
+    navigator.geolocation.getCurrentPosition(async (p) => { const la = +p.coords.latitude.toFixed(4), lo = +p.coords.longitude.toFixed(4); setLoc(la, lo, (await govName(la, lo)) || 'موقعي الحالي', true); }, (e) => { err.textContent = e.code === 1 ? 'تم رفض إذن الموقع. فعّله من إعدادات المتصفح أو اختر مدينة.' : e.code === 3 ? 'انتهت مهلة تحديد الموقع. حاول مجددًا أو اختر مدينة.' : 'تعذّر تحديد الموقع. اختر مدينة.'; }, { timeout: 15000, maximumAge: 600000 });
   };
   document.getElementById('city').onchange = (e) => { const x = CITIES[e.target.value]; if (x) setLoc(x[1], x[2], x[0]); };
   document.getElementById('mset').onclick = () => { const la = parseFloat(document.getElementById('mla').value.replace(',', '.')), lo = parseFloat(document.getElementById('mlo').value.replace(',', '.')); if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) { err.textContent = 'إحداثيات غير صالحة.'; return; } setLoc(la, lo, 'موقع مخصّص'); };
@@ -69,6 +87,7 @@ export function bindPrayer() {
   document.getElementById('meth').onchange = (e) => { save({ ...cfg(), method: e.target.value }); C.route(); };
   document.querySelectorAll('[data-mad]').forEach((b) => b.onclick = () => { save({ ...cfg(), madhab: b.dataset.mad }); C.route(); });
   document.querySelectorAll('[data-h24]').forEach((b) => b.onclick = () => { save({ ...cfg(), h24: b.dataset.h24 === 'true' }); C.route(); });
+  document.querySelectorAll('[data-iq]').forEach((b) => b.onclick = () => { const x = cfg(); x.iqama = Math.max(0, Math.min(60, iqamaMin() + +b.dataset.iq)); save(x); C.route(); });
   document.querySelectorAll('[data-adj]').forEach((b) => b.onclick = () => { const x = cfg(); x.adj = { ...x.adj, [b.dataset.adj]: Math.max(-30, Math.min(30, (x.adj?.[b.dataset.adj] || 0) + +b.dataset.d)) }; save(x); C.route(); });
 }
 /* ---- Qibla ---- */
@@ -77,7 +96,7 @@ function stopCompass() { if (handler) { removeEventListener('deviceorientationab
 export function qibla() {
   const c = cfg(), { nf, esc } = C;
   if (!hasLoc(c)) return `<div class="top"><div><h1>القبلة</h1></div></div>${tabs('qibla')}<div class="card empty"><p>نحتاج موقعك لحساب اتجاه القبلة.</p><a class="btn" href="#/prayer" style="margin-top:12px">تحديد الموقع</a></div>`;
-  const q = Qibla(new Coordinates(c.lat, c.lon)), km = dist(c.lat, c.lon, 21.4225, 39.8262), src = c.label === 'موقعي الحالي' ? 'من GPS' : c.label === 'موقع مخصّص' ? 'إحداثيات يدوية' : 'مدينة محددة';
+  const q = Qibla(new Coordinates(c.lat, c.lon)), km = dist(c.lat, c.lon, 21.4225, 39.8262), src = c.gps || c.label === 'موقعي الحالي' ? 'من GPS' : c.label === 'موقع مخصّص' ? 'إحداثيات يدوية' : 'مدينة محددة';
   const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'], dn = dirs[Math.round(q / 45) % 8];
   return `<div class="top"><div><h1>القبلة</h1><p class="sub">${esc(c.label || 'موقع مخصّص')}</p></div></div>${tabs('qibla')}
   <div class="card" style="text-align:center"><p id="st" class="sub">${nf(Math.round(q))}° ${dn} من الشمال الحقيقي</p>
@@ -194,12 +213,12 @@ export function schedule() {
   const c = cfg(), a = alerts();
   if (Native.on) { C.widget?.(); // real system alarms for the next 14 days, work with the app closed
     const items = []; if (hasLoc(c) && a.on) for (let dOff = 0; dOff < 14; dOff++) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
-      FIVE.forEach((k, i) => { if (a.m[k] === 'off' || t[k] <= new Date()) return; items.push({ id: 1000 + dOff * 10 + i, title: `حان وقت صلاة ${NAMES[k]}`, body: `${fmt(t[k], c)} · ${c.label || ''}`.replace(/ · $/, ''), at: t[k], link: '/prayer', sound: soundId() }); }); }
+      FIVE.forEach((k, i) => { if (a.m[k] === 'off' || t[k] <= new Date()) return; items.push({ id: 1000 + dOff * 10 + i, ...notifText(k, i, d), at: t[k], link: '/prayer', sound: soundId() }); }); }
     Native.replace('prayer', items); return;
   }
   if (!hasLoc(c) || !a.on) return;
   for (const dOff of [0, 1]) { const d = new Date(); d.setDate(d.getDate() + dOff); const t = calc(c, d);
     FIVE.forEach((k) => { if (a.m[k] === 'off') return; const ms = t[k] - Date.now(); if (ms < 0 || ms > 2147000000) return;
-      ptimers.push(setTimeout(async () => { const label = `حان وقت صلاة ${NAMES[k]}`;
-        if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: fmt(t[k], c), icon: 'icons/icon-192.png', tag: 'pr-' + k, lang: 'ar', dir: 'rtl', data: { link: '/prayer' } }; reg ? reg.showNotification(label, o) : new Notification(label, o); } else C.toast(label); if (document.visibilityState === 'visible') playSound(soundId()); schedule(); }, ms)); }); }
+      ptimers.push(setTimeout(async () => { const nt = notifText(k, FIVE.indexOf(k), new Date()), label = nt.title;
+        if ('Notification' in window && Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.getRegistration(); const o = { body: nt.body, icon: 'icons/icon-192.png', tag: 'pr-' + k, lang: 'ar', dir: 'rtl', data: { link: '/prayer' } }; reg ? reg.showNotification(label, o) : new Notification(label, o); } else C.toast(label); if (document.visibilityState === 'visible') playSound(soundId()); schedule(); }, ms)); }); }
 }

@@ -33,7 +33,7 @@ export async function replace(group, items) {
     const [lo, hi] = RANGE[group], pend = (await LN.getPending()).notifications.filter((n) => n.id >= lo && n.id <= hi);
     if (pend.length) await LN.cancel({ notifications: pend.map((n) => ({ id: n.id })) });
     if (!items.length || window.Notification?.permission !== 'granted') return;
-    await LN.schedule({ notifications: items.map((i) => ({ id: i.id, title: i.title, body: i.body, channelId: chFor(group, i), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: i.link }, schedule: { at: i.at, allowWhileIdle: true } })) });
+    await LN.schedule({ notifications: items.map((i) => ({ id: i.id, title: i.title, body: i.body, largeBody: i.large, summaryText: i.summary, largeIcon: 'ic_large', channelId: chFor(group, i), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: i.link }, schedule: { at: i.at, allowWhileIdle: true } })) });
   } catch (e) { console.warn('native schedule', e); }
 }
 export async function pendingCount() { try { return (await LN.getPending()).notifications.length; } catch { return 0; } }
@@ -51,10 +51,10 @@ export async function pending() { try { return (await LN.getPending()).notificat
 export async function requestPerm() { try { const r = await LN.requestPermissions(); return r.display === 'granted'; } catch { return false; } }
 export async function enabled() { try { return (await LN.areEnabled()).value; } catch { return false; } }
 // Schedule one test notification after `sec` seconds on the same channel the real prayer alarms use.
-export async function test(sec, sound, title, body) {
+export async function test(sec, sound, title, body, large, summary) {
   if (!on) return false;
   try {
-    await LN.schedule({ notifications: [{ id: 900 + (sec > 5 ? 1 : 0), title, body, channelId: chFor('prayer', { sound }), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: '/notifications' }, schedule: { at: new Date(Date.now() + sec * 1000), allowWhileIdle: true } }] });
+    await LN.schedule({ notifications: [{ id: 900 + (sec > 5 ? 1 : 0), title, body, largeBody: large, summaryText: summary, largeIcon: 'ic_large', channelId: chFor('prayer', { sound }), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: '/notifications' }, schedule: { at: new Date(Date.now() + sec * 1000), allowWhileIdle: true } }] });
     return true;
   } catch (e) { console.warn('test notif', e); return false; }
 }
