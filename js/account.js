@@ -133,9 +133,10 @@ export async function bind() {
     await au.signInWithPopup(auth, new au.GoogleAuthProvider()); }));
   on('ac-sync', () => sync(true));
   on('ac-resend', async () => { try { await au.sendEmailVerification(user, CONT); msg('أُرسلت الرسالة'); } catch (e) { msg(err(e)); } });
-  const chk = async (quiet) => { if (!auth.currentUser) return; try { await auth.currentUser.reload(); } catch { return; } user = auth.currentUser; if (ok()) { sync(); C.route(); } else if (!quiet) msg('لم يُؤكَّد الإيميل بعد'); };
+  let chkBusy = false;
+  const chk = async (quiet) => { if (!auth.currentUser || chkBusy) return; chkBusy = true; try { await auth.currentUser.reload(); } catch { chkBusy = false; return; } chkBusy = false; user = auth.currentUser; if (ok()) { sync(); location.hash = '#/'; C.route(); } else if (!quiet) msg('لم يُؤكَّد الإيميل بعد'); };
   on('ac-chk', () => chk(false));
-  if ($('ac-chk')) { chk(true); const vis = () => { if (document.visibilityState === 'visible' && $('ac-chk')) chk(true); }; document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis); clearInterval(window.__acPoll); window.__acPoll = setInterval(() => { if ($('ac-chk')) chk(true); else clearInterval(window.__acPoll); }, 4000); }
+  if ($('ac-chk')) { chk(true); const vis = () => { if (document.visibilityState === 'visible' && $('ac-chk')) chk(true); }; document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis); window.addEventListener('pageshow', vis); clearInterval(window.__acPoll); window.__acPoll = setInterval(() => { if ($('ac-chk')) chk(true); else clearInterval(window.__acPoll); }, 1500); }
   on('ac-out', async () => { await au.signOut(auth); localStorage.removeItem('azsync:on'); C.route(); });
   on('ac-del', async () => {
     if (!(await C.confirmBox('حذف الحساب؟', 'سيُحذف حسابك وبياناتك المخزّنة على السحابة نهائيًا. بياناتك على هذا الجهاز تبقى.', 'حذف'))) return;
