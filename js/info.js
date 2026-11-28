@@ -11,6 +11,8 @@ let kind = 'problem';
 const device = () => { const u = navigator.userAgent; const os = /android/i.test(u) ? 'Android' : /iphone|ipad|ipod/i.test(u) ? 'iOS' : /windows|macintosh|linux/i.test(u) ? 'Desktop' : 'Other'; return os + (window.Capacitor ? ' (app)' : ' (web)'); };
 const LAST = 'fbk:last';
 
+const SUPPORT = 'sakina.app.support@gmail.com'; // support address shown in the app
+const W3K = ''; // Web3Forms access key (public by design); empty = no email relay
 const FB_WA = ''; // optional WhatsApp fallback number (digits with country code); empty = no fallback button
 export function feedback(k) {
   kind = k === 'idea' ? 'idea' : 'problem';
@@ -23,7 +25,8 @@ export function feedback(k) {
   <input id="fbname" class="ninp" maxlength="60" placeholder="الاسم (اختياري)" aria-label="الاسم (اختياري)" autocomplete="off">
   <p class="sub" style="margin:10px 4px">يُرفق رقم الإصدار ونوع الجهاز فقط.</p>
   <p class="fbres" id="fbr" role="status" aria-live="polite" hidden></p>
-  <button class="btn" id="fbs" style="width:100%;min-height:52px">${C.icon('share')} إرسال</button>`;
+  <button class="btn" id="fbs" style="width:100%;min-height:52px">${C.icon('share')} إرسال</button>
+  <p class="sub" style="text-align:center;margin:14px 4px">أو راسلنا: <a href="mailto:${SUPPORT}" dir="ltr">${SUPPORT}</a></p>`;
 }
 export function bindFeedback() {
   const ta = document.getElementById('fbm'), r = document.getElementById('fbr'), b = document.getElementById('fbs');
@@ -45,6 +48,7 @@ export function bindFeedback() {
       const app = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-app.js`), fs = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-firestore.js`);
       const ap = app.getApps().length ? app.getApp() : app.initializeApp(FIREBASE), db = fs.getFirestore(ap);
       await Promise.race([fs.addDoc(fs.collection(db, 'feedback'), { kind, msg, name, ver: String(BUILD).slice(0, 20), dev: device().slice(0, 40), ts: fs.serverTimestamp() }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]);
+      if (W3K) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3K, subject: 'سكينة: ' + (kind === 'idea' ? 'اقتراح' : 'مشكلة'), from_name: 'سكينة', name: name || 'بدون اسم', message: msg + '\n\nالإصدار: ' + String(BUILD).slice(0, 20) + ' · الجهاز: ' + device().slice(0, 40), botcheck: '' }) }).catch(() => {});
       localStorage.setItem(LAST, String(Date.now())); ta.value = ''; document.getElementById('fbn').textContent = '0';
       say('وصلتنا رسالتك. جزاك الله خيرًا.', true);
     } catch (e) {
@@ -65,7 +69,7 @@ export function privacy() {
   <section class="card"><h3>ما يبقى على جهازك</h3><p>العدّادات والمفضلة والملاحظات والعلامات وتقدّم القراءة والورد والختمة والحفظ وسجل الصلاة والإعدادات تُحفظ على جهازك فقط. التطبيق يعمل كاملًا بلا حساب.</p></section>
   <section class="card"><h3>الموقع</h3><p>إن سمحت به أو اخترت مدينة، يُستخدم لحساب مواقيت الصلاة واتجاه القبلة داخل جهازك. لا نرسله إلى أي خادم، ولا يُزامَن مع حسابك.</p></section>
   <section class="card"><h3>الحساب (اختياري)</h3><p>إن أنشأت حسابًا نخزّن بريدك وبيانات المزامنة (المفضلة والعلامات والملاحظات والعدّادات والورد والختمة والحفظ والإعدادات) في Google Firebase مربوطة بحسابك. سجل الصلاة والموقع لا يُرسلان أبدًا. يمكنك حذف الحساب وبياناته السحابية من صفحة الحساب.</p></section>
-  <section class="card"><h3>الشكاوى والاقتراحات</h3><p>حين ترسل رسالة من داخل التطبيق، تُحفظ في Firebase مع رقم الإصدار ونوع الجهاز واسمك إن كتبته. لا نربطها بحسابك.</p></section>
+  <section class="card"><h3>الشكاوى والاقتراحات</h3><p>حين ترسل رسالة من داخل التطبيق، تُحفظ في Firebase مع رقم الإصدار ونوع الجهاز واسمك إن كتبته${W3K ? '، وتُرسل نسخة منها بالبريد عبر خدمة Web3Forms إلى بريد الدعم' : ''}. لا نربطها بحسابك.</p><p style="margin-top:8px">للتواصل: <a href="mailto:${SUPPORT}" dir="ltr">${SUPPORT}</a></p></section>
   <section class="card"><h3>الاتصال بالإنترنت</h3><p>تلاوة الآيات تُجلب من خادم everyayah.com عند تشغيلها، فيرى ذلك الخادم عنوان الاتصال كأي موقع. باقي التطبيق، بما فيه المصحف والأذكار والمواقيت، يعمل دون إنترنت.</p></section>
   <section class="card"><h3>ما لا نفعله</h3><p>لا إعلانات، ولا أدوات تحليلات أو تتبّع، ولا بيع بيانات.</p></section>
   <p class="sub" style="text-align:center"><a href="#/terms">شروط الاستخدام</a> · <a href="#/about">عن سكينة</a></p>`;
