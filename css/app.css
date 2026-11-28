@@ -338,3 +338,6 @@ a.dev:active{transform:scale(.97)}
 [data-theme=dark] .qi.q0{background:#1c3a2f}[data-theme=dark] .qi.q1{background:#3a3220}[data-theme=dark] .qi.q2{background:#222d44}[data-theme=dark] .qi.q3{background:#3d242a}[data-theme=dark] .qi svg{color:#eae7dc!important}
 @media(prefers-reduced-motion:reduce){.hero.pray::before,.hero.pray .ptimes>div.on{animation:none}}
 @media(max-width:899px){.nav a[aria-current=page] span{color:var(--primary);font-weight:700}[data-theme=dark] .nav .home-btn svg{border-color:var(--surface)}}
+.card.now.lit{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 45%,transparent);animation:glow2 2.6s ease-in-out infinite}
+@keyframes glow2{50%{box-shadow:0 0 0 1px var(--gold),0 0 28px color-mix(in srgb,var(--gold) 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){.card.now.lit{animation:none}}
