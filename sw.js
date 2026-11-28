@@ -1,5 +1,5 @@
-const V = 'azkari-v2';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/icons.js', 'js/quran.js', 'js/prayer.js', 'js/calendar.js', 'js/extras.js', 'js/vendor/adhan.js', 'data/quran.json', 'data/juz.json', 'data/adhkar.json', 'manifest.webmanifest',
+const V = 'azkari-v3';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/icons.js', 'js/quran.js', 'js/prayer.js', 'js/calendar.js', 'js/extras.js', 'js/vendor/adhan.js', 'data/quran.json', 'data/juz.json', 'data/pages.json', 'data/adhkar.json', 'manifest.webmanifest',
   'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', 'fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL))));

@@ -1,10 +1,10 @@
 // Quran: text from quran-json (Uthmani, quranenc.com), audio streamed from everyayah.com (Alafasy).
-let C, Q = null, TR = null, NORM = null, juz = null;
+let C, Q = null, TR = null, NORM = null, juz = null, PG = null;
 const pad = (n) => String(n).padStart(3, '0');
 const audioUrl = (s, v) => `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(v)}.mp3`;
 const nz = (s) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ۥ|ۦ/g, '');
 export async function load() {
-  if (!Q) { Q = await (await fetch('data/quran.json')).json(); juz = await (await fetch('data/juz.json')).json(); }
+  if (!Q) { Q = await (await fetch('data/quran.json')).json(); juz = await (await fetch('data/juz.json')).json(); PG = await (await fetch('data/pages.json')).json(); }
 }
 async function loadTr() { if (!TR) TR = await (await fetch('data/quran_en.json')).json(); }
 export const total = () => 6236;
@@ -30,19 +30,20 @@ export function home(tab = 'surahs', q = '') {
   const tabs = [['surahs', 'السور'], ['juz', 'الأجزاء'], ['bookmarks', 'العلامات']];
   return `<div class="top"><div><h1>القرآن الكريم</h1><p class="sub">١١٤ سورة · ٦٬٢٣٦ آية</p></div></div>
   <div class="grid" style="margin-bottom:14px"><a class="card tile q-read" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}">${icon('quran')}<b>اقرأ</b><span class="meta">${last ? 'أكمل من حيث توقفت' : 'ابدأ من الفاتحة'}</span></a><a class="card tile q-listen" href="#/quran/listen">${icon('beads')}<b>استمع</b><span class="meta">تلاوة آية بآية</span></a></div>
-  ${last ? `<a class="hero" style="display:block;margin-bottom:14px" href="#/quran/s/${last.s}/${last.v}"><p class="sub">أكمل القراءة</p><h1>سورة ${esc(Q[last.s - 1].a)}</h1><p class="sub">الآية ${nf(last.v)}</p></a>` : ''}
+  ${last ? (() => { const pn = pageOf(last.s, last.v), jj = juzOf(last.s, last.v); return `<a class="hero" style="display:block;margin-bottom:14px" href="#/quran/s/${last.s}/${last.v}"><div class="row" style="justify-content:space-between;align-items:center"><div><p class="sub">أنت الآن في</p><h1>سورة ${esc(Q[last.s - 1].a)}</h1><p class="sub">الجزء ${nf(jj)} · الآية ${nf(last.v)}</p></div><div class="chip-lite" style="text-align:center;padding:10px 14px"><b style="font-size:1.4rem">${nf(pn)}</b><br><small>صفحة</small></div></div><div class="bar" style="margin-top:12px"><i style="width:${pn / 604 * 100}%"></i></div></a>`; })() : ''}
   <div class="card"><div class="row"><div style="flex:1"><b>تقدّم الختمة</b><p class="sub">${nf(rc)} آية من ${nf(6236)} (تُحسب الآية بعد بقائها ظاهرة على الشاشة لثوانٍ)</p><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></div><b class="stat" style="font-size:1.3rem">${nf(Math.round(pc * 10) / 10)}٪</b></div>${rc ? '<button class="btn ghost sm" id="khreset" style="margin-top:12px">بدء ختمة جديدة</button>' : ''}</div>
-  <input type="search" id="qs" placeholder="ابحث باسم السورة أو بنص الآية" aria-label="بحث في القرآن" style="margin-top:14px" value="${esc(q)}"><div id="qres"></div>
+  <div id="qres"></div>
   <div class="chips" style="margin:14px 0" id="qtabs">${tabs.map(([k, l]) => `<a class="chip" href="#/quran${k === 'surahs' ? '' : '/' + k}" aria-pressed="${tab === k}">${l}</a>`).join('')}</div>
-  <div id="qlist">${tab === 'juz' ? juzList() : tab === 'bookmarks' ? bmList() : surahList()}</div>`;
+  <div id="qlist">${tab === 'juz' ? juzList() : tab === 'bookmarks' ? bmList() : surahList()}</div>
+  <div class="qsbar"><input type="search" id="qs" placeholder="سورة، كلمات من آية، جزء، أو رقم صفحة" aria-label="بحث في القرآن" value="${esc(q)}"></div>`;
 }
 function surahList() {
   const { nf, esc } = C;
-  return `<div class="list">${Q.map((s) => `<a class="item" href="#/quran/s/${s.n}"><span class="chip" style="min-width:44px;text-align:center">${nf(s.n)}</span><span class="grow"><b style="font-family:Amiri,serif;font-size:1.25rem">${esc(s.a)}</b><br><small>${esc(s.t)} · ${s.y === 'meccan' ? 'مكية' : 'مدنية'} · ${nf(s.v.length)} آية</small></span></a>`).join('')}</div>`;
+  return `<div class="list">${Q.map((s) => `<a class="item" href="#/quran/s/${s.n}"><span class="chip" style="min-width:44px;text-align:center">${nf(s.n)}</span><span class="grow"><b style="font-family:Amiri,serif;font-size:1.25rem">${esc(s.a)}</b><br><small>${esc(s.t)} · ${s.y === 'meccan' ? 'مكية' : 'مدنية'} · ${nf(s.v.length)} آية</small></span><small class="sub">ص ${nf(pageOf(s.n, 1))}</small></a>`).join('')}</div>`;
 }
 function juzList() {
   const { nf } = C;
-  return `<div class="list">${juz.map((j) => `<a class="item" href="#/quran/s/${j.m[0].s}/${+j.m[0].r.split('-')[0]}"><span class="chip" style="min-width:44px;text-align:center">${nf(j.j)}</span><span class="grow"><b>الجزء ${nf(j.j)}</b><br><small>يبدأ من سورة ${Q[j.m[0].s - 1].a}، الآية ${nf(j.m[0].r.split('-')[0])}</small></span></a>`).join('')}</div>`;
+  return `<div class="list">${juz.map((j) => `<a class="item" href="#/quran/s/${j.m[0].s}/${+j.m[0].r.split('-')[0]}"><span class="chip" style="min-width:44px;text-align:center">${nf(j.j)}</span><span class="grow"><b>الجزء ${nf(j.j)}</b><br><small>يبدأ من سورة ${Q[j.m[0].s - 1].a}، الآية ${nf(j.m[0].r.split('-')[0])}</small></span><small class="sub">ص ${nf(pageOf(j.m[0].s, +j.m[0].r.split('-')[0]))}</small></a>`).join('')}</div>`;
 }
 function bmList() {
   const { nf, esc } = C, l = bms();
@@ -52,6 +53,12 @@ function bmList() {
 export function bindHome() {
   const q = document.getElementById('qs'); const res = document.getElementById('qres'), list = document.getElementById('qlist');
   q.oninput = () => {
+    const raw = q.value.trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    if (/^\d{1,3}$/.test(raw)) { const n = +raw, { nf } = C; const hs = [];
+      if (n >= 1 && n <= 604) hs.push(`<a class="item" href="#/quran/p/${n}"><span class="grow"><b>صفحة ${nf(n)}</b></span></a>`);
+      if (n >= 1 && n <= 114) hs.push(`<a class="item" href="#/quran/s/${n}"><span class="grow"><b>سورة ${C.esc(Q[n - 1].a)}</b></span></a>`);
+      if (n >= 1 && n <= 30) hs.push(`<a class="item" href="#/quran/s/${juz[n - 1].m[0].s}/${+juz[n - 1].m[0].r.split('-')[0]}"><span class="grow"><b>الجزء ${nf(n)}</b></span></a>`);
+      list.hidden = true; res.innerHTML = `<div class="list" style="margin-top:12px">${hs.join('') || '<div class="empty">لا نتائج</div>'}</div>`; return; }
     const v = nz(q.value.trim()); if (v.length < 2) { res.innerHTML = ''; list.hidden = false; return; }
     list.hidden = true; NORM ||= Q.map((s) => s.v.map(nz));
     const sh = Q.filter((s) => nz(s.a).includes(v) || s.t.toLowerCase().includes(q.value.trim().toLowerCase()));
@@ -64,7 +71,7 @@ export function bindHome() {
 
 /* ---- surah reader ---- */
 let audio, cur = null, obs, timers = {};
-export function leave() { obs?.disconnect(); obs = null; Object.values(timers).forEach(clearTimeout); timers = {}; if (audio) { audio.pause(); audio = null; } cur = null; }
+export function leave() { document.body.classList.remove('mushaf'); obs?.disconnect(); obs = null; Object.values(timers).forEach(clearTimeout); timers = {}; if (audio) { audio.pause(); audio = null; } cur = null; }
 export function surah(n, startV) {
   const s = Q[n - 1]; if (!s) return `<div class="card empty">السورة غير موجودة.</div>`;
   const { nf, esc, icon } = C, tr = C.DB.get('q:tr', false);
@@ -121,5 +128,82 @@ function play(s, v) {
   document.getElementById('stop').onclick = () => { audio.pause(); bar.hidden = true; document.querySelectorAll('.ayah').forEach((a) => a.style.background = ''); };
   audio.onerror = () => toast('تعذّر تحميل التلاوة. تحقق من الاتصال.');
   audio.onended = () => { if (cur.rep) play(s, v); else if (v < Q[s - 1].v.length) play(s, v + 1); else bar.hidden = true; };
+}
+
+
+/* ---- mushaf page view (604 pages, boundaries from api.quran.com) ---- */
+const cmp = (a, b) => a[0] - b[0] || a[1] - b[1];
+export const pageOf = (s, v) => { let lo = 0, hi = 603; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cmp(PG[m], [s, v]) <= 0) lo = m; else hi = m - 1; } return lo + 1; };
+const pageVerses = (p) => { const out = [], st = PG[p - 1], en = PG[p] || [115, 1]; let [s, v] = st; while (cmp([s, v], en) < 0) { out.push([s, v]); if (v < Q[s - 1].v.length) v++; else { s++; v = 1; } } return out; };
+const juzOf = (s, v) => { for (const j of juz) for (const m of j.m) { const [a, b] = m.r.split('-').map(Number); if (m.s === s && v >= a && v <= b) return j.j; } return 0; };
+let sel = null, mp = 1;
+export function mushafRoute(c, d) { // /quran/s/N[/V] or /quran/p/N
+  return { page: c === 'p' ? Math.min(604, Math.max(1, +d || 1)) : pageOf(+d || 1, +arguments[2] || 1) };
+}
+export function page(p) {
+  const { nf, esc, icon } = C; mp = p; sel = null; const vs = pageVerses(p), first = vs[0], hide = C.DB.get('q:hide', false);
+  let body = '', curS = 0;
+  for (const [s, v] of vs) {
+    if (v === 1) { body += `<div class="msurah"><span>سورة ${esc(Q[s - 1].a)}</span></div>${s !== 1 && s !== 9 ? `<p class="mbas">${esc(Q[0].v[0])}</p>` : ''}`; }
+    curS = s;
+    body += `<span class="mv" data-k="${s}:${v}" tabindex="0" role="button">${esc(vtext(s, v))} <span class="vm" aria-label="آية ${v}">${nf(v)}</span>${isBm(s, v) ? '<span class="mstar">★</span>' : ''}</span> `;
+  }
+  const pg = `<section class="mpage${hide ? ' hide' : ''}" id="mpage" data-p="${p}">
+   <div class="mhead"><span class="pill">الجزء ${nf(juzOf(first[0], first[1]))}</span><span class="pill">سورة ${esc(Q[first[0] - 1].a)}</span></div>
+   <div class="mtext" dir="rtl">${body}</div>
+   <div class="mfoot"><a class="mnav" aria-label="الصفحة التالية" href="#/quran/p/${Math.min(604, p + 1)}">‹</a><span class="pill" id="pnum">${nf(p)}</span><a class="mnav" aria-label="الصفحة السابقة" href="#/quran/p/${Math.max(1, p - 1)}">›</a></div></section>
+   <div class="mbar" id="mbar" role="toolbar" aria-label="أدوات المصحف">
+     <a class="mb" href="#/quran/l/${first[0]}" aria-label="عرض القائمة">${icon('book')}</a>
+     <button class="mb" id="mset" aria-label="الإعدادات">${icon('gear')}</button>
+     <button class="mb" id="mbm" aria-label="علامة">${icon('fav')}</button>
+     <button class="mb" id="mrep" aria-pressed="false" aria-label="تكرار الآية">↻</button>
+     <button class="mb mplay" id="mplay" aria-label="تشغيل">▶</button>
+     <button class="mb" id="mhide" aria-pressed="${hide}" aria-label="إخفاء النص للحفظ">◐</button>
+     <a class="mb" href="#/quran" aria-label="فهرس السور">${icon('quran')}</a>
+     <a class="mb home" href="#/" aria-label="الرئيسية">${icon('home')}</a></div>`;
+  return pg;
+}
+export function bindPage(p) {
+  document.body.classList.add('mushaf');
+  const root = document.getElementById('mpage'), { toast, DB, nf, esc } = C, vs = pageVerses(p);
+  const el = (k) => root.querySelector(`[data-k="${k}"]`);
+  const choose = (k) => { sel = k; root.querySelectorAll('.mv').forEach((e) => e.classList.toggle('sel', e.dataset.k === k)); };
+  const cur0 = () => sel || vs.map(([s, v]) => `${s}:${v}`)[0];
+  root.querySelector('.mtext').onclick = (e) => { const m = e.target.closest('.mv'); if (!m) return; if (sel === m.dataset.k) dlg(m.dataset.k); else choose(m.dataset.k); };
+  root.querySelector('.mtext').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } };
+  function dlg(k) { const [s, v] = k.split(':').map(Number), d = document.getElementById('dlg'), bm = isBm(s, v);
+    d.innerHTML = `<h2 style="margin:0 0 6px">${esc(Q[s - 1].a)} · ${nf(v)}</h2><p class="sub" id="trl" dir="ltr" style="text-align:left" hidden></p><div class="list"><button class="btn ghost" data-a="tr">الترجمة الإنجليزية</button><button class="btn ghost" data-a="copy">نسخ</button><button class="btn ghost" data-a="share">مشاركة</button><button class="btn ghost" data-a="last">اعتبرها آخر موضع قراءة</button><button class="btn ghost" data-a="x">إغلاق</button></div>`;
+    d.onclick = async (ev) => { const a = ev.target.dataset.a; if (!a) return; const text = `${vtext(s, v)}\n\n[${Q[s - 1].a}: ${v}]\nمن تطبيق أذكاري`;
+      if (a === 'tr') { try { await loadTr(); const t = document.getElementById('trl'); t.textContent = TR[s - 1][v - 1]; t.hidden = false; } catch { toast('الترجمة تحتاج اتصالًا في أول مرة'); } return; }
+      d.close();
+      if (a === 'copy') { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } }
+      else if (a === 'share') { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { try { await navigator.clipboard.writeText(text); toast('تم النسخ'); } catch {} } }
+      else if (a === 'last') { DB.set('q:last', { s, v }); toast('تم الحفظ'); } };
+    d.showModal(); }
+  document.getElementById('mbm').onclick = () => { const [s, v] = cur0().split(':').map(Number); DB.set('q:bm', isBm(s, v) ? bms().filter((b) => !(b.s === s && b.v === v)) : [...bms(), { s, v }]); toast(isBm(s, v) ? 'أُزيلت العلامة' : 'تمت إضافة العلامة'); C.route(); };
+  document.getElementById('mhide').onclick = (e) => { const h = !DB.get('q:hide', false); DB.set('q:hide', h); root.classList.toggle('hide', h); e.currentTarget.setAttribute('aria-pressed', h); toast(h ? 'النص مخفي. اضغط على الآية لإظهارها' : 'النص ظاهر'); };
+  root.addEventListener('click', (e) => { const m = e.target.closest('.mv'); if (m && root.classList.contains('hide')) m.classList.toggle('peek'); });
+  document.getElementById('mset').onclick = () => { const d = document.getElementById('dlg'), f = DB.get('fs', 1.6);
+    d.innerHTML = `<h2 style="margin:0 0 10px">إعدادات المصحف</h2><div class="row" style="gap:8px;justify-content:center"><button class="btn ghost" data-a="m">أصغر</button><b>${nf(Math.round(f * 100 / 1.6))}٪</b><button class="btn ghost" data-a="p">أكبر</button></div><div class="list" style="margin-top:12px"><button class="btn ghost" data-a="th">تبديل الوضع الفاتح/الداكن</button><a class="btn ghost" href="#/settings" data-a="x">كل الإعدادات</a><button class="btn ghost" data-a="x">إغلاق</button></div>`;
+    d.onclick = (ev) => { const a = ev.target.dataset.a; if (!a) return; if (a === 'm' || a === 'p') { const n = Math.min(2.4, Math.max(1.1, +(f + (a === 'p' ? .15 : -.15)).toFixed(2))); DB.set('fs', n); C.applyPrefs(); d.close(); document.getElementById('mset').click(); } else if (a === 'th') { document.querySelector('#bar [data-theme-toggle], #bar .icon-btn')?.click(); d.close(); } else d.close(); };
+    d.showModal(); };
+  // swipe between pages (RTL: swipe right = next)
+  let x0 = null; root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 80) location.hash = '#/quran/p/' + Math.min(604, Math.max(1, p + (dx > 0 ? 1 : -1))); });
+  // audio, page by page
+  const hl = (k) => { root.querySelectorAll('.mv').forEach((e) => e.classList.toggle('playing', e.dataset.k === k)); };
+  let rep = false; const playBtn = document.getElementById('mplay');
+  const run = (k) => { const [s, v] = k.split(':').map(Number); cur = { s, v }; hl(k); choose(k);
+    if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
+    audio.src = audioUrl(s, v); audio.play().catch(() => toast('التلاوة تحتاج اتصالًا بالإنترنت'));
+    audio.onplay = () => playBtn.textContent = '❚❚'; audio.onpause = () => playBtn.textContent = '▶';
+    audio.onerror = () => toast('تعذّر تحميل التلاوة. تحقق من الاتصال.');
+    audio.onended = () => { if (rep) return run(k); const i = vs.findIndex(([a, b]) => a === s && b === v); if (i < vs.length - 1) run(vs[i + 1].join(':')); else { playBtn.textContent = '▶'; hl(''); if (p < 604) { location.hash = '#/quran/p/' + (p + 1) + '/play'; } } }; };
+  playBtn.onclick = () => { if (audio && !audio.paused) audio.pause(); else if (audio && audio.src && cur && el(cur.s + ':' + cur.v)) audio.play(); else run(cur0()); };
+  document.getElementById('mrep').onclick = (e) => { rep = !rep; e.currentTarget.setAttribute('aria-pressed', rep); toast(rep ? 'تكرار الآية مفعّل' : 'تكرار الآية متوقف'); };
+  if (location.hash.endsWith('/play')) setTimeout(() => run(cur0()), 200);
+  // read tracking: page open and visible for 8s
+  timers.page = setTimeout(() => { if (document.visibilityState !== 'visible') return; const by = {}; vs.forEach(([s, v]) => (by[s] ||= []).push(v)); for (const s in by) DB.set('qr:' + s, [...new Set([...DB.get('qr:' + s, []), ...by[s]])]); const l = vs[vs.length - 1]; DB.set('q:last', { s: l[0], v: l[1], p }); C.markActive(); }, 8000);
+  if (location.hash.split('/')[4] && /^\d+$/.test(location.hash.split('/')[4]) && location.hash.split('/')[3] !== 'p') {}
 }
 export function init(ctx) { C = ctx; }

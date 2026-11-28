@@ -303,7 +303,9 @@ async function route() {
   else if (a === 'tasbeeh') { html = Tasbeeh(); after = bindTasbeeh; }
   else if (a === 'quran') {
     try { await Quran.load(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل المصحف. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
-    if (b === 's') { html = Quran.surah(+c, +path.split('/')[4] || 0); after = () => Quran.bindSurah(+c, +path.split('/')[4] || 0); }
+    if (b === 's') { const pn = Quran.pageOf(+c || 1, +path.split('/')[4] || 1); html = Quran.page(pn); after = () => Quran.bindPage(pn); }
+    else if (b === 'p') { const pn = Math.min(604, Math.max(1, +c || 1)); html = Quran.page(pn); after = () => Quran.bindPage(pn); }
+    else if (b === 'l') { html = Quran.surah(+c, +path.split('/')[4] || 0); after = () => Quran.bindSurah(+c, +path.split('/')[4] || 0); }
     else if (b === 'listen') html = Quran.listen();
     else { html = Quran.home(b || 'surahs'); after = Quran.bindHome; }
   }
