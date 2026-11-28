@@ -234,8 +234,13 @@ function bindTasbeeh() {
 const Soon = (t, d) => `<div class="top"><div><h1>${t}</h1></div></div><div class="card empty">${icon('clock').replace('<svg', '<svg style="width:40px;height:40px;color:var(--gold)"')}<p style="margin-top:10px"><b>قريبًا</b></p><p class="sub">${d}</p></div>`;
 
 const DEV = { name: 'Eng Mohamed Farid', fb: 'https://www.facebook.com/share/1BJRSXU8S2/?mibextid=wwXIfr', tel: '01023226761', intl: '201023226761' };
+const VERSION = '1.0.0';
 function devCredit() {
-  return `<div class="dev"><span class="dev-t">من تطوير <b dir="ltr">${DEV.name}</b><br><a class="dev-tel" dir="ltr" href="tel:+${DEV.intl}">${DEV.tel}</a> · <a class="dev-tel" href="https://wa.me/${DEV.intl}" target="_blank" rel="noopener noreferrer">واتساب</a></span>${DEV.fb ? `<a class="dev-fb" href="${DEV.fb}" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك">f</a>` : ''}</div>`;
+  return `<footer class="mfoot2"><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 3.3 4-.6.6 4 3.3 2.4-2.3 3.3.6 4-4-.1L12 22l-2.6-3.7-4 .1.6-4L3.7 11.3 7 8.9l.6-4 4 .6z"/></svg><i></i></div>
+  <p class="mf-app"><b>أذكاري</b> · الإصدار <span dir="ltr">${VERSION}</span></p>
+  <p class="mf-sub">مجاني بالكامل، صدقة جارية. لا تنسونا من صالح دعائكم</p>
+  <a class="dev" href="${DEV.fb}" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك"><span class="dev-t">من تطوير <b dir="ltr">${DEV.name}</b></span><span class="dev-av" aria-hidden="true">M</span></a>
+  <p class="mf-contact"><a class="dev-tel" dir="ltr" href="tel:+${DEV.intl}">${DEV.tel}</a> · <a class="dev-tel" href="https://wa.me/${DEV.intl}" target="_blank" rel="noopener noreferrer">واتساب</a></p></footer>`;
 }
 function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;

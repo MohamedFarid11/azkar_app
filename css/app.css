@@ -281,3 +281,11 @@ html{scroll-behavior:smooth}
 .mbar{direction:ltr;gap:2px;padding:8px 8px}
 .mb{width:36px;height:36px;flex:none}.mbar .mplay{width:52px;height:52px}
 body.mushaf main{padding-bottom:110px}
+.mfoot2{text-align:center;margin:28px 0 8px;color:var(--muted)}
+.mfoot2 .orn{display:flex;align-items:center;gap:12px;color:var(--gold);margin-bottom:14px}.mfoot2 .orn i{flex:1;height:1px;background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.mf-app{color:var(--text);font-size:1.05rem}.mf-app b{color:var(--primary)}
+.mf-sub{font-size:.9rem;margin:6px 0 14px}
+a.dev{display:flex;align-items:center;gap:12px;width:fit-content;margin:0 auto;padding:6px 8px 6px 18px;border-radius:999px;border:1.5px solid var(--gold);background:var(--surface);color:var(--text);text-decoration:none;font-size:.95rem}
+a.dev:active{transform:scale(.97)}
+.dev-av{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:var(--primary);color:var(--on-primary);font:700 1.2rem/1 Georgia,serif}
+.mf-contact{margin-top:12px;font-size:.95rem}
