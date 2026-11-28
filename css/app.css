@@ -729,3 +729,15 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .cadj{margin-top:14px}.cadj .wstep{align-items:center}.cadjv{min-width:26px;text-align:center}
 .item .wi{margin-inline-end:0}
 .pcard{display:flex;align-items:center;gap:12px;margin-bottom:12px}.pcard .grow{flex:1}.pcard p{margin:4px 0 6px;color:var(--muted);font-size:.88rem;line-height:1.7}.pst{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;background:#f6ecc9;color:#8a6a0a}.pst.ok{background:#d7eadf;color:#17533a}
+
+/* home: compact next-prayer card, calmer palette */
+.hero.pray,[data-theme=dark] .hero.pray{padding:14px 14px 12px;border-radius:26px;background:radial-gradient(110% 90% at 100% 0,rgba(226,190,120,.16),transparent 60%),linear-gradient(150deg,#2a4b42 0%,#34454a 58%,#4a403f 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.hero.pray .pnrow .pname{font-size:1.9rem}.hero.pray .pnrow .ptime{font-size:1rem}
+.hero.pray .plab{font-size:.85rem}.hero.pray .plab svg{width:17px;height:17px}
+.hero.pray .bar-light{height:5px;margin:8px 0 8px!important}
+.hero.pray .ptimes>div{padding:7px 2px 6px;gap:3px;border-radius:16px}
+.hero.pray .ptimes svg{width:18px;height:18px}
+.hero.pray .pcd{padding:5px 12px;font-size:.82rem}
+.hero.pray .ptimes{margin-top:2px}
+.hero.pray .pnrow .pname{font-size:1.7rem}.hero.pray .ptimes>div{padding:5px 2px 4px;gap:2px}.hero.pray .ptimes svg{width:16px;height:16px}.hero.pray .bar-light{margin:6px 0!important}
+.hero.pray .ptimes+*{margin-top:6px}
