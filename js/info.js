@@ -1,0 +1,88 @@
+// Help pages: feedback (real in-app send), privacy, sources and rights, app tour.
+import { FIREBASE } from './fbconfig.js';
+import { BUILD } from './version.js';
+let C;
+export function init(ctx) { C = ctx; }
+const back = () => `<a class="sub" href="#/more">${C.icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} المزيد</a>`;
+const FV = '10.12.2';
+let kind = 'problem';
+const device = () => { const u = navigator.userAgent; const os = /android/i.test(u) ? 'Android' : /iphone|ipad|ipod/i.test(u) ? 'iOS' : /windows|macintosh|linux/i.test(u) ? 'Desktop' : 'Other'; return os + (window.Capacitor ? ' (app)' : ' (web)'); };
+const LAST = 'fbk:last';
+
+export function feedback(k) {
+  kind = k === 'idea' ? 'idea' : 'problem';
+  const P = kind === 'problem';
+  return `<div class="top"><div>${back()}<h1>الشكاوى والاقتراحات</h1></div></div>
+  <div class="seg fbseg" role="tablist"><button role="tab" data-k="problem" aria-pressed="${P}">مشكلة</button><button role="tab" data-k="idea" aria-pressed="${!P}">اقتراح</button></div>
+  <label class="fbl" for="fbm">رسالتك</label>
+  <textarea id="fbm" class="ninp fbta" maxlength="1500" rows="7" placeholder="${P ? 'اكتب المشكلة بالتفصيل: في أي قسم؟ وماذا حدث؟' : 'اكتب فكرتك: ماذا تحب أن نضيف أو نحسّن؟'}" aria-describedby="fbc"></textarea>
+  <p class="sub fbc" id="fbc"><span id="fbn">0</span> / 1500</p>
+  <input id="fbname" class="ninp" maxlength="60" placeholder="الاسم (اختياري)" aria-label="الاسم (اختياري)" autocomplete="off">
+  <p class="sub" style="margin:10px 4px">يُرفق تلقائيًا رقم الإصدار (${C.esc(BUILD === 'dev' ? 'تجريبي' : BUILD)}) ونوع الجهاز (${device()}) لمساعدتنا. لا نجمع أي بيانات أخرى، ولا نرد على الرسائل إلا إن كتبت اسمك. لا تكتب فيها بيانات سرية.</p>
+  <p class="fbres" id="fbr" role="status" aria-live="polite" hidden></p>
+  <button class="btn" id="fbs" style="width:100%;min-height:52px">${C.icon('share')} إرسال</button>`;
+}
+export function bindFeedback() {
+  const ta = document.getElementById('fbm'), r = document.getElementById('fbr'), b = document.getElementById('fbs');
+  const say = (t, ok) => { r.hidden = false; r.textContent = t; r.className = 'fbres ' + (ok ? 'ok' : 'bad'); };
+  document.querySelectorAll('[data-k]').forEach((x) => x.onclick = () => { kind = x.dataset.k; C.route(); });
+  ta.addEventListener('input', () => { document.getElementById('fbn').textContent = ta.value.length; });
+  b.onclick = async () => {
+    const msg = ta.value.trim(), name = document.getElementById('fbname').value.trim().slice(0, 60);
+    if (msg.length < 5) { say('اكتب رسالة من 5 أحرف على الأقل.', false); return; }
+    if (!navigator.onLine) { say('لا يوجد اتصال بالإنترنت. لم تُرسل رسالتك، حاول عند عودة الاتصال.', false); return; }
+    const last = +localStorage.getItem(LAST) || 0; if (Date.now() - last < 60000) { say('أرسلت رسالة قبل قليل. انتظر دقيقة ثم حاول.', false); return; }
+    b.disabled = true; b.textContent = 'جارٍ الإرسال…';
+    try {
+      const app = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-app.js`), fs = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-firestore.js`);
+      const ap = app.getApps().length ? app.getApp() : app.initializeApp(FIREBASE), db = fs.getFirestore(ap);
+      await Promise.race([fs.addDoc(fs.collection(db, 'feedback'), { kind, msg, name, ver: String(BUILD).slice(0, 20), dev: device().slice(0, 40), ts: fs.serverTimestamp() }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 15000))]);
+      localStorage.setItem(LAST, String(Date.now())); ta.value = ''; document.getElementById('fbn').textContent = '0';
+      say('وصلتنا رسالتك. جزاك الله خيرًا.', true);
+    } catch (e) { say('تعذّر الإرسال، ولم تصلنا رسالتك. تحقق من الاتصال وحاول مرة أخرى.', false); }
+    b.disabled = false; b.innerHTML = C.icon('share') + ' إرسال';
+  };
+}
+
+export function privacy() {
+  const acc = C.Account_enabled;
+  return `<div class="top"><div>${back()}<h1>سياسة الخصوصية</h1></div></div>
+  <section class="card"><h3>ما يبقى على جهازك</h3><p>العدّادات والمفضلة والملاحظات والعلامات وتقدّم القراءة والورد والختمة والحفظ وسجل الصلاة والإعدادات تُحفظ على جهازك فقط. التطبيق يعمل كاملًا بلا حساب.</p></section>
+  <section class="card"><h3>الموقع</h3><p>إن سمحت به أو اخترت مدينة، يُستخدم لحساب مواقيت الصلاة واتجاه القبلة داخل جهازك. لا نرسله إلى أي خادم، ولا يُزامَن مع حسابك.</p></section>
+  <section class="card"><h3>الحساب (اختياري)</h3><p>إن أنشأت حسابًا نخزّن بريدك وبيانات المزامنة (المفضلة والعلامات والملاحظات والعدّادات والورد والختمة والحفظ والإعدادات) في Google Firebase مربوطة بحسابك. سجل الصلاة والموقع لا يُرسلان أبدًا. يمكنك حذف الحساب وبياناته السحابية من صفحة الحساب.</p></section>
+  <section class="card"><h3>الشكاوى والاقتراحات</h3><p>حين ترسل رسالة من داخل التطبيق، تُحفظ في Firebase مع رقم الإصدار ونوع الجهاز واسمك إن كتبته. لا نربطها بحسابك.</p></section>
+  <section class="card"><h3>الاتصال بالإنترنت</h3><p>تلاوة الآيات تُجلب من خادم everyayah.com عند تشغيلها، فيرى ذلك الخادم عنوان الاتصال كأي موقع. باقي التطبيق، بما فيه المصحف والأذكار والمواقيت، يعمل دون إنترنت.</p></section>
+  <section class="card"><h3>ما لا نفعله</h3><p>لا إعلانات، ولا أدوات تحليلات أو تتبّع، ولا بيع بيانات.</p></section>
+  <p class="sub" style="text-align:center"><a href="#/terms">شروط الاستخدام</a> · <a href="#/about">عن سكينة</a></p>`;
+}
+
+const SRC = [
+  ['نص القرآن الكريم (الرسم العثماني)', 'حزمة quran-json الإصدار 3.1.2 (رخصة CC BY 4.0)، والنص مأخوذ فيها من موسوعة القرآن الكريم (quranenc.com).', 'https://github.com/risan/quran-json'],
+  ['الترجمة الإنجليزية لمعاني الآيات', 'من حزمة quran-json نفسها. اسم المترجم غير مذكور في ملفات الحزمة، ونتحقق منه قبل أي توسّع في الترجمات.', 'https://github.com/risan/quran-json'],
+  ['حدود صفحات المصحف (604 صفحة) والأجزاء', 'من واجهة Quran.com (api.quran.com).', 'https://api.quran.com'],
+  ['التلاوات الصوتية', 'تُجلب آية بآية من everyayah.com عند التشغيل، ولا تُخزَّن في التطبيق. حقوق كل تلاوة لقارئها أو ناشرها.', 'https://everyayah.com'],
+  ['الأذكار', 'بيانات «حصن المسلم» كما وردت في مشروع «أذكاري» المفتوح، مع ذكر المصدر لكل ذكر داخل التطبيق.', ''],
+  ['الأحاديث في التطبيق', 'نُقلت من صحيح البخاري وصحيح مسلم، ورُوجع النص على موقع sunnah.com، ويُذكر رقم الحديث مع كل نص.', 'https://sunnah.com'],
+  ['أصوات الأذان', 'ثلاثة تسجيلات من ويكيميديا كومنز: Atcovi (CC BY-SA 4.0)، وejaz215 عبر Freesound (CC BY 3.0)، وIsaacayodele32 (CC BY-SA 4.0). أعدنا ترميز اثنين منها إلى MP3 دون تعديل آخر.', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
+  ['حساب المواقيت', 'مكتبة Adhan JS (مفتوحة المصدر) بطرق الحساب المعروفة، والتقويم الهجري بطريقة أم القرى مع ضبط يدوي.', 'https://github.com/batoulapps/adhan-js'],
+  ['الخطوط', 'Amiri وCairo وTajawal وNoto Kufi Arabic وNoto Naskh Arabic وScheherazade New وIBM Plex Sans Arabic، بترخيص SIL Open Font License 1.1. نصوص التراخيص في مجلد fonts بالتطبيق.', 'https://openfontlicense.org'],
+  ['بيانات المحافظات والمدن', 'قائمة محافظات مصر ومدنها مع الإحداثيات، مع ذكر مصدرها في التذييل.', ''],
+];
+export function sources() {
+  return `<div class="top"><div>${back()}<h1>المصادر والحقوق</h1></div></div>
+  <p class="sub" style="margin:0 4px 12px">هذه كل مصادر المحتوى في سكينة. التطبيق مجاني ولا يهدف للربح.</p>
+  <section class="card">${SRC.map(([t, d, u]) => `<div class="srow"><b>${t}</b><p>${d}</p>${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" dir="ltr">${u.replace(/^https?:\/\//, '')}</a>` : ''}</div>`).join('')}</section>
+  <p class="sub" style="text-align:center;margin:12px 4px">إن رأيت خطأً في نص أو نسبة حقّ، <a href="#/feedback">أخبرنا</a> لنصحّحه سريعًا.</p>`;
+}
+
+const TOUR = [
+  ['home', 'الرئيسية', 'مواقيت اليوم والصلاة القادمة، وآية اليوم، وذكر الوقت، وتابع من حيث توقفت.'],
+  ['quran', 'القرآن الكريم', 'مصحف 604 صفحة، وفهرس السور، وتلاوة آية بآية، وعلامات وملاحظات على الآيات.'],
+  ['prayer', 'الصلاة', 'مواقيت حسب موقعك، وأذان وتنبيهات، واتجاه القبلة، ومتابعة صلواتك.'],
+  ['adhkar', 'الأذكار', 'أذكار الصباح والمساء والنوم وغيرها، وعدّاد وتذكيرات، والمسبحة.'],
+  ['fire', 'الورد والختمة والحفظ', 'حدّد هدف صفحاتك اليومي، وابدأ خطة ختمة، وراجع محفوظك بجدول مقترح.'],
+  ['gear', 'المزيد', 'الحساب الاختياري للمزامنة، وتخصيص الصفحات، والإعدادات، والمساعدة.'],
+];
+export function tour() {
+  return `<div class="top"><div>${back()}<h1>جولة في التطبيق</h1></div></div><section class="card tour">${TOUR.map(([i, t, d], n) => `<div class="trow"><span class="wi">${C.icon(i === 'home' ? 'sun' : i)}</span><div><b>${n + 1}. ${t}</b><p>${d}</p></div></div>`).join('')}</section><a class="btn" href="#/" style="width:100%;min-height:52px;margin-top:12px;display:flex;align-items:center;justify-content:center">ابدأ</a>`;
+}

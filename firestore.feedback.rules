@@ -1,0 +1,11 @@
+// Add this block inside "match /databases/{database}/documents { ... }" in the Firebase console rules editor, next to the existing users rule.
+match /feedback/{id} {
+  allow create: if request.resource.data.keys().hasOnly(['kind','msg','name','ver','dev','ts'])
+    && request.resource.data.kind in ['problem','idea']
+    && request.resource.data.msg is string && request.resource.data.msg.size() >= 5 && request.resource.data.msg.size() <= 1500
+    && request.resource.data.name is string && request.resource.data.name.size() <= 60
+    && request.resource.data.ver is string && request.resource.data.ver.size() <= 20
+    && request.resource.data.dev is string && request.resource.data.dev.size() <= 40
+    && request.resource.data.ts == request.time;
+  allow read, update, delete: if false;
+}
