@@ -63,7 +63,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
+  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -282,7 +282,7 @@ function More() {
   ${S('s-green', 'القرآن', 'القراءة والاستماع والختمة', 'quran', [R('/quran', 'المصحف', 'quran', '١١٤ سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/stats', 'تقدّم الختمة', 'chart', 'من قراءتك الفعلية')], true)}
   ${S('s-blue', 'العبادات والدعاء', 'الأذكار والتسبيح والتذكير', 'heart', [R('/adhkar', 'الأذكار', 'book', nf(DATA.items.length) + ' ذكرًا'), R('/duas', 'الأدعية', 'heart', 'مرتبة بالمواضيع'), R('/tasbeeh', 'المسبحة', 'beads', 'عدّاد وأهداف'), R('/reminders', 'التذكيرات', 'clock', 'صباح ومساء ونوم')], true)}
   ${S('s-gold', 'الوقت والمكان', 'المواقيت والقبلة والتقويم', 'clock', [R('/prayer', 'مواقيت الصلاة', 'clock', 'حسب موقعك'), R('/prayer/qibla', 'القبلة', 'compass', 'بوصلة واتجاه'), R('/prayer/track', 'متابعة الصلاة', 'chart', 'سجّل صلواتك'), R('/calendar', 'التقويم الهجري', 'cal', 'مناسبات وتحويل')], false)}
-  ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/learn', 'تعلّم وتعبّد', 'book', 'الصلاة والحج والأسرة'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
+  ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/profile', 'رحلتك', 'user', 'ملفك وإنجازك'), R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/learn', 'تعلّم وتعبّد', 'book', 'الصلاة والحج والأسرة'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
   ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن سكينة', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}
   ${devCredit()}`;
 }
@@ -335,6 +335,18 @@ function bindSettings() {
   $('#ib')?.addEventListener('click', async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; route(); });
 }
 const About = () => `<div class="top"><div><h1>عن سكينة</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>سكينة تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p><p class="sub" style="margin-top:10px">مصدر الأذكار: حصن المسلم، كما وردت في بيانات المشروع الأصلية. ما لم يُذكر فيه حكم الحديث نتركه فارغًا ولا نخمّنه.</p><p class="sub" style="margin-top:10px">حدود المحافظات المصرية المستخدمة لمعرفة محافظتك دون إنترنت: geoBoundaries، من بيانات © مساهمي OpenStreetMap، برخصة ODbL.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a></div>`;
+const Profile = () => {
+  const nm = (DB.get('name', '') || '').trim(), u = Account.getUser();
+  let streak = 0; for (let i = 0; i < 400; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (DB.get(`active:${DB.dayKey(d)}`)) streak++; else if (i > 0) break; }
+  const rc = Quran.readCount(), pc = Math.floor(rc / 6236 * 100), last = Quran.lastPos(), bm = DB.get('q:bm', []).length;
+  const T = (n, l, ic) => `<div class="ptile"><span class="nic">${icon(ic)}</span><b>${nf(n)}</b><small>${l}</small></div>`;
+  return `<div class="top"><h1>رحلتك</h1></div>
+  <div class="card prof-head"><a class="avbtn" href="#/account" aria-label="الحساب">${Account.avatar(88)}</a><h2>${nm ? esc(nm) : 'أهلًا بك'}</h2><p class="sub">${u ? esc(u.email || '') : 'بدون حساب، بياناتك على جهازك'}</p><p class="hdth">«أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ»</p><small class="sub">رواه البخاري (٦٤٦٤)، صحيح البخاري على sunnah.com</small></div>
+  <div class="pgrid">${T(streak, 'يوم متتابع من الاستخدام', 'sun')}${T(pc, 'بالمئة مما قرأته من المصحف', 'quran')}${T(bm, 'آية محفوظة', 'fav')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads')}</div>
+  <a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a>
+  <div class="card"><h3 class="lh2">نيّتنا معك</h3><p>سكينة رفيق يعينك على الذكر والقرآن والصلاة، بلا إعلانات ولا تتبّع. بياناتك تبقى على جهازك، ولا تنتقل إلى السحابة إلا إذا أنشأت حسابًا بنفسك.</p></div>
+  <div class="famrow"><a class="chip" href="#/account">الحساب والمزامنة</a><a class="chip" href="#/stats">الإحصاءات</a></div>`;
+};
 const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>${Account.enabled ? 'لا نجمع أي بيانات إلا إذا أنشأت حسابًا بنفسك. بدون حساب، كل ما تفعله في سكينة يُحفظ على جهازك فقط ولا يُرسل إلى أي خادم.' : 'لا نجمع أي بيانات شخصية. كل ما تفعله في سكينة (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.'}</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p>${Account.enabled ? '<p style="margin-top:10px">عند إنشاء حساب (اختياري) نخزّن إيميلك وبيانات المزامنة على خوادم Google (Firebase) مربوطة بحسابك: المفضلة، العلامات، العدّادات، الملاحظات، الإعدادات ومكان القراءة. سجل الصلاة والموقع وسجل صلاة الأسرة لا تُرسل أبدًا. لا نستخدم التحليلات أو الإعلانات. يمكنك حذف حسابك وكل بياناتك السحابية من الإعدادات في أي وقت.</p>' : ''}</div>`;
 const Terms = () => `<div class="top"><h1>شروط الاستخدام</h1></div><div class="card"><p>سكينة مقدَّم كما هو، مجانًا، لأغراض العبادة والتذكير. نبذل جهدنا في دقة المحتوى، وإن وجدت خطأً فنرجو التنبيه عليه لنصحّحه.</p><p style="margin-top:10px">التطبيق ليس مرجعًا للفتوى. للمسائل الشرعية ارجع لأهل العلم.</p></div>`;
 const NotFound = () => `<div class="card empty"><p>الصفحة غير موجودة.</p><a class="btn" href="#/" style="margin-top:12px">الرئيسية</a></div>`;
@@ -342,7 +354,7 @@ const NotFound = () => `<div class="card empty"><p>الصفحة غير موجو�
 /* ---------- router ---------- */
 async function route() {
   const path = location.hash.slice(1) || '/'; const [, a, b, c] = path.split('/');
-  document.body.classList.toggle('on-home', path === '/');
+  document.body.classList.toggle('on-home', path === '/'); document.body.classList.toggle('welcome', a === 'welcome');
   leaveAll(); renderNav(path); if (!path.startsWith('/calendar')) ctx.state.cal = null;
   if (!DATA) { view.innerHTML = '<div class="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'; return; }
   let html = '', after = () => {};
@@ -364,6 +376,9 @@ async function route() {
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'learn') { html = b ? await Learn.page(b) : await Learn.hub(); after = () => Learn.bind(b); }
+  else if (a === 'profile') { html = Profile(); after = () => {}; }
+  else if (a === 'account') { html = Account.enabled ? Account.page() : ''; after = Account.bind; }
+  else if (a === 'welcome') { html = Account.enabled ? Account.screen() : ''; after = Account.bind; }
   else if (a === 'duas') html = Extra.duas();
   else if (a === 'notifications') { html = Health.view(); after = Health.bind; }
   else if (a === 'reminders') { html = Extra.reminders(); after = Extra.bindReminders; }
@@ -392,6 +407,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 
 (async () => {
   if (!sessionStorage.getItem('azk-s')) { sessionStorage.setItem('azk-s', '1'); if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/'); }
+  if (Account.firstRun()) history.replaceState(null, '', location.pathname + location.search + '#/welcome');
   route();
   await DB.init(); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }

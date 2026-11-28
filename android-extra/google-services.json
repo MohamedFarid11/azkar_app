@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "722067390733-bioea4nlu3b67c07laf8nmmsesapm8kb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.azkari.android",
+            "certificate_hash": "d5557d78ca85dc13f139abbfaae5a3b41dfe7ff3"
+          }
+        },
+        {
           "client_id": "722067390733-ujptcdlj154jdan248ubaai39hn5halb.apps.googleusercontent.com",
           "client_type": 3
         }
