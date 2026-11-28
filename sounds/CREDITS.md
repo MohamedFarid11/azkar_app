@@ -1,5 +1,5 @@
 # Adhan recordings used in Azkari
-All three were downloaded from Wikimedia Commons. Each was checked to contain the full adhan wording (automatic Arabic transcription). Files 2 and 3 were re-encoded from Ogg Vorbis to MP3 (no other editing).
+All three were downloaded from Wikimedia Commons. Each was checked to contain the full adhan wording (automatic Arabic transcription). Changes (indicated as the licences require): all three were re-encoded to MP3 at 160 kbps and normalised to the same loudness (-16 LUFS, peak -2 dBFS) so no voice is louder or distorted. File 3 also had its clipped peaks repaired (declipped). File 2 was re-encoded from the original Ogg Vorbis. No other editing.
 
 1. adhan1.mp3 - "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3", author Atcovi, CC BY-SA 4.0
    https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3

@@ -16,7 +16,7 @@ export function feedback(k) {
   kind = k === 'idea' ? 'idea' : 'problem';
   const P = kind === 'problem';
   return `<div class="top"><div>${back()}<h1>الشكاوى والاقتراحات</h1></div></div>
-  <div class="seg fbseg" role="tablist"><button role="tab" data-k="problem" aria-pressed="${P}">مشكلة</button><button role="tab" data-k="idea" aria-pressed="${!P}">اقتراح</button></div>
+  <div class="seg fbseg" role="tablist" data-sel="${kind}"><i class="fbpill" aria-hidden="true"></i><button role="tab" data-k="problem" aria-pressed="${P}">مشكلة</button><button role="tab" data-k="idea" aria-pressed="${!P}">اقتراح</button></div>
   <label class="fbl" for="fbm">رسالتك</label>
   <textarea id="fbm" class="ninp fbta" maxlength="1500" rows="7" placeholder="${P ? 'اكتب المشكلة بالتفصيل: في أي قسم؟ وماذا حدث؟' : 'اكتب فكرتك: ماذا تحب أن نضيف أو نحسّن؟'}" aria-describedby="fbc"></textarea>
   <p class="sub fbc" id="fbc"><bdi dir="ltr"><span id="fbn">0</span> / 1500</bdi></p>
@@ -28,7 +28,12 @@ export function feedback(k) {
 export function bindFeedback() {
   const ta = document.getElementById('fbm'), r = document.getElementById('fbr'), b = document.getElementById('fbs');
   const say = (t, ok) => { r.hidden = false; r.textContent = t; r.className = 'fbres ' + (ok ? 'ok' : 'bad'); };
-  document.querySelectorAll('[data-k]').forEach((x) => x.onclick = () => { kind = x.dataset.k; C.route(); });
+  document.querySelectorAll('[data-k]').forEach((x) => x.onclick = () => {
+    kind = x.dataset.k; const sg = document.querySelector('.fbseg');
+    if (sg) sg.dataset.sel = kind;
+    document.querySelectorAll('[data-k]').forEach((y) => y.setAttribute('aria-pressed', String(y.dataset.k === kind)));
+    ta.placeholder = kind === 'problem' ? 'اكتب المشكلة بالتفصيل: في أي قسم؟ وماذا حدث؟' : 'اكتب فكرتك: ماذا تحب أن نضيف أو نحسّن؟';
+  });
   ta.addEventListener('input', () => { document.getElementById('fbn').textContent = ta.value.length; });
   b.onclick = async () => {
     const msg = ta.value.trim(), name = document.getElementById('fbname').value.trim().slice(0, 60);
@@ -79,9 +84,9 @@ const SRC = [
     ['التلاوات', 'everyayah.com · الحقوق لقرّائها وناشريها', 'https://everyayah.com'],
     ['الإذاعات', 'قائمة MP3Quran (MIT) · البث لأصحابه', 'https://mp3quran.net/eng/api'],
     ['بث الكعبة', 'قناة القرآن الكريم الرسمية على يوتيوب، تفتح خارج التطبيق', 'https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85--11'],
-    ['أذان ١', 'Atcovi · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
-    ['أذان ٢', 'ejaz215 · CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg'],
-    ['أذان ٣', 'Isaacayodele32 · CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg']]],
+    ['أذان ١', 'Atcovi · CC BY-SA 4.0 · عُدّل مستوى الصوت', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
+    ['أذان ٢', 'ejaz215 · CC BY 3.0 · عُدّل مستوى الصوت', 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg'],
+    ['أذان ٣', 'Isaacayodele32 · CC BY-SA 4.0 · عُدّل مستوى الصوت وأُزيل القصّ', 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg']]],
   ['المواقيت والخرائط', [
     ['حساب المواقيت', 'Adhan JS', 'https://github.com/batoulapps/adhan-js'],
     ['التقويم الهجري', 'طريقة أم القرى', ''],

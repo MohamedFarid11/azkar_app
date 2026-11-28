@@ -933,3 +933,11 @@ body.mushaf .nav{display:flex!important}
 
 .mhead{text-decoration:none;color:#fff;-webkit-tap-highlight-color:transparent}.mhead::after,.mhead::before{pointer-events:none}.mhead:active{filter:brightness(1.08)}
 .fbwa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0 0 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:600;text-decoration:none}
+
+.fbseg{position:relative;isolation:isolate}
+.fbseg button{position:relative;z-index:1;background:none!important;transition:color .25s}
+.fbseg button[aria-pressed=true]{color:var(--on-primary)}
+.fbpill{position:absolute;z-index:0;top:0;bottom:0;inset-inline-start:0;width:50%;background:var(--primary);border-radius:inherit;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.fbseg[data-sel=idea] .fbpill{transform:translateX(100%)}
+[dir=rtl] .fbseg[data-sel=idea] .fbpill,:root[dir=rtl] .fbseg[data-sel=idea] .fbpill{transform:translateX(-100%)}
+@media(prefers-reduced-motion:reduce){.fbpill,.fbseg button{transition:none}}
