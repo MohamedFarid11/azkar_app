@@ -569,3 +569,7 @@ body.welcome #nav,body.welcome .appbar{display:none}
  .nav a.home-btn svg,.nav a.home-btn[aria-current=page] svg{width:24px;height:24px;padding:10px;border-radius:50%;background:var(--primary);color:var(--on-primary);margin-top:-16px;border:3px solid var(--surface);box-shadow:0 5px 14px rgba(18,61,50,.3)}
  .nav a.home-btn{justify-content:flex-end;padding-bottom:7px}
 }
+@media(max-width:899px){
+ .nav a.home-btn svg,.nav a.home-btn[aria-current=page] svg{width:26px;height:26px;padding:14px;margin-top:-14px;border:0;box-shadow:0 6px 16px rgba(18,61,50,.28)}
+ .nav a.home-btn{padding-bottom:6px;gap:2px}
+}
