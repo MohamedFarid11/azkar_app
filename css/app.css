@@ -909,3 +909,5 @@ body.mushaf .nav{display:flex!important}
 .nav{position:fixed;z-index:30}
 .pchips span{background:rgba(255,255,255,.12)}.pchips{color:#f3eee2}.pchips svg{color:#e2c27c}
 .fam2 .card.now:first-child,.fam2 .card.now:first-child b{color:#f6f1e4}.fam2 .card.now:first-child .meta{color:#d3e6db}
+.wnm-p{margin:10px 2px 2px;font-weight:700;font-size:1.05rem;color:var(--text)}
+.mhead h1{color:#fff!important}

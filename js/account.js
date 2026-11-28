@@ -2,7 +2,7 @@ import { FIREBASE } from './fbconfig.js';
 let C, fb = null, user = null, busy = false, timer = 0, applying = false;
 const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 // only these keys leave the device. Location, prayer log, family tracker, adhan sound and reminders stay local.
-const SYNC = /^(fav|cols|note:.+|q:bm|q:last|qn:.+|kh|khh|wg|wp:.+|mz|hc|mc|hq|q:hide|theme|fs|fr|fu|name|photo|haptic|trate|rauto|tsb:.+|tot:.+|c:.+|qr:.+|qu|lh)$/;
+const SYNC = /^(fav|cols|note:.+|q:bm|q:last|qn:.+|kh|khh|wg|wp:.+|mz|hc|mc|hq|q:hide|theme|fs|fr|fu|photo|haptic|trate|rauto|tsb:.+|tot:.+|c:.+|qr:.+|qu|lh)$/;
 const TK = 'azsync:t', LK = 'azsync:last';
 const T = () => { try { return JSON.parse(localStorage.getItem(TK) || '{}'); } catch { return {}; } };
 const setT = (t) => { try { localStorage.setItem(TK, JSON.stringify(t)); } catch {} };
@@ -52,15 +52,15 @@ const isNative = () => !!window.Capacitor?.isNativePlatform?.();
 const MSG = { 'auth/invalid-credential': 'الإيميل أو كلمة المرور غير صحيحة', 'auth/email-already-in-use': 'هذا الإيميل مسجّل بالفعل، جرّب تسجيل الدخول', 'auth/weak-password': 'كلمة المرور ضعيفة (٦ أحرف على الأقل)', 'auth/invalid-email': 'صيغة الإيميل غير صحيحة', 'auth/network-request-failed': 'لا يوجد اتصال بالإنترنت', 'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة', 'native/no-token': 'تعذّر الدخول بجوجل، تأكد من إضافة بصمة التطبيق في Firebase', 'auth/popup-closed-by-user': 'تم إغلاق نافذة جوجل', 'auth/requires-recent-login': 'لأمانك، اخرج وادخل من جديد ثم أعد المحاولة' };
 const err = (e) => MSG[e.code] || ('حدث خطأ، أعد المحاولة' + (e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : ''));
 export const getUser = () => (ok() ? user : null);
-export const avatar = (size = 96) => { const ph = C.DB.get('photo', ''), nm = ''; return ph ? `<img class="av" src="${ph}" width="${size}" height="${size}" alt="">` : `<span class="av ph" style="width:${size}px;height:${size}px;font-size:${size * 0.42}px">${nm ? C.esc(nm[0]) : C.icon('user')}</span>`; };
+export const avatar = (size = 96) => { const ph = C.DB.get('photo', ''), nm = (C.DB.get('name', '') || '').trim(); return ph ? `<img class="av" src="${ph}" width="${size}" height="${size}" alt="">` : `<span class="av ph" style="width:${size}px;height:${size}px;font-size:${size * 0.42}px">${nm ? C.esc(nm[0]) : C.icon('user')}</span>`; };
 export function card() {
   if (!enabled) return '';
   return `<div class="card acct"><h2>الحساب والمزامنة</h2><p class="sub">${ok() ? C.esc(user.email || '') : 'التطبيق يعمل كاملًا بدون حساب.'}</p><div class="famrow"><a class="chip" href="#/account">فتح صفحة الحساب</a></div></div>`;
 }
 const LI = (t) => `<li>${C.esc(t)}</li>`;
 export function page() {
-  const { esc } = C, nm = '', last = +localStorage.getItem(LK) || 0, ph = C.DB.get('photo', '');
-  const head = `<div class="card acct-head"><button class="avbtn" id="ph-pick" aria-label="اختيار صورة">${avatar(104)}<span class="cam" aria-hidden="true">${C.icon('camera')}</span></button><h2>حسابي</h2><p class="sub">${user ? 'مسجّل الدخول' : 'تستخدم التطبيق بدون حساب'}</p><p class="sub" style="font-size:.8rem">${ph ? 'اضغط على الصورة لتغييرها أو إزالتها' : 'الصورة اختيارية، اضغط للاختيار، وتُحفظ على جهازك'}</p></div>`;
+  const { esc } = C, nm = (C.DB.get('name', '') || '').trim(), last = +localStorage.getItem(LK) || 0, ph = C.DB.get('photo', '');
+  const head = `<div class="card acct-head"><button class="avbtn" id="ph-pick" aria-label="اختيار صورة">${avatar(104)}<span class="cam" aria-hidden="true">${C.icon('camera')}</span></button><h2>${nm ? esc(nm) : 'ضيفنا الكريم'}</h2><p class="sub">${user ? 'مسجّل الدخول' : 'تستخدم التطبيق بدون حساب'}</p><p class="sub" style="font-size:.8rem">${ph ? 'اضغط على الصورة لتغييرها أو إزالتها' : 'الصورة اختيارية، اضغط للاختيار، وتُحفظ على جهازك'}</p></div>`;
   let st;
   if (!enabled) st = `<div class="card"><p>الحساب غير مفعّل في هذه النسخة.</p></div>`;
   else if (user && ok()) st = `<div class="card acct"><div class="srow"><b>الحساب</b><span>مسجّل الدخول</span></div><div class="srow"><b>المزامنة</b><span>${last ? 'آخر مرة: ' + esc(new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(last)) : 'لم تتم بعد'}</span></div><div class="famrow"><button class="chip" id="ac-sync">زامن الآن</button><button class="chip" id="ac-out">تسجيل الخروج</button></div><button class="wlink" id="ac-del" style="color:#c0392b">حذف الحساب وبياناتي السحابية</button></div>`;
@@ -88,7 +88,12 @@ export async function photoFlow() {
   const ok2 = await sheet(`<h3 class="lh2" style="margin:0 0 12px">استخدام هذه الصورة؟</h3><div style="text-align:center"><img class="av" src="${url}" width="140" height="140" alt=""></div><div class="phacts" style="margin-top:16px"><button data-a="ok" class="chip pri">تأكيد</button><button data-a="x" class="chip ghost">إلغاء</button></div>`);
   if (ok2 === 'ok') { C.DB.set('photo', url); C.route(); C.toast('تم حفظ الصورة'); }
 }
-export const bindPhotoOnly = () => { bindPhoto(); };
+export const bindPhotoOnly = () => { bindPhoto(); const n = document.getElementById('nm-edit'); if (n) n.onclick = () => nameFlow(); };
+export async function nameFlow() {
+  const cur = (C.DB.get('name', '') || '').trim();
+  const v = await new Promise((res) => { const d = document.createElement('dialog'); d.className = 'phdlg'; d.innerHTML = `<h3 class="lh2" style="margin:0 0 12px">ما اسمك؟</h3><input id="nmi" type="text" maxlength="30" value="${C.esc(cur)}" placeholder="الاسم يظهر لك فقط" style="width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit"><div class="phacts" style="margin-top:14px"><button data-a="ok" class="chip pri">حفظ</button><button data-a="x" class="chip ghost">إلغاء</button></div>`; document.body.appendChild(d); let out = null; d.onclick = (e) => { const k = e.target.closest('[data-a]')?.dataset.a; if (k === 'ok') { out = d.querySelector('#nmi').value.trim().slice(0, 30); d.close(); } else if (k || e.target === d) d.close(); }; d.addEventListener('close', () => { setTimeout(() => d.remove(), 300); res(out); }); d.showModal(); });
+  if (v === null) return; if (v) C.DB.set('name', v); else C.DB.del('name'); C.route();
+}
 function bindPhoto() {
   const pk = document.getElementById('ph-pick'); if (pk) pk.onclick = () => photoFlow();
 }
@@ -99,7 +104,7 @@ export function screen() {
   <p class="wnote">يمكنك استخدام كل التطبيق بدون حساب. الحساب اختياري، ويفيدك فقط في مزامنة تقدّمك بين أجهزتك.</p>
   <button class="wbtn wg" id="ac-g"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3-3C17.2 1.8 14.8.8 12 .8 7.7.8 4 3.3 2.2 6.9l3.5 2.7C6.600 7 9.100 5 12 5z"/><path fill="#4285F4" d="M23.200 12.300c0-.8-.1-1.500-.2-2.200H12v4.300h6.300c-.3 1.400-1.100 2.600-2.300 3.400l3.500 2.700c2.100-1.900 3.700-4.700 3.700-8.200z"/><path fill="#FBBC05" d="M5.700 14.300c-.5-1.400-.5-2.900 0-4.300L2.200 7.300C.7 10.300.7 13.800 2.200 16.800z"/><path fill="#34A853" d="M12 23.200c3 0 5.500-1 7.400-2.700l-3.500-2.700c-1 .7-2.300 1.100-3.900 1.100-2.900 0-5.400-2-6.300-4.600L2.200 17c1.800 3.600 5.500 6.200 9.800 6.200z"/></svg><span>المتابعة بحساب جوجل</span></button>
   <div class="wdiv"><span>أو بالإيميل</span></div>
-  <input type="email" id="ac-e" placeholder="الإيميل" autocomplete="email" dir="ltr"><input type="password" id="ac-p" placeholder="كلمة المرور (٦ أحرف على الأقل)" autocomplete="current-password" dir="ltr">
+  <p class="wnm-p" id="wnp">أهلًا<span id="wnn"></span></p><input type="text" id="ac-n" maxlength="30" placeholder="اسمك (اختياري)" autocomplete="given-name"><input type="email" id="ac-e" placeholder="الإيميل" autocomplete="email" dir="ltr"><input type="password" id="ac-p" placeholder="كلمة المرور (٦ أحرف على الأقل)" autocomplete="current-password" dir="ltr">
   <button class="wbtn wp" id="ac-in">تسجيل الدخول</button><button class="wbtn ws" id="ac-up">إنشاء حساب جديد</button><button class="wlink" id="ac-rst">نسيت كلمة المرور؟</button>
   <p class="sub wmsg" id="ac-m" role="status"></p>
   <button class="wbtn wskip" id="ac-skip">المتابعة بدون حساب</button>
@@ -114,6 +119,7 @@ export async function bind() {
   const { au, auth, fs, db } = fb; let on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   const go = (f) => async () => { try { localStorage.setItem('azsync:on', '1'); await f(); } catch (e) { msg(err(e)); } };
   on('ac-in', go(async () => { await au.signInWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); }));
+  { const ni = document.getElementById('ac-n'); if (ni) { ni.value = C.DB.get('name', '') || ''; const up = () => { const v = ni.value.trim().slice(0, 30); document.getElementById('wnn').textContent = v ? '، ' + v : ''; if (v) C.DB.set('name', v); else C.DB.del('name'); }; ni.oninput = up; up(); } }
   on('ac-up', go(async () => { const r = await au.createUserWithEmailAndPassword(auth, $('ac-e').value.trim(), $('ac-p').value); await au.sendEmailVerification(r.user); }));
   on('ac-rst', go(async () => { await au.sendPasswordResetEmail(auth, $('ac-e').value.trim()); msg('أرسلنا رابط إعادة التعيين إن كان الإيميل مسجّلًا'); }));
   on('ac-g', go(async () => { if (isNative()) {

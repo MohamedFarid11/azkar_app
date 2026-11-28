@@ -117,7 +117,7 @@ let momentIdx = null;
 async function Home() {
   try { await Quran.load(); } catch {}
   const cats = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
-  const hr = new Date().getHours();
+  const hr = new Date().getHours(), name = (DB.get('name', '') || '').trim();
   const nowId = nowAdhkarId(hr);
   const timed = nowId !== 'after-prayer';
   const goalCats = ['morning', 'evening', 'sleep']; let d = 0, t = 0; goalCats.forEach((c) => { const [a, b] = catDone(c); d += a; t += b; });
@@ -137,7 +137,7 @@ async function Home() {
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
   const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), DEF8 = ['/learn/widget', '/khatma', '/wird', '/hifz', '/duas', '/learn/family', '/tasbeeh', '/more'].map((h) => QCAT.find((x) => x[0] === h)), quickSorted = sel.length ? sel : DEF8;
-  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
+  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}${name ? '، ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}${homeSections({
     now: `<div class="grid fam2" style="margin-top:12px"><a class="card now" href="#/learn/family"><span class="nic">${icon('family')}</span><b>صلاة الأسرة</b><span class="meta">${(() => { const fd = DB.get('fam:' + DB.dayKey(), []), five = dt ? dt.list.filter((x) => x.k !== 'sunrise') : [], ci = five.reduce((m, x, i) => (x.at.getTime() <= Date.now() ? i : m), -1); return (ci >= 0 ? five[ci].label + ': ' + (fd.includes(ci) ? 'صلّيتم معًا' : 'لم تُسجَّل') : nf(fd.length) + ' من ٥'); })()}</span></a><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><b>${esc(cats[cid].title)}</b><span class="meta"><em class="go">${ap ? 'بعد صلاة ' + ap.label : timed ? 'حان وقتها' : 'اقتراح'} ▶</em> · ${nf(catDone(cid)[0])} / ${nf(cats[cid].count)}</span></a></div>`,
     moon: `<div style="margin-top:12px">${moonCard}</div>`,
@@ -309,7 +309,8 @@ function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}" data-s="${esc(t + ' ' + d)}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
   const G = {};
   const S = (cls, t, d, ic, rows, open) => (G[cls] = `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`, '');
-  return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>أهلًا بك</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
+  const nm = (DB.get('name', '') || '').trim();
+  return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>${nm ? 'أهلًا، ' + esc(nm) : 'أهلًا'}</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
   <label class="msrch">${icon('search')}<input id="msq" type="search" placeholder="ابحث في الأقسام" aria-label="ابحث في الأقسام" autocomplete="off" enterkeyhint="search"></label>
   <p class="msnone card" id="msn" hidden>لا قسم بهذا الاسم</p>
   ${S('s-green', 'القرآن', 'القراءة والختمة والورد والحفظ', 'quran', [R('/quran', 'المصحف', 'quran', '114 سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/radio', 'الإذاعة والحرم', 'play', 'بث مباشر'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/quran/notes', 'ملاحظاتي', 'copy', 'على الآيات'), R('/wird', 'الورد اليومي', 'fire', 'هدف صفحاتك كل يوم'), R('/khatma', 'الختمة', 'book', 'خطة بمدة تختارها'), R('/hifz', 'الحفظ والمراجعة', 'star', 'سورك وجدول المراجعة')], false)}
@@ -425,7 +426,7 @@ function bindSettings() {
 }
 const About = () => `<div class="top"><div><h1>عن سكينة</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>سكينة تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a><a class="item" href="#/sources"><span class="grow">المصادر والرخص</span></a></div>`;
 const Profile = () => {
-  const u = Account.getUser();
+  const nm = (DB.get('name', '') || '').trim(), u = Account.getUser();
   let streak = 0; for (let i = 0; i < 400; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (DB.get(`active:${DB.dayKey(d)}`)) streak++; else if (i > 0) break; }
   const last = Quran.lastPos(), bm = DB.get('q:bm', []).length, L = (n) => String(n);
   const T = (n, l, ic, c) => `<div class="ptile"><span class="pti ${c}">${icon(ic)}</span><b>${L(n)}</b><small>${l}</small></div>`;
@@ -433,9 +434,10 @@ const Profile = () => {
   <div class="top pftop"><h1>رحلتك</h1></div>
   <div class="pfhero"><i class="spk s1"></i><i class="spk s2"></i>
     <button class="pfav" id="ph-pick" aria-label="صورة الملف الشخصي">${Account.avatar(128)}<span class="cam" aria-hidden="true">${icon('camera')}</span></button>
-    <h2>رحلتك مع سكينة</h2>
+    <h2>${nm ? `رحلة ${esc(nm)} مع سكينة` : 'رحلتك مع سكينة'}</h2>
     <p class="hdth">«أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»</p>
     <small class="hsrc">متفق عليه</small>
+    <button class="pfedit" id="nm-edit">${nm ? 'تعديل الاسم' : 'أضف اسمك'}</button>
   </div>
   <div class="pgrid">${T(streak, 'يوم متتالٍ من الاستخدام', 'fire', 'c-or')}${T(Quran.todayRead(), 'آية قرأتها اليوم', 'quran', 'c-gr')}${T(bm, 'آية محفوظة', 'fav', 'c-go')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads', 'c-pl')}</div>
   <a class="pfrow" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="pti c-tl">${icon('book')}</span><span class="pft"><b>${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</b><small>${last ? 'سورة ' + esc(Quran.surahName(last.s)) + ' · آية ' + nf(last.v) : 'سورة الفاتحة من البداية'}</small></span><span class="chev">${icon('chev')}</span></a>
@@ -520,7 +522,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   if (!sessionStorage.getItem('azk-s')) { sessionStorage.setItem('azk-s', '1'); if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/'); }
   if (Account.firstRun()) history.replaceState(null, '', location.pathname + location.search + '#/welcome');
   route();
-  await DB.init(); DB.del('name'); applyPrefs();
+  await DB.init(); if (!localStorage.getItem('az:nm1')) { DB.del('name'); localStorage.setItem('az:nm1', '1'); } applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
   route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel(); (window.requestIdleCallback || setTimeout)(() => { Quran.load().catch(() => {}); ['400 1em Naskh', '400 1em Schehe', '700 1em Kufi', '400 1em Cairo'].forEach((f) => document.fonts?.load(f, 'سكينة').catch(() => {})); }, { timeout: 5000 });
   { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { chk(); Prayer.schedule(); } }); }
