@@ -117,7 +117,7 @@ let momentIdx = null;
 async function Home() {
   try { await Quran.load(); } catch {}
   const cats = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
-  const hr = new Date().getHours(), name = DB.get('name', '');
+  const hr = new Date().getHours();
   const nowId = nowAdhkarId(hr);
   const timed = nowId !== 'after-prayer';
   const goalCats = ['morning', 'evening', 'sleep']; let d = 0, t = 0; goalCats.forEach((c) => { const [a, b] = catDone(c); d += a; t += b; });
@@ -127,7 +127,7 @@ async function Home() {
   const cid = ap ? 'after-prayer' : nowId;
   const ia = dt ? dt.list.find((x) => x.k !== 'sunrise' && Prayer.iqamaMin(x.k) > 0 && Date.now() - x.at.getTime() >= 0 && Date.now() - x.at.getTime() < Prayer.iqamaMin(x.k) * 60000) : null, iq = ia ? Prayer.iqamaMin(ia.k) : 0, iat = ia ? new Date(ia.at.getTime() + iq * 60000) : null;
   let prayerCard;
-  if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${ia ? `<p class="sub plab">${icon('sun')}الصلاة قائمة بعد</p><div class="pnrow"><h1 class="pname">إقامة ${ia.label}</h1><span class="ptime">${Prayer.fmtAt(iat)}</span></div>` : `<p class="sub plab">${icon(PIC[dt.next.name] || 'sun')}الصلاة القادمة</p><div class="pnrow"><h1 class="pname">${dt.next.label}</h1><span class="ptime">${dt.nextStr}</span></div>`}</div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${(ia ? iat : dt.next.at).getTime()}">${Prayer.countdown(ia ? iat : dt.next.at)}</b></div></div>${ia ? `<div class="bar bar-light" style="margin:16px 0 6px"><i style="width:${Math.min(100, (Date.now() - ia.at.getTime()) / (iq * 600))}%"></i></div><p class="sub" style="font-size:.74rem;margin:0 0 10px">الإقامة بعد الأذان بـ ${nf(iq)} دقيقة (حسب إعدادك)</p>` : `<div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div>`}<div class="ptimes">${five.map((x) => `<div class="${x.k === (ia ? ia.k : dt.next.name) ? 'on' : ''}">${icon(PIC[x.k] || 'sun')}<small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div></a>`; }
+  if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${ia ? `<p class="sub plab">${icon('sun')}الصلاة قائمة بعد</p><div class="pnrow"><h1 class="pname">إقامة ${ia.label}</h1><span class="ptime">${Prayer.fmtAt(iat)}</span></div>` : `<p class="sub plab">${icon(PIC[dt.next.name] || 'sun')}الصلاة القادمة</p><div class="pnrow"><h1 class="pname">${dt.next.label}</h1><span class="ptime">${dt.nextStr}</span></div>`}</div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${(ia ? iat : dt.next.at).getTime()}">${Prayer.countdown(ia ? iat : dt.next.at)}</b></div></div>${ia ? `<div class="bar bar-light" style="margin:16px 0 6px"><i style="width:${Math.min(100, (Date.now() - ia.at.getTime()) / (iq * 600))}%"></i></div><p class="sub" style="font-size:.74rem;margin:0 0 10px">الإقامة بعد الأذان بـ ${nf(iq)} دقيقة (حسب إعدادك)</p>` : `<div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div>`}<div class="ptimes">${five.map((x) => `<div class="${x.k === (ia ? ia.k : dt.next.name) ? 'on' : ''}">${icon(PIC[x.k] || 'sun')}<small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div><div class="pchips"><span>${icon('sun')}<small>الضحى</small><b>${dt.duha}</b></span><span>${icon('moon')}<small>منتصف الليل</small><b>${dt.mid}</b></span><span>${icon('star')}<small>الثلث الأخير</small><b>${dt.third}</b></span></div></a>`; }
   else prayerCard = `<a class="hero pray" href="#/prayer"><p class="sub">مواقيت الصلاة</p><h1 style="font-size:1.4rem;margin:4px 0 8px">حدّد موقعك لعرض الصلاة القادمة</h1><span class="chip-lite">تحديد الموقع</span></a>`;
   const mp = Cal.moon();
   const moonCard = `<a class="card moon" href="#/calendar"><div class="grow"><b class="hd">${nf(tp.d)} ${tp.month} ${nf(tp.y).replace(/[٬,]/g, "")}</b><span class="meta gold">${rm.now ? 'اليوم ' + nf(rm.day) + ' من رمضان' : ne ? esc(ne.label) + ' بعد ' + nf(ne.days) + ' يوم (تقديري)' : ''}</span><span class="meta hnote">بتقويم أم القرى، وقد يختلف عن الرسمي في مصر بيوم</span></div><span class="mglyph" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--mdark)"/><path d="${mp.path}" fill="var(--mlight)"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg></span><div class="mtxt"><b>${mp.name}</b><span class="meta">المضيء ${nf(Math.round(mp.illum * 100))}٪ (تقريبي)</span></div><span class="mchev" aria-hidden="true">${icon('back')}</span></a>`;
@@ -136,12 +136,12 @@ async function Home() {
   const mo = pool[momentIdx % pool.length], vod = Quran.verseOfDay();
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
-  const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), quick = sel.length ? sel : QCAT.slice(0, 8), quickSorted = sel.length ? sel : quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
-  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
+  const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), DEF8 = ['/learn/widget', '/khatma', '/wird', '/hifz', '/duas', '/learn/family', '/tasbeeh', '/more'].map((h) => QCAT.find((x) => x[0] === h)), quickSorted = sel.length ? sel : DEF8;
+  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}${homeSections({
     now: `<div class="grid fam2" style="margin-top:12px"><a class="card now" href="#/learn/family"><span class="nic">${icon('family')}</span><b>صلاة الأسرة</b><span class="meta">${(() => { const fd = DB.get('fam:' + DB.dayKey(), []), five = dt ? dt.list.filter((x) => x.k !== 'sunrise') : [], ci = five.reduce((m, x, i) => (x.at.getTime() <= Date.now() ? i : m), -1); return (ci >= 0 ? five[ci].label + ': ' + (fd.includes(ci) ? 'صلّيتم معًا' : 'لم تُسجَّل') : nf(fd.length) + ' من ٥'); })()}</span></a><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><b>${esc(cats[cid].title)}</b><span class="meta"><em class="go">${ap ? 'بعد صلاة ' + ap.label : timed ? 'حان وقتها' : 'اقتراح'} ▶</em> · ${nf(catDone(cid)[0])} / ${nf(cats[cid].count)}</span></a></div>`,
     moon: `<div style="margin-top:12px">${moonCard}</div>`,
-    quick: `<div class="qcard"><div class="row qhead"><h2>وصول سريع</h2>${qused ? '<small class="sub">مرتبة حسب استخدامك</small>' : ''}</div><div class="qgrid">${quickSorted.map(([h, l, i], k) => `<a href="#${h}" data-q="${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div></div>`,
+    quick: `<div class="qcard"><div class="row qhead"><h2>وصول سريع</h2></div><div class="qgrid">${quickSorted.map(([h, l, i], k) => `<a href="#${h}" data-q="${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div></div>`,
     learn: `<div class="card lcard"><div class="row qhead"><h2>تعلّم وتعبّد</h2><a class="sub" href="#/learn">الكل</a></div><div class="lchips"><a href="#/adhkar/ruqyah">الرقية</a><a href="#/learn/salah">تعليم الصلاة</a><a href="#/learn/family">صلاة الأسرة</a><a href="#/learn/hajj">الحج والعمرة</a><a href="#/learn/widget">الويدجت</a></div></div>`,
     prog: `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>`,
     wird: `<a class="card wirdc" style="margin-top:12px;display:block" href="#/wird"><div class="row" style="justify-content:space-between"><b>ورد اليوم</b><span class="sub">${nf(Wird.todayPages())} من ${nf(Wird.goal())} صفحة</span></div><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, Wird.todayPages() / Wird.goal() * 100)}%"></i></div></a>`,
@@ -151,7 +151,7 @@ async function Home() {
   })}</div>`;
 }
 
-const QCAT = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear'], ['/wird', 'الورد اليومي', 'fire'], ['/khatma', 'الختمة', 'book'], ['/hifz', 'الحفظ', 'star'], ['/quran/bookmarks', 'العلامات', 'fav'], ['/quran/listen', 'استمع', 'beads'], ['/prayer', 'المواقيت', 'clock'], ['/prayer/track', 'متابعة الصلاة', 'chart'], ['/adhkar', 'الأذكار', 'book'], ['/learn', 'تعلّم', 'book'], ['/downloads', 'التنزيلات', 'expand']];
+const QCAT = [['/learn/widget', 'الويدجت', 'grid'], ['/learn/family', 'صلاة الأسرة', 'family'], ['/more', 'كل الأقسام', 'more'], ['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear'], ['/wird', 'الورد اليومي', 'fire'], ['/khatma', 'الختمة', 'book'], ['/hifz', 'الحفظ', 'star'], ['/quran/bookmarks', 'العلامات', 'fav'], ['/quran/listen', 'استمع', 'beads'], ['/prayer', 'المواقيت', 'clock'], ['/prayer/track', 'متابعة الصلاة', 'chart'], ['/adhkar', 'الأذكار', 'book'], ['/learn', 'تعلّم', 'book'], ['/downloads', 'التنزيلات', 'expand']];
 const HOME_KEYS = [['now', 'الذكر الحالي ومتابعة القراءة'], ['moon', 'التاريخ الهجري والقمر'], ['quick', 'وصول سريع'], ['wird', 'ورد اليوم'], ['prog', 'تقدّم اليوم'], ['qprog', 'تقدّم الختمة'], ['ayah', 'آية اليوم'], ['moment', 'ذكر اللحظة'], ['learn', 'تعلّم وتعبّد']];
 const homeCfg = () => { const c = DB.get('hc', {}), all = HOME_KEYS.map((x) => x[0]), o = (c.o || []).filter((k) => all.includes(k)); return { o: [...o, ...all.filter((k) => !o.includes(k))], h: (c.h || []).filter((k) => all.includes(k)) }; };
 function homeSections(S) { const c = homeCfg(); return c.o.filter((k) => !c.h.includes(k)).map((k) => S[k] || '').join(''); }
@@ -309,8 +309,7 @@ function More() {
   const R = (h, t, i, d) => `<a class="mrow" href="#${h}" data-s="${esc(t + ' ' + d)}"><span class="mi">${icon(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
   const G = {};
   const S = (cls, t, d, ic, rows, open) => (G[cls] = `<details class="msec ${cls}" ${open ? 'open' : ''}><summary><span class="mi">${icon(ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${icon('fwd')}</span></summary><div class="mgrid">${rows.join('')}</div></details>`, '');
-  const nm = (DB.get('name', '') || '').trim();
-  return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>${nm ? 'أهلًا، ' + esc(nm) : 'أهلًا بك'}</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
+  return `<section class="mhead"><span class="mh-av">${Account.avatar(64)}</span><div class="grow"><h1>أهلًا بك</h1><div class="mh-c"><span class="mh-d">${icon('moon')}${Cal.hijriLabel(new Date())}</span><a class="mh-j" href="#/profile">رحلتك ${icon('fwd')}</a></div></div></section>
   <label class="msrch">${icon('search')}<input id="msq" type="search" placeholder="ابحث في الأقسام" aria-label="ابحث في الأقسام" autocomplete="off" enterkeyhint="search"></label>
   <p class="msnone card" id="msn" hidden>لا قسم بهذا الاسم</p>
   ${S('s-green', 'القرآن', 'القراءة والختمة والورد والحفظ', 'quran', [R('/quran', 'المصحف', 'quran', '114 سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/radio', 'الإذاعة والحرم', 'play', 'بث مباشر'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/quran/notes', 'ملاحظاتي', 'copy', 'على الآيات'), R('/wird', 'الورد اليومي', 'fire', 'هدف صفحاتك كل يوم'), R('/khatma', 'الختمة', 'book', 'خطة بمدة تختارها'), R('/hifz', 'الحفظ والمراجعة', 'star', 'سورك وجدول المراجعة')], false)}
@@ -391,7 +390,6 @@ async function Stats() {
 function Settings() {
   const th = DB.get('theme', 'system'), seg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
   return `<div class="top"><h1>الإعدادات</h1></div><a class="item" href="#/display" style="margin-bottom:12px"><span class="grow"><b>المظهر والحجم</b><br><small>حجم الواجهة والخط ونص القرآن</small></span></a><div class="card">
-  <div class="set"><span>اسمك (للتحية فقط)</span><input type="text" id="nm" value="${esc(DB.get('name', ''))}" maxlength="30" style="max-width:160px"></div>
   <div class="set"><span>المظهر</span>${seg('theme', [['system', 'النظام'], ['light', 'فاتح'], ['dark', 'داكن']], th)}</div>
   <div class="set" style="flex-wrap:wrap"><span>خط القرآن والأذكار</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FR).map(([k, [l, f]]) => `<button data-set="fr" data-v="${k}" style="font-family:${f}" aria-pressed="${DB.get('fr', 'Amiri') === k}">${l}</button>`).join('')}</div><p class="zekr" style="flex-basis:100%;margin:8px 0 0;font-size:1.4rem">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p></div>
   <div class="set" style="flex-wrap:wrap"><span>خط واجهة التطبيق</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FU).map(([k, [l, f]]) => `<button data-set="fu" data-v="${k}" style="font-family:${f}" aria-pressed="${DB.get('fu', 'Plex') === k}">${l}</button>`).join('')}</div></div>
@@ -416,7 +414,6 @@ function bindDisplay() {
   $('#dreset').onclick = () => { Object.keys(DSP).forEach((k) => DB.set(k, DSP[k][3])); applyPrefs(); route(); };
 }
 function bindSettings() {
-  $('#nm').onchange = (e) => { DB.set('name', e.target.value.trim().slice(0, 30)); toast('تم الحفظ'); };
   document.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : (['theme', 'fr', 'fu'].includes(k) ? v : +v); DB.set(k, v); applyPrefs(); route(); });
   $('#exp').onclick = async () => { const blob = new Blob([JSON.stringify(await DB.exportAll())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `azkari-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href); };
   $('#imp').onclick = () => $('#file').click();
@@ -428,7 +425,7 @@ function bindSettings() {
 }
 const About = () => `<div class="top"><div><h1>عن سكينة</h1><p class="sub">رفيقك اليومي لذكر الله</p></div></div><div class="card"><p>سكينة تطبيق مجاني بلا إعلانات وبلا تتبّع. يعمل بدون إنترنت، ويحفظ تقدّمك على جهازك فقط.</p></div><div class="list" style="margin-top:14px"><a class="item" href="#/privacy"><span class="grow">سياسة الخصوصية</span></a><a class="item" href="#/terms"><span class="grow">شروط الاستخدام</span></a><a class="item" href="#/sources"><span class="grow">المصادر والرخص</span></a></div>`;
 const Profile = () => {
-  const nm = (DB.get('name', '') || '').trim(), u = Account.getUser();
+  const u = Account.getUser();
   let streak = 0; for (let i = 0; i < 400; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (DB.get(`active:${DB.dayKey(d)}`)) streak++; else if (i > 0) break; }
   const last = Quran.lastPos(), bm = DB.get('q:bm', []).length, L = (n) => String(n);
   const T = (n, l, ic, c) => `<div class="ptile"><span class="pti ${c}">${icon(ic)}</span><b>${L(n)}</b><small>${l}</small></div>`;
@@ -436,10 +433,9 @@ const Profile = () => {
   <div class="top pftop"><h1>رحلتك</h1></div>
   <div class="pfhero"><i class="spk s1"></i><i class="spk s2"></i>
     <button class="pfav" id="ph-pick" aria-label="صورة الملف الشخصي">${Account.avatar(128)}<span class="cam" aria-hidden="true">${icon('camera')}</span></button>
-    <h2>${nm ? `رحلة ${esc(nm)} مع سكينة` : 'رحلتك مع سكينة'}</h2>
+    <h2>رحلتك مع سكينة</h2>
     <p class="hdth">«أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»</p>
     <small class="hsrc">متفق عليه</small>
-    <button class="pfedit" id="nm-edit">${nm ? 'تعديل الاسم' : 'أضف اسمك'}</button>
   </div>
   <div class="pgrid">${T(streak, 'يوم متتالٍ من الاستخدام', 'fire', 'c-or')}${T(Quran.todayRead(), 'آية قرأتها اليوم', 'quran', 'c-gr')}${T(bm, 'آية محفوظة', 'fav', 'c-go')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads', 'c-pl')}</div>
   <a class="pfrow" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="pti c-tl">${icon('book')}</span><span class="pft"><b>${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</b><small>${last ? 'سورة ' + esc(Quran.surahName(last.s)) + ' · آية ' + nf(last.v) : 'سورة الفاتحة من البداية'}</small></span><span class="chev">${icon('chev')}</span></a>
@@ -524,7 +520,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   if (!sessionStorage.getItem('azk-s')) { sessionStorage.setItem('azk-s', '1'); if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/'); }
   if (Account.firstRun()) history.replaceState(null, '', location.pathname + location.search + '#/welcome');
   route();
-  await DB.init(); applyPrefs();
+  await DB.init(); DB.del('name'); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
   route(); Extra.schedule(); Prayer.schedule(); Prayer.upgradeLabel(); (window.requestIdleCallback || setTimeout)(() => { Quran.load().catch(() => {}); ['400 1em Naskh', '400 1em Schehe', '700 1em Kufi', '400 1em Cairo'].forEach((f) => document.fonts?.load(f, 'سكينة').catch(() => {})); }, { timeout: 5000 });
   { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { chk(); Prayer.schedule(); } }); }

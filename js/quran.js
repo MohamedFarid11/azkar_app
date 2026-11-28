@@ -244,6 +244,14 @@ export function bindPage(p) {
   const getWake = async () => { if (!DB.get('q:wake', false) || !('wakeLock' in navigator)) return; try { wl = await navigator.wakeLock.request('screen'); } catch {} };
   const relWake = () => { try { wl?.release(); } catch {} wl = null; };
   root.dataset.pc = DB.get('q:pg', 'def');
+  const tx = root.querySelector('.mtext');
+  const fit = () => { if (!tx.isConnected) return; tx.style.removeProperty('font-size'); if (DB.get('qfs', 1.6) > 1.65) return;
+    const hi0 = parseFloat(getComputedStyle(tx).fontSize) || 21, min = 14.5; let lo = min, hi = hi0, ok = min;
+    if (tx.scrollHeight <= tx.clientHeight + 1) return;
+    for (let i = 0; i < 9 && hi - lo > .25; i++) { const m = (lo + hi) / 2; tx.style.setProperty('font-size', m + 'px', 'important'); if (tx.scrollHeight <= tx.clientHeight + 1) { ok = m; lo = m; } else hi = m; }
+    tx.style.setProperty('font-size', ok + 'px', 'important'); };
+  fit(); document.fonts?.ready.then(fit); setTimeout(fit, 300);
+  const rz = () => fit(); window.addEventListener('resize', rz); (window.__mfit ||= []).forEach((f) => window.removeEventListener('resize', f)); window.__mfit = [rz];
   const run = (k) => { const [s, v] = k.split(':').map(Number); cur = { s, v }; hl(k); choose(k);
     if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
     playAyah(audio, s, v, () => toast('التلاوة تحتاج اتصالًا بالإنترنت'));

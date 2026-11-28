@@ -166,7 +166,7 @@ export function dayTimes() {
   const idx = list.findIndex((x) => x.k === n.name);
   let prev = idx > 0 ? list[idx - 1].at : (() => { const y = calc(c, new Date(now.getTime() - 864e5)); return y.isha; })();
   const frac = Math.min(1, Math.max(0, (now - prev) / (n.at - prev)));
-  return { list, next: n, nextStr: fmt(n.at, c), frac, label: c.label, mid: fmt(sun.middleOfTheNight, c), third: fmt(sun.lastThirdOfTheNight, c) };
+  return { list, next: n, nextStr: fmt(n.at, c), frac, label: c.label, mid: fmt(sun.middleOfTheNight, c), third: fmt(sun.lastThirdOfTheNight, c), duha: fmt(new Date(t.sunrise.getTime() + 15 * 6e4), c) };
 }
 export function widgetData(hijriOf) {
   const c = cfg(); if (!hasLoc(c)) return null; const days = [];

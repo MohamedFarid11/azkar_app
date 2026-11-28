@@ -18,7 +18,7 @@ export function feedback(k) {
   <div class="seg fbseg" role="tablist"><button role="tab" data-k="problem" aria-pressed="${P}">مشكلة</button><button role="tab" data-k="idea" aria-pressed="${!P}">اقتراح</button></div>
   <label class="fbl" for="fbm">رسالتك</label>
   <textarea id="fbm" class="ninp fbta" maxlength="1500" rows="7" placeholder="${P ? 'اكتب المشكلة بالتفصيل: في أي قسم؟ وماذا حدث؟' : 'اكتب فكرتك: ماذا تحب أن نضيف أو نحسّن؟'}" aria-describedby="fbc"></textarea>
-  <p class="sub fbc" id="fbc"><span id="fbn">0</span> / 1500</p>
+  <p class="sub fbc" id="fbc"><bdi dir="ltr"><span id="fbn">0</span> / 1500</bdi></p>
   <input id="fbname" class="ninp" maxlength="60" placeholder="الاسم (اختياري)" aria-label="الاسم (اختياري)" autocomplete="off">
   <p class="sub" style="margin:10px 4px">يُرفق رقم الإصدار ونوع الجهاز فقط.</p>
   <p class="fbres" id="fbr" role="status" aria-live="polite" hidden></p>

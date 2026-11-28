@@ -60,6 +60,11 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(AzkariHealth.class);
                   super.onCreate(savedInstanceState);
+                  try {
+                      android.webkit.WebView w = getBridge().getWebView();
+                      if (android.os.Build.VERSION.SDK_INT >= 33) w.getSettings().setAlgorithmicDarkeningAllowed(false);
+                      else if (android.os.Build.VERSION.SDK_INT >= 29) { w.getSettings().setForceDark(android.webkit.WebSettings.FORCE_DARK_OFF); w.setForceDarkAllowed(false); }
+                  } catch (Throwable t) { }
               }
           }
           JAVA
@@ -72,6 +77,11 @@ jobs:
           R=android/app/src/main/res; mkdir -p $R/drawable
           cp icons/ic_stat.png $R/drawable/ic_stat.png
           cp icons/ic_large.png $R/drawable/ic_large.png
+      - name: Turn off Android forced dark mode for the WebView (keeps our own light and dark themes)
+        run: |
+          S=android/app/src/main/res/values/styles.xml
+          sed -i '/<style name="AppTheme[^>]*>/a\        <item name="android:forceDarkAllowed">false</item>' $S
+          grep -c forceDarkAllowed $S
       - run: npx cap sync android
       - name: Show merged permissions and plugins
         run: |
