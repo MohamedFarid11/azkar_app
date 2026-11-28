@@ -117,7 +117,7 @@ let momentIdx = null;
 async function Home() {
   try { await Quran.load(); } catch {}
   const cats = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
-  const hr = new Date().getHours(), name = (DB.get('name', '') || '').trim();
+  const hr = new Date().getHours();
   const nowId = nowAdhkarId(hr);
   const timed = nowId !== 'after-prayer';
   const goalCats = ['morning', 'evening', 'sleep']; let d = 0, t = 0; goalCats.forEach((c) => { const [a, b] = catDone(c); d += a; t += b; });
@@ -137,7 +137,7 @@ async function Home() {
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
   const sel = DB.get('hq', []).map((h) => QCAT.find((x) => x[0] === h)).filter(Boolean), DEF8 = ['/learn/widget', '/khatma', '/wird', '/hifz', '/duas', '/learn/family', '/tasbeeh', '/more'].map((h) => QCAT.find((x) => x[0] === h)), quickSorted = sel.length ? sel : DEF8;
-  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}${name ? '، ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
+  return `<div class="home-head"><div><h1 id="greet" style="font-size:1.7rem">${greeting()}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}${homeSections({
     now: `<div class="grid fam2" style="margin-top:12px"><a class="card now" href="#/learn/family"><span class="nic">${icon('family')}</span><b>صلاة الأسرة</b><span class="meta">${(() => { const fd = DB.get('fam:' + DB.dayKey(), []), five = dt ? dt.list.filter((x) => x.k !== 'sunrise') : [], ci = five.reduce((m, x, i) => (x.at.getTime() <= Date.now() ? i : m), -1); return (ci >= 0 ? five[ci].label + ': ' + (fd.includes(ci) ? 'صلّيتم معًا' : 'لم تُسجَّل') : nf(fd.length) + ' من ٥'); })()}</span></a><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><b>${esc(cats[cid].title)}</b><span class="meta"><em class="go">${ap ? 'بعد صلاة ' + ap.label : timed ? 'حان وقتها' : 'اقتراح'} ▶</em> · ${nf(catDone(cid)[0])} / ${nf(cats[cid].count)}</span></a></div>`,
     moon: `<div style="margin-top:12px">${moonCard}</div>`,

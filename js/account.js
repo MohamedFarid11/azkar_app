@@ -30,7 +30,7 @@ export async function sync(manual) {
     const { fs, db } = fb, ref = fs.doc(db, 'users', user.uid), snap = await fs.getDoc(ref);
     let remote = {}; if (snap.exists()) { try { remote = JSON.parse(snap.data().blob || '{}'); } catch {} }
     const t = T(), dels = JSON.parse(localStorage.getItem('azsync:del') || '[]'), out = { ...remote }; let pulled = 0;
-    const keys = new Set([...C.DB.keys().filter((k) => SYNC.test(k)), ...Object.keys(remote), ...dels]);
+    const keys = new Set([...C.DB.keys().filter((k) => SYNC.test(k)), ...Object.keys(remote).filter((k) => SYNC.test(k)), ...dels]);
     applying = true;
     for (const k of keys) {
       const r = remote[k], lt = t[k] || 0, has = C.DB.keys().includes(k);
