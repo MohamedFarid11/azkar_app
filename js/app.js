@@ -341,7 +341,7 @@ const Profile = () => {
   const rc = Quran.readCount(), pc = Math.floor(rc / 6236 * 100), last = Quran.lastPos(), bm = DB.get('q:bm', []).length;
   const T = (n, l, ic) => `<div class="ptile"><span class="nic">${icon(ic)}</span><b>${nf(n)}</b><small>${l}</small></div>`;
   return `<div class="top"><h1>رحلتك</h1></div>
-  <div class="card prof-head"><a class="avbtn" href="#/account" aria-label="الحساب">${Account.avatar(88)}</a><h2>${nm ? esc(nm) : 'أهلًا بك'}</h2><p class="sub">${u ? esc(u.email || '') : 'بدون حساب، بياناتك على جهازك'}</p><p class="hdth">«أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ»</p><small class="sub">رواه البخاري (٦٤٦٤)، صحيح البخاري على sunnah.com</small></div>
+  <div class="card prof-head"><button class="avbtn" id="ph-pick" aria-label="صورة الملف الشخصي">${Account.avatar(88)}<span class="cam" aria-hidden="true">${icon('camera')}</span></button><h2>${nm ? esc(nm) : 'أهلًا بك'}</h2><p class="sub">${u ? esc(u.email || '') : 'بدون حساب، بياناتك على جهازك'}</p><p class="hdth">«أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ»</p><small class="sub">رواه البخاري (٦٤٦٤)، صحيح البخاري على sunnah.com</small></div>
   <div class="pgrid">${T(streak, 'يوم متتابع من الاستخدام', 'sun')}${T(pc, 'بالمئة مما قرأته من المصحف', 'quran')}${T(bm, 'آية محفوظة', 'fav')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads')}</div>
   <a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a>
   <div class="card"><h3 class="lh2">نيّتنا معك</h3><p>سكينة رفيق يعينك على الذكر والقرآن والصلاة، بلا إعلانات ولا تتبّع. بياناتك تبقى على جهازك، ولا تنتقل إلى السحابة إلا إذا أنشأت حسابًا بنفسك.</p></div>
@@ -376,7 +376,7 @@ async function route() {
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'learn') { html = b ? await Learn.page(b) : await Learn.hub(); after = () => Learn.bind(b); }
-  else if (a === 'profile') { html = Profile(); after = () => {}; }
+  else if (a === 'profile') { html = Profile(); after = Account.bindPhotoOnly; }
   else if (a === 'account') { html = Account.enabled ? Account.page() : ''; after = Account.bind; }
   else if (a === 'welcome') { html = Account.enabled ? Account.screen() : ''; after = Account.bind; }
   else if (a === 'duas') html = Extra.duas();

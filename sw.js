@@ -1,4 +1,4 @@
-const V = 'azkari-v28';
+const V = 'azkari-v29';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/icons.js', 'js/navicons.js', 'js/native.js', 'js/health.js', 'js/quran.js', 'js/prayer.js', 'js/notifpool.js', 'js/learn.js', 'js/account.js', 'js/fbconfig.js', 'data/learn.json', 'data/governorates.json', 'js/calendar.js', 'js/extras.js', 'js/vendor/adhan.js', 'data/quran.json', 'data/juz.json', 'data/pages.json', 'data/adhkar.json', 'manifest.webmanifest',
   'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', 'fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
@@ -9,7 +9,7 @@ self.addEventListener('message', (e) => { if (e.data === 'SKIP') self.skipWaitin
 const STATIC = /\/(fonts|icons|sounds)\/|\/data\/(quran|quran_en|pages|juz)\.json$/;
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  const url = new URL(r.url);
+  const url = new URL(r.url); if (url.pathname.includes('/download/')) return;
   if (STATIC.test(url.pathname)) { e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }))); return; }
   e.respondWith((async () => {
     try {

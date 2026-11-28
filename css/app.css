@@ -524,3 +524,7 @@ body.welcome #nav,body.welcome .appbar{display:none}
 .ticks{list-style:none;padding:0;margin:8px 0 0}.ticks li{padding:6px 0;padding-inline-start:26px;position:relative;line-height:1.7}
 .ticks li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--brand,#0f3d3e);font-weight:700}.ticks.off li:before{content:"•";color:var(--muted)}
 .welc{padding-top:max(10px,env(safe-area-inset-top))}.wlogo{width:72px;height:72px;margin-top:0}.welc h1{margin:8px 0 0;font-size:1.7rem}.wnote{margin:6px 0 10px;padding:9px 12px}.wbtn{margin-top:8px;padding:12px}.wbtn.wskip{margin-top:14px}.welc input{padding:12px}
+
+.phdlg{width:min(92vw,340px)}.phacts{display:flex;flex-direction:column;gap:10px}.phacts .chip{width:100%;justify-content:center;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.phacts .pri{background:var(--brand,#0f3d3e);color:#fff;border-color:transparent}.phacts .danger{color:#c0392b}.phacts .ghost{background:transparent;color:var(--muted)}
+.phdlg{margin:auto;inset:0}
