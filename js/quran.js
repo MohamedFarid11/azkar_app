@@ -15,6 +15,8 @@ export const surahName = (n) => Q[n - 1].a;
 export function searchSurahs(t) { const v = nz(t); return Q.filter((s) => nz(s.a).includes(v) || s.t.toLowerCase().includes(t.toLowerCase())).slice(0, 5); }
 export const readCount = () => C.DB.keys().filter((k) => k.startsWith('qr:')).reduce((a, k) => a + C.DB.get(k).length, 0);
 export const lastPos = () => C.DB.get('q:last', null);
+export const todayRead = () => C.DB.get('qd:' + C.DB.dayKey(), []).length;
+const markToday = (pairs) => { const k = 'qd:' + C.DB.dayKey(), a = C.DB.get(k, []), s = new Set(a); pairs.forEach(([x, y]) => s.add(x + ':' + y)); if (s.size !== a.length) C.DB.set(k, [...s]); };
 const bms = () => C.DB.get('q:bm', []);
 const isBm = (s, v) => bms().some((b) => b.s === s && b.v === v);
 const mark = (s, v) => `\u06DD${C.nf(v)}`;
@@ -96,7 +98,7 @@ export async function bindSurah(n, startV) {
   const seen = new Set(DB.get('qr:' + n, []));
   obs = new IntersectionObserver((es) => es.forEach((e) => {
     const v = +e.target.dataset.v;
-    if (e.isIntersecting && document.visibilityState === 'visible') { if (!seen.has(v) && !timers[v]) timers[v] = setTimeout(() => { seen.add(v); DB.set('qr:' + n, [...seen]); DB.set('q:last', { s: n, v }); C.markActive(); delete timers[v]; }, 2500); }
+    if (e.isIntersecting && document.visibilityState === 'visible') { if (!seen.has(v) && !timers[v]) timers[v] = setTimeout(() => { seen.add(v); DB.set('qr:' + n, [...seen]); markToday([[n, v]]); DB.set('q:last', { s: n, v }); C.markActive(); delete timers[v]; }, 2500); }
     else if (timers[v]) { clearTimeout(timers[v]); delete timers[v]; }
   }), { threshold: .8 });
   root.querySelectorAll('.ayah').forEach((a) => obs.observe(a));
@@ -209,7 +211,7 @@ export function bindPage(p) {
   if (location.hash.endsWith('/play')) setTimeout(() => run(cur0()), 200);
   { const l0 = vs[vs.length - 1]; if (l0) DB.set('q:last', { s: l0[0], v: l0[1], p }); } // reading position is saved the moment a page opens
   // read tracking: page open and visible for 8s
-  timers.page = setTimeout(() => { if (document.visibilityState !== 'visible') return; const by = {}; vs.forEach(([s, v]) => (by[s] ||= []).push(v)); for (const s in by) DB.set('qr:' + s, [...new Set([...DB.get('qr:' + s, []), ...by[s]])]); const l = vs[vs.length - 1]; DB.set('q:last', { s: l[0], v: l[1], p }); C.markActive(); }, 8000);
+  timers.page = setTimeout(() => { if (document.visibilityState !== 'visible') return; const by = {}; vs.forEach(([s, v]) => (by[s] ||= []).push(v)); for (const s in by) DB.set('qr:' + s, [...new Set([...DB.get('qr:' + s, []), ...by[s]])]); markToday(vs); const l = vs[vs.length - 1]; DB.set('q:last', { s: l[0], v: l[1], p }); C.markActive(); }, 8000);
   if (location.hash.split('/')[4] && /^\d+$/.test(location.hash.split('/')[4]) && location.hash.split('/')[3] !== 'p') {}
 }
 export function init(ctx) { C = ctx; }

@@ -60,7 +60,7 @@ export function card() {
 const LI = (t) => `<li>${C.esc(t)}</li>`;
 export function page() {
   const { esc } = C, nm = (C.DB.get('name', '') || '').trim(), last = +localStorage.getItem(LK) || 0, ph = C.DB.get('photo', '');
-  const head = `<div class="card acct-head"><button class="avbtn" id="ph-pick" aria-label="اختيار صورة">${avatar(104)}<span class="cam" aria-hidden="true">${C.icon('camera')}</span></button><h2>${nm ? esc(nm) : 'ضيفنا الكريم'}</h2><p class="sub">${user ? esc(user.email || '') : 'تستخدم التطبيق بدون حساب'}</p><p class="sub" style="font-size:.8rem">${ph ? 'اضغط على الصورة لتغييرها أو إزالتها' : 'الصورة اختيارية، اضغط للاختيار، وتُحفظ على جهازك'}</p></div>`;
+  const head = `<div class="card acct-head"><button class="avbtn" id="ph-pick" aria-label="اختيار صورة">${avatar(104)}<span class="cam" aria-hidden="true">${C.icon('camera')}</span></button><h2>${nm ? esc(nm) : 'ضيفنا الكريم'}</h2><p class="sub">${user ? 'مسجّل الدخول' : 'تستخدم التطبيق بدون حساب'}</p><p class="sub" style="font-size:.8rem">${ph ? 'اضغط على الصورة لتغييرها أو إزالتها' : 'الصورة اختيارية، اضغط للاختيار، وتُحفظ على جهازك'}</p></div>`;
   let st;
   if (!enabled) st = `<div class="card"><p>الحساب غير مفعّل في هذه النسخة.</p></div>`;
   else if (user && ok()) st = `<div class="card acct"><div class="srow"><b>الحساب</b><span>مسجّل الدخول</span></div><div class="srow"><b>المزامنة</b><span>${last ? 'آخر مرة: ' + esc(new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(last)) : 'لم تتم بعد'}</span></div><div class="famrow"><button class="chip" id="ac-sync">زامن الآن</button><button class="chip" id="ac-out">تسجيل الخروج</button></div><button class="wlink" id="ac-del" style="color:#c0392b">حذف الحساب وبياناتي السحابية</button></div>`;
@@ -88,7 +88,12 @@ export async function photoFlow() {
   const ok2 = await sheet(`<h3 class="lh2" style="margin:0 0 12px">استخدام هذه الصورة؟</h3><div style="text-align:center"><img class="av" src="${url}" width="140" height="140" alt=""></div><div class="phacts" style="margin-top:16px"><button data-a="ok" class="chip pri">تأكيد</button><button data-a="x" class="chip ghost">إلغاء</button></div>`);
   if (ok2 === 'ok') { C.DB.set('photo', url); C.route(); C.toast('تم حفظ الصورة'); }
 }
-export const bindPhotoOnly = () => bindPhoto();
+export const bindPhotoOnly = () => { bindPhoto(); const n = document.getElementById('nm-edit'); if (n) n.onclick = () => nameFlow(); };
+export async function nameFlow() {
+  const cur = (C.DB.get('name', '') || '').trim();
+  const v = await new Promise((res) => { const d = document.createElement('dialog'); d.className = 'phdlg'; d.innerHTML = `<h3 class="lh2" style="margin:0 0 12px">ما اسمك؟</h3><input id="nmi" type="text" maxlength="30" value="${C.esc(cur)}" placeholder="الاسم يظهر لك فقط" style="width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit"><div class="phacts" style="margin-top:14px"><button data-a="ok" class="chip pri">حفظ</button><button data-a="x" class="chip ghost">إلغاء</button></div>`; document.body.appendChild(d); let out = null; d.onclick = (e) => { const k = e.target.closest('[data-a]')?.dataset.a; if (k === 'ok') { out = d.querySelector('#nmi').value.trim().slice(0, 30); d.close(); } else if (k || e.target === d) d.close(); }; d.addEventListener('close', () => { setTimeout(() => d.remove(), 300); res(out); }); d.showModal(); });
+  if (v === null) return; if (v) C.DB.set('name', v); else C.DB.del('name'); C.route();
+}
 function bindPhoto() {
   const pk = document.getElementById('ph-pick'); if (pk) pk.onclick = () => photoFlow();
 }

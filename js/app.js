@@ -9,6 +9,7 @@ import * as Health from './health.js';
 import * as Extra from './extras.js';
 import * as Learn from './learn.js';
 import * as Account from './account.js';
+import { BUILD } from './version.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nf = (n) => Number(n).toLocaleString('ar-EG');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -66,7 +67,7 @@ function renderNav(path) {
   const moreSet = ['/tasbeeh', '/favorites', '/stats', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
-    return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
+    return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur)}<span>${l}</span></a>`;
   }).join('');
 }
 
@@ -267,7 +268,7 @@ function bindTasbeeh() {
 const Soon = (t, d) => `<div class="top"><div><h1>${t}</h1></div></div><div class="card empty">${icon('clock').replace('<svg', '<svg style="width:40px;height:40px;color:var(--gold)"')}<p style="margin-top:10px"><b>قريبًا</b></p><p class="sub">${d}</p></div>`;
 
 const DEV = { name: 'Eng Mohamed Farid', fb: 'https://www.facebook.com/share/1BJRSXU8S2/?mibextid=wwXIfr', tel: '01023226761', intl: '201023226761' };
-const VERSION = '1.0.0';
+const VERSION = BUILD === 'dev' ? 'تجريبي' : BUILD;
 function devCredit() {
   return `<footer class="mfoot2"><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 3.3 4-.6.6 4 3.3 2.4-2.3 3.3.6 4-4-.1L12 22l-2.6-3.7-4 .1.6-4L3.7 11.3 7 8.9l.6-4 4 .6z"/></svg><i></i></div>
   <p class="mf-app"><b>سكينة</b> · الإصدار <span dir="ltr">${VERSION}</span></p>
@@ -338,14 +339,22 @@ const About = () => `<div class="top"><div><h1>عن سكينة</h1><p class="sub
 const Profile = () => {
   const nm = (DB.get('name', '') || '').trim(), u = Account.getUser();
   let streak = 0; for (let i = 0; i < 400; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (DB.get(`active:${DB.dayKey(d)}`)) streak++; else if (i > 0) break; }
-  const rc = Quran.readCount(), pc = Math.floor(rc / 6236 * 100), last = Quran.lastPos(), bm = DB.get('q:bm', []).length;
-  const T = (n, l, ic) => `<div class="ptile"><span class="nic">${icon(ic)}</span><b>${nf(n)}</b><small>${l}</small></div>`;
-  return `<div class="top"><h1>رحلتك</h1></div>
-  <div class="card prof-head"><button class="avbtn" id="ph-pick" aria-label="صورة الملف الشخصي">${Account.avatar(88)}<span class="cam" aria-hidden="true">${icon('camera')}</span></button><h2>${nm ? esc(nm) : 'أهلًا بك'}</h2><p class="sub">${u ? esc(u.email || '') : 'بدون حساب، بياناتك على جهازك'}</p><p class="hdth">«أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ»</p><small class="sub">رواه البخاري (٦٤٦٤)، صحيح البخاري على sunnah.com</small></div>
-  <div class="pgrid">${T(streak, 'يوم متتابع من الاستخدام', 'sun')}${T(pc, 'بالمئة مما قرأته من المصحف', 'quran')}${T(bm, 'آية محفوظة', 'fav')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads')}</div>
-  <a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a>
-  <div class="card"><h3 class="lh2">نيّتنا معك</h3><p>سكينة رفيق يعينك على الذكر والقرآن والصلاة، بلا إعلانات ولا تتبّع. بياناتك تبقى على جهازك، ولا تنتقل إلى السحابة إلا إذا أنشأت حسابًا بنفسك.</p></div>
-  <div class="famrow"><a class="chip" href="#/account">الحساب والمزامنة</a><a class="chip" href="#/stats">الإحصاءات</a></div>`;
+  const last = Quran.lastPos(), bm = DB.get('q:bm', []).length, L = (n) => String(n);
+  const T = (n, l, ic, c) => `<div class="ptile"><span class="pti ${c}">${icon(ic)}</span><b>${L(n)}</b><small>${l}</small></div>`;
+  return `<div class="pf">
+  <div class="top pftop"><h1>رحلتك</h1></div>
+  <div class="pfhero"><i class="spk s1"></i><i class="spk s2"></i>
+    <button class="pfav" id="ph-pick" aria-label="صورة الملف الشخصي">${Account.avatar(128)}<span class="cam" aria-hidden="true">${icon('camera')}</span></button>
+    <h2>${nm ? `رحلة ${esc(nm)} مع سكينة` : 'رحلتك مع سكينة'}</h2>
+    <p class="hdth">«أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»</p>
+    <small class="hsrc">متفق عليه</small>
+    <button class="pfedit" id="nm-edit">${nm ? 'تعديل الاسم' : 'أضف اسمك'}</button>
+  </div>
+  <div class="pgrid">${T(streak, 'يوم متتالٍ من الاستخدام', 'fire', 'c-or')}${T(Quran.todayRead(), 'آية قرأتها اليوم', 'quran', 'c-gr')}${T(bm, 'آية محفوظة', 'fav', 'c-go')}${T(tsbTotal(today()), 'تسبيحة اليوم', 'beads', 'c-pl')}</div>
+  <a class="pfrow" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="pti c-tl">${icon('book')}</span><span class="pft"><b>${last ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</b><small>${last ? 'سورة ' + esc(Quran.surahName(last.s)) + ' · آية ' + nf(last.v) : 'سورة الفاتحة من البداية'}</small></span><span class="chev">${icon('chev')}</span></a>
+  <a class="pfrow" href="#/account"><span class="pti c-bl">${icon('user')}</span><span class="pft"><b>الحساب والمزامنة</b><small>${u ? 'مسجّل الدخول، المزامنة تعمل' : 'اختياري، بياناتك على جهازك'}</small></span><span class="chev">${icon('chev')}</span></a>
+  <div class="pfnote"><h3><span class="pti c-gr s">${icon('heart')}</span> نيّتنا</h3><p>سكينة مجاني بالكامل، بلا إعلانات ولا تتبّع. بياناتك تبقى على جهازك، ولا تنتقل إلى السحابة إلا إذا أنشأت حسابًا بنفسك. نسأل الله أن ينفعك به.</p></div>
+  </div>`;
 };
 const Privacy = () => `<div class="top"><h1>سياسة الخصوصية</h1></div><div class="card"><p>${Account.enabled ? 'لا نجمع أي بيانات إلا إذا أنشأت حسابًا بنفسك. بدون حساب، كل ما تفعله في سكينة يُحفظ على جهازك فقط ولا يُرسل إلى أي خادم.' : 'لا نجمع أي بيانات شخصية. كل ما تفعله في سكينة (العدّادات، المفضلة، الإعدادات، الإحصاءات) يُحفظ في متصفحك على جهازك فقط، ولا يُرسل إلى أي خادم.'}</p><p style="margin-top:10px">لا نستخدم أدوات تحليلات أو إعلانات أو ملفات تعريف ارتباط للتتبّع. الأذونات (كالموقع والإشعارات) ستُطلب فقط عند إضافة ميزات تحتاجها، مع شرح السبب.</p><p style="margin-top:10px">يمكنك تصدير بياناتك أو مسحها كلها من الإعدادات في أي وقت. مسح بيانات المتصفح يحذفها أيضًا، فاحتفظ بنسخة احتياطية.</p>${Account.enabled ? '<p style="margin-top:10px">عند إنشاء حساب (اختياري) نخزّن إيميلك وبيانات المزامنة على خوادم Google (Firebase) مربوطة بحسابك: المفضلة، العلامات، العدّادات، الملاحظات، الإعدادات ومكان القراءة. سجل الصلاة والموقع وسجل صلاة الأسرة لا تُرسل أبدًا. لا نستخدم التحليلات أو الإعلانات. يمكنك حذف حسابك وكل بياناتك السحابية من الإعدادات في أي وقت.</p>' : ''}</div>`;
 const Terms = () => `<div class="top"><h1>شروط الاستخدام</h1></div><div class="card"><p>سكينة مقدَّم كما هو، مجانًا، لأغراض العبادة والتذكير. نبذل جهدنا في دقة المحتوى، وإن وجدت خطأً فنرجو التنبيه عليه لنصحّحه.</p><p style="margin-top:10px">التطبيق ليس مرجعًا للفتوى. للمسائل الشرعية ارجع لأهل العلم.</p></div>`;

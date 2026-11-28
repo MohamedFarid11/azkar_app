@@ -17,10 +17,16 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare web assets
         run: |
+          printf "export const BUILD = '%s';\n" "${{ github.run_number }}" > js/version.js
           mkdir www
           cp -r index.html css js data fonts icons manifest.webmanifest sw.js www/
       - run: npm install --legacy-peer-deps
       - run: npx cap add android
+      - name: Android version number follows the build number
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n 'versionCode\|versionName' android/app/build.gradle
+          grep -q "versionCode ${{ github.run_number }}" android/app/build.gradle
       - name: Bundle Google sign-in library (the plugin leaves it out by default and crashes at startup without it)
         run: |
           grep -q '^ext {' android/variables.gradle
@@ -98,12 +104,13 @@ jobs:
           SHA=$(sha256sum sakina.apk | cut -d' ' -f1); SIZE=$(stat -c %s sakina.apk)
           cp sakina.apk /tmp/sakina.apk
           git fetch origin main
-          git checkout -q -B main origin/main
+          git checkout -q -f -B main origin/main
+          printf "export const BUILD = '%s';\n" "${{ github.run_number }}" > js/version.js
           mkdir -p download
           cp /tmp/sakina.apk download/sakina.apk
           printf '{"build":"%s","size":%s,"sha256":"%s","date":"%s"}\n' "${{ github.run_number }}" "$SIZE" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > download/version.json
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          git add download/sakina.apk download/version.json
+          git add download/sakina.apk download/version.json js/version.js
           git commit -qm "Publish sakina.apk build ${{ github.run_number }} [skip ci]"
           git push origin HEAD:main
           curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
