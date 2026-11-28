@@ -84,6 +84,8 @@ const SRC = [
     ['التلاوات', 'everyayah.com · الحقوق لقرّائها وناشريها', 'https://everyayah.com'],
     ['الإذاعات', 'قائمة MP3Quran (MIT) · البث لأصحابه', 'https://mp3quran.net/eng/api'],
     ['بث الكعبة', 'قناة القرآن الكريم الرسمية على يوتيوب، تفتح خارج التطبيق', 'https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85--11'],
+    ['أذان مكة والمدينة (رابط)', 'هيئة الإذاعة والتلفزيون السعودية · الحقوق لأصحابها · يفتح خارج التطبيق', 'https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D8%B3%D9%86%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9-5'],
+    ['أذان مصر (رابط)', 'إذاعة القرآن الكريم · مصر · الحقوق لأصحابها · يفتح خارج التطبيق', 'https://misrquran.gov.eg/'],
     ['أذان ١', 'Atcovi · CC BY-SA 4.0 · عُدّل مستوى الصوت', 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'],
     ['أذان ٢', 'ejaz215 · CC BY 3.0 · عُدّل مستوى الصوت', 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg'],
     ['أذان ٣', 'Isaacayodele32 · CC BY-SA 4.0 · عُدّل مستوى الصوت وأُزيل القصّ', 'https://commons.wikimedia.org/wiki/File:Call_to_prayer.ogg']]],
