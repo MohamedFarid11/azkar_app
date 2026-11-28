@@ -20,13 +20,14 @@ jobs:
           cp -r index.html css js data fonts icons manifest.webmanifest sw.js www/
       - run: npm install
       - run: npx cap add android
+      - run: pip install pillow
       - name: Android config (permissions, icons)
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><application#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
-          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do set -- $d; convert icons/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png; cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png; rm -f $R/mipmap-$1/ic_launcher_foreground.png; done
+          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do set -- $d; python3 -c "from PIL import Image;Image.open('icons/icon-512.png').convert('RGBA').resize(($2,$2)).save('$R/mipmap-$1/ic_launcher.png')"; cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png; rm -f $R/mipmap-$1/ic_launcher_foreground.png; done
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
