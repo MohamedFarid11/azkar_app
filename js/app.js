@@ -7,6 +7,7 @@ import * as Prayer from './prayer.js';
 import * as Cal from './calendar.js';
 import * as Health from './health.js';
 import * as Extra from './extras.js';
+import * as Learn from './learn.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nf = (n) => Number(n).toLocaleString('ar-EG');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,7 +54,7 @@ function applyPrefs() {
 }
 
 const ctx = { shiftH: (d) => Cal.shiftH(d), today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
-[Quran, Prayer, Cal, Extra, Health].forEach((m) => m.init(ctx));
+[Quran, Prayer, Cal, Extra, Health, Learn].forEach((m) => m.init(ctx));
 ctx.widget = () => { try { Native.saveWidget(Prayer.widgetData((d) => Cal.hijriLabel(d))); } catch {} };
 function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
@@ -108,25 +109,27 @@ async function Home() {
   if (dt) { const five = dt.list; prayerCard = `<a class="hero pray" href="#/prayer"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${ia ? `<p class="sub plab">${icon('sun')}الصلاة قائمة بعد</p><div class="pnrow"><h1 class="pname">إقامة ${ia.label}</h1><span class="ptime">${Prayer.fmtAt(iat)}</span></div>` : `<p class="sub plab">${icon(PIC[dt.next.name] || 'sun')}الصلاة القادمة</p><div class="pnrow"><h1 class="pname">${dt.next.label}</h1><span class="ptime">${dt.nextStr}</span></div>`}</div><div class="chip-lite pcd">متبقٍّ <b id="pcd" data-at="${(ia ? iat : dt.next.at).getTime()}">${Prayer.countdown(ia ? iat : dt.next.at)}</b></div></div>${ia ? `<div class="bar bar-light" style="margin:16px 0 6px"><i style="width:${Math.min(100, (Date.now() - ia.at.getTime()) / (iq * 600))}%"></i></div><p class="sub" style="font-size:.74rem;margin:0 0 10px">الإقامة بعد الأذان بـ ${nf(iq)} دقيقة (حسب إعدادك)</p>` : `<div class="bar bar-light" style="margin:16px 0"><i style="width:${dt.frac * 100}%"></i></div>`}<div class="ptimes">${five.map((x) => `<div class="${x.k === (ia ? ia.k : dt.next.name) ? 'on' : ''}">${icon(PIC[x.k] || 'sun')}<small>${x.label}</small><b>${x.str}</b></div>`).join('')}</div><div class="psec"><span>${icon('sun')}<em>الضحى</em> <b>${new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: !Prayer.cfg().h24 }).format(new Date(five.find((x) => x.k === 'sunrise').at.getTime() + 15 * 60000))}</b></span><span>${icon('moon')}<em>منتصف الليل</em> <b>${dt.mid}</b></span><span>${icon('star')}<em>الثلث الأخير</em> <b>${dt.third}</b></span></div></a>`; }
   else prayerCard = `<a class="hero pray" href="#/prayer"><p class="sub">مواقيت الصلاة</p><h1 style="font-size:1.4rem;margin:4px 0 8px">حدّد موقعك لعرض الصلاة القادمة</h1><span class="chip-lite">تحديد الموقع</span></a>`;
   const mp = Cal.moon();
-  const moonCard = `<a class="card moon" href="#/calendar"><div class="grow"><b class="hd">${nf(tp.d)} ${tp.month} ${nf(tp.y).replace(/[٬,]/g, "")}</b><span class="meta gold">${rm.now ? 'اليوم ' + nf(rm.day) + ' من رمضان' : ne ? esc(ne.label) + ' بعد ' + nf(ne.days) + ' يوم (تقديري)' : ''}</span><span class="meta hnote">بتقويم أم القرى، وقد يختلف عن الرسمي في مصر بيوم</span></div><span class="mglyph" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--mdark)"/><path d="${mp.path}" fill="var(--mlight)"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg></span><div class="mtxt"><b>${mp.name}</b><span class="meta">المضيء ${nf(Math.round(mp.illum * 100))}٪ (تقريبي)</span></div></a>`;
+  const moonCard = `<a class="card moon" href="#/calendar"><div class="grow"><b class="hd">${nf(tp.d)} ${tp.month} ${nf(tp.y).replace(/[٬,]/g, "")}</b><span class="meta gold">${rm.now ? 'اليوم ' + nf(rm.day) + ' من رمضان' : ne ? esc(ne.label) + ' بعد ' + nf(ne.days) + ' يوم (تقديري)' : ''}</span><span class="meta hnote">بتقويم أم القرى، وقد يختلف عن الرسمي في مصر بيوم</span></div><span class="mglyph" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--mdark)"/><path d="${mp.path}" fill="var(--mlight)"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg></span><div class="mtxt"><b>${mp.name}</b><span class="meta">المضيء ${nf(Math.round(mp.illum * 100))}٪ (تقريبي)</span></div><span class="mchev" aria-hidden="true">${icon('back')}</span></a>`;
   const pool = DATA.items.filter((i) => ['morning', 'evening', 'after-prayer', 'sleep', 'istighfar', 'karb', 'distress'].includes(i.categoryId) && i.repeatCount <= 3 && i.arabicText.length < 260);
   if (momentIdx === null) momentIdx = Math.floor(Math.random() * pool.length);
   const mo = pool[momentIdx % pool.length], vod = Quran.verseOfDay();
   const last = Quran.lastPos(), rc = Quran.readCount();
   const qu = DB.get('qu', {}), qused = Object.values(qu).some((v) => v > 0);
   const quick = [['/tasbeeh', 'المسبحة', 'beads'], ['/prayer/qibla', 'القبلة', 'compass'], ['/duas', 'الأدعية', 'heart'], ['/favorites', 'المفضلة', 'fav'], ['/calendar', 'التقويم', 'cal'], ['/reminders', 'التذكيرات', 'clock'], ['/stats', 'الإحصاءات', 'chart'], ['/settings', 'الإعدادات', 'gear']], quickSorted = quick.map((q, i) => [q, i]).sort((x, y) => (qu[y[0][0]] || 0) - (qu[x[0][0]] || 0) || x[1] - y[1]).map((x) => x[0]);
-  return `<div class="home-head"><div><h1 style="font-size:1.7rem">${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div>
+  return `<div class="home-head"><div><h1 style="font-size:1.7rem">${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}${name ? ' يا ' + esc(name) : ''}</h1><p class="sub">${esc(greg())}</p></div><div class="hh-act"><button class="round-btn" id="tg2" aria-label="تبديل الوضع الليلي والنهاري">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>${Prayer.placeLabel() ? `<a class="loc-chip" href="#/prayer">${icon('compass')}<span>${esc(Prayer.placeLabel())}</span></a>` : `<a class="loc-chip ask" href="#/prayer">${icon('compass')}<span>فعّل الموقع لعرض محافظتك</span></a>`}</div></div>
   <div id="hmain">${prayerCard}
   <div class="grid" style="margin-top:12px"><a class="card now${ap ? ' lit' : ''}" href="#/adhkar/${cid}"><span class="nic">${icon(cats[cid].icon || 'star')}</span><small class="gold">${ap ? 'بعد صلاة ' + ap.label + ' الآن' : timed ? 'الآن وقت' : 'اقتراح'}</small><b>${esc(cats[cid].title)}</b><span class="meta">${nf(catDone(cid)[0])} / ${nf(cats[cid].count)} اليوم</span><span class="bar"><i style="width:${cats[cid].count ? catDone(cid)[0] / cats[cid].count * 100 : 0}%"></i></span></a>
   <a class="card now" href="#/quran/s/${last ? last.s : 1}${last ? '/' + last.v : ''}"><span class="nic">${icon('book')}</span><small class="gold">${last ? 'متابعة القراءة' : 'ابدأ القراءة'}</small><b>${last ? 'سورة ' + esc(Quran.surahName(last.s)) : 'سورة الفاتحة'}</b><span class="meta">${last ? 'الآية ' + nf(last.v) : 'من البداية'}</span></a></div>
-  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>
   <div style="margin-top:12px">${moonCard}</div>
   <div class="qcard"><div class="row qhead"><h2>وصول سريع</h2>${qused ? '<small class="sub">مرتبة حسب استخدامك</small>' : ''}</div><div class="qgrid">${quickSorted.map(([h, l, i], k) => `<a href="#${h}" data-q="${h}"><span class="qi q${k % 4}">${icon(i)}</span><small>${l}</small></a>`).join('')}</div></div>
+  <div class="card lcard"><div class="row qhead"><h2>تعلّم وتعبّد</h2><a class="sub" href="#/learn">الكل</a></div><div class="lchips"><a href="#/adhkar/ruqyah">الرقية</a><a href="#/learn/salah">تعليم الصلاة</a><a href="#/learn/family">صلاة الأسرة</a><a href="#/learn/hajj">الحج والعمرة</a><a href="#/learn/widget">الويدجت</a></div></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>تقدّم اليوم</b><span class="sub">${t ? `${nf(d)} من ${nf(t)} ذكرًا (صباح ومساء ونوم)` : ''}</span></div><div class="bar" style="margin-top:10px"><i style="width:${t ? d / t * 100 : 0}%"></i></div>${DB.get('goal:tsb', 0) ? `<p class="sub" style="margin-top:10px">التسبيح: ${nf(tsbTotal(today()))} من ${nf(DB.get('goal:tsb'))}</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(tsbTotal(today()) / DB.get('goal:tsb'), 1) * 100}%"></i></div>` : ''}</div>
   <div class="grid" style="margin-top:12px;grid-template-columns:1fr"><a class="card tile" href="#/quran">${icon('book')}<b>الختمة</b><span class="meta">${nf(rc)} من ${nf(6236)} آية</span><span class="bar"><i style="width:${rc / 6236 * 100}%"></i></span></a></div>
   <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>آية اليوم</b><span class="chip-lite dim">${esc(vod.name)} · ${nf(vod.v)}</span></div><p class="zekr" style="margin:12px 0;font-size:1.5rem;line-height:2.1">${esc(vod.text)}</p><div class="reader-actions" style="margin:0"><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}">في المصحف</a><a class="btn ghost sm" href="#/quran/s/${vod.s}/${vod.v}/play">استمع</a></div></div>
   <div class="card verse" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>ذكر اللحظة</b>${mo.repeatCount > 1 ? `<span class="chip-lite dim">${nf(mo.repeatCount)} مرات</span>` : ''}</div><p class="zekr" style="margin:12px 0;font-size:1.3rem;line-height:2.1">${esc(mo.arabicText)}</p>${mo.source ? `<p class="src" style="margin:0 0 10px">${esc(mo.source)}</p>` : ''}<div class="reader-actions" style="margin:0"><button class="btn ghost sm" id="another">ذكر آخر</button><a class="btn ghost sm" href="#/adhkar/${mo.categoryId}/${mo.order - 1}">افتحه</a></div></div></div>`;
 }
 function bindHome() {
+  $('#tg2')?.addEventListener('click', () => { DB.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyPrefs(); route(); });
   document.querySelectorAll('[data-q]').forEach((el) => el.addEventListener('click', () => { const u = DB.get('qu', {}); u[el.dataset.q] = (u[el.dataset.q] || 0) + 1; DB.set('qu', u); }));
   const cd = $('#pcd'); if (cd) { const iv = setInterval(() => { const e = $('#pcd'); if (!e) return clearInterval(iv); if (Date.now() >= +e.dataset.at) { clearInterval(iv); return route(); } e.textContent = Prayer.countdown(new Date(+e.dataset.at)); }, 20000); }
   $('#another')?.addEventListener('click', () => { momentIdx = (momentIdx ?? 0) + 1 + Math.floor(Math.random() * 5); route(); });
@@ -278,7 +281,7 @@ function More() {
   ${S('s-green', 'القرآن', 'القراءة والاستماع والختمة', 'quran', [R('/quran', 'المصحف', 'quran', '١١٤ سورة'), R('/quran/listen', 'استمع', 'beads', 'تلاوة آية بآية'), R('/quran/bookmarks', 'العلامات', 'fav', 'آياتك المحفوظة'), R('/stats', 'تقدّم الختمة', 'chart', 'من قراءتك الفعلية')], true)}
   ${S('s-blue', 'العبادات والدعاء', 'الأذكار والتسبيح والتذكير', 'heart', [R('/adhkar', 'الأذكار', 'book', nf(DATA.items.length) + ' ذكرًا'), R('/duas', 'الأدعية', 'heart', 'مرتبة بالمواضيع'), R('/tasbeeh', 'المسبحة', 'beads', 'عدّاد وأهداف'), R('/reminders', 'التذكيرات', 'clock', 'صباح ومساء ونوم')], true)}
   ${S('s-gold', 'الوقت والمكان', 'المواقيت والقبلة والتقويم', 'clock', [R('/prayer', 'مواقيت الصلاة', 'clock', 'حسب موقعك'), R('/prayer/qibla', 'القبلة', 'compass', 'بوصلة واتجاه'), R('/prayer/track', 'متابعة الصلاة', 'chart', 'سجّل صلواتك'), R('/calendar', 'التقويم الهجري', 'cal', 'مناسبات وتحويل')], false)}
-  ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
+  ${S('s-plum', 'خاص بك', 'المفضلة والإحصاءات والإعدادات', 'gear', [R('/favorites', 'المفضلة', 'fav', nf(favs().length) + ' محفوظ'), R('/learn', 'تعلّم وتعبّد', 'book', 'الصلاة والحج والأسرة'), R('/stats', 'الإحصاءات', 'chart', 'تقدّمك الفعلي'), R('/settings', 'الإعدادات', 'gear', 'المظهر والبيانات')], false)}
   ${S('s-slate', 'عن التطبيق', 'الخصوصية والشروط', 'star', [R('/about', 'عن أذكاري', 'star', 'رفيقك اليومي'), R('/privacy', 'الخصوصية', 'shield', 'بياناتك على جهازك'), R('/terms', 'الشروط', 'book', 'شروط الاستخدام')], false)}
   ${devCredit()}`;
 }
@@ -338,6 +341,7 @@ const NotFound = () => `<div class="card empty"><p>الصفحة غير موجو�
 /* ---------- router ---------- */
 async function route() {
   const path = location.hash.slice(1) || '/'; const [, a, b, c] = path.split('/');
+  document.body.classList.toggle('on-home', path === '/');
   leaveAll(); renderNav(path); if (!path.startsWith('/calendar')) ctx.state.cal = null;
   if (!DATA) { view.innerHTML = '<div class="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'; return; }
   let html = '', after = () => {};
@@ -358,6 +362,7 @@ async function route() {
   else if (a === 'prayer' && b === 'track') { html = Prayer.track(); after = Prayer.bindTrack; }
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
+  else if (a === 'learn') { html = b ? await Learn.page(b) : await Learn.hub(); after = () => Learn.bind(b); }
   else if (a === 'duas') html = Extra.duas();
   else if (a === 'notifications') { html = Health.view(); after = Health.bind; }
   else if (a === 'reminders') { html = Extra.reminders(); after = Extra.bindReminders; }

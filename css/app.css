@@ -473,3 +473,22 @@ dialog[open]{animation:sheet .26s var(--ease)}
 .card.now>.bar{margin-top:6px}
 .qcard .qi{width:64px;height:64px}
 .hero.pray .ptimes>div.on,:root:not([data-theme=dark]) .hero.pray .ptimes>div.on{background:#d9b878;color:#16231d;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:none}
+/* ===== v22: exact section order + reference header ===== */
+.on-home .appbar{display:none}
+.on-home main{padding-top:max(18px,env(safe-area-inset-top))}
+.home-head{align-items:center}
+.hh-act{display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
+.round-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--gold);display:flex;align-items:center;justify-content:center;padding:0}
+.round-btn svg{width:22px;height:22px}
+.hh-act .loc-chip{max-width:none}
+.mchev{display:flex;align-items:center;color:var(--muted)}.mchev svg{width:22px;height:22px;transform:scaleX(-1)}
+.card.moon{align-items:center}
+.qcard{margin-top:14px}
+
+/* v22 learn */
+.lq{margin:8px 0}.lq .ar{font-family:var(--quran-font,inherit);font-size:1.2em;line-height:2;margin:0 0 6px}.lq small{color:var(--muted,#667)}
+.lh{font-size:1.05em;margin:16px 4px 4px}
+.famrow,.lchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip.fam,.lchips a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;text-decoration:none}
+.chip.fam.on{background:var(--brand,#0f3d3e);color:#fff;border-color:transparent}
+.lcard{margin-top:12px}.lcard .qhead{display:flex;justify-content:space-between;align-items:center}
