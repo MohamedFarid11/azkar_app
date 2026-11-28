@@ -22,15 +22,35 @@ export function calendar(cursor) {
   const wd = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'], r = ramadan();
   const evs = days.flatMap((d) => ev(hij(d).m, hij(d).d).map((e) => [d, e]));
   const nowH = hij(new Date());
-  return `<div class="top"><div><h1>التقويم الهجري</h1><p class="sub">اليوم: ${nf(nowH.d)} ${MONTHS[nowH.m - 1]} ${nf(nowH.y).replace(/[٬,]/g, "")} هـ</p></div></div>
-  <section class="hero"><p class="sub">${r.now ? 'نحن في شهر رمضان' : 'العدّ التنازلي لرمضان'}</p><h1>${r.now ? `اليوم ${nf(r.day)} من رمضان` : `${nf(r.days)} يومًا`}</h1>${r.now ? '' : `<p class="sub">${new Intl.DateTimeFormat('ar-EG', { dateStyle: 'full' }).format(r.date)} (تقديري)</p>`}</section>
+  const mp = moon(), gfull = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' }).format(new Date());
+  const lat = (n) => nf(n).replace(/[٬,]/g, '');
+  const hoff = C.DB.get('hoff', 0);
+  return `<div class="top"><div><h1>التقويم الهجري</h1></div></div>
+  <div class="chd"><b>${nf(nowH.d)} ${MONTHS[nowH.m - 1]} ${nf(nowH.y).replace(/[٬,]/g, "")} هـ</b><small>${gfull}</small></div>
+  <section class="mooncard" aria-label="القمر الليلة"><svg class="mc-moon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#2b3550"/><path d="${mp.path}" fill="#f1e3b5"/></svg><div class="mc-t"><small>القمر الليلة</small><h2>${mp.name}</h2><p>مضيء ${lat(Math.round(mp.illum * 100))}٪ · العمر ${lat(Math.round(mp.age))} يومًا · يبعد ${lat(Math.round(mp.dist / 100) * 100)} كم</p><p class="mc-n">قيم تقريبية محسوبة فلكيًا لهذه اللحظة، والعمر تقريبي بنحو نصف يوم.</p></div></section>
   <div class="card" style="margin-top:14px"><div class="top" style="margin-bottom:10px"><button class="icon-btn" data-c="${nextMonth(start).toISOString()}" aria-label="الشهر التالي">${icon('back')}</button><div style="text-align:center"><b>${MONTHS[h.m - 1]} ${nf(h.y).replace(/[٬,]/g, "")}</b><br><small class="sub">${g.format(start)} - ${g.format(days[days.length - 1])}</small></div><button class="icon-btn" data-c="${prevMonth(start).toISOString()}" aria-label="الشهر السابق">${icon('fwd')}</button></div>
   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${wd.map((w) => `<small class="sub">${w}</small>`).join('')}${'<span></span>'.repeat(lead)}${days.map((d) => { const hd = hij(d), e = ev(hd.m, hd.d).length; return `<div style="padding:6px 0;border-radius:10px;${d.toDateString() === today ? 'background:var(--primary);color:var(--on-primary)' : e ? 'border:1px solid var(--gold)' : ''}"><b>${nf(hd.d)}</b><br><small style="opacity:.7;font-size:.7rem">${nf(d.getDate())}</small></div>`; }).join('')}</div>
   <p class="sub" style="margin-top:10px">التقويم محسوب (أم القرى) وقد يختلف يومًا عن رؤية الهلال في بلدك. المناسبات المعلَّمة تقديرية حتى تثبت الرؤية.</p></div>
   ${evs.length ? `<h2>مناسبات هذا الشهر</h2><div class="list">${evs.map(([d, e]) => `<div class="item"><span class="grow"><b>${e}</b><br><small>${nf(hij(d).d)} ${MONTHS[h.m - 1]} · ${new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(d)} (تقديري)</small></span></div>`).join('')}</div>` : ''}
+  <section class="card cadj"><div class="row" style="gap:12px"><span class="wi">${icon('gear')}</span><div style="flex:1"><b>تعديل التاريخ الهجري</b><p class="sub" style="margin:2px 0 0">إن اختلف بدء الشهر في بلدك (رؤية الهلال)</p></div><div class="wstep"><button data-adj="1" aria-label="يوم أكثر">+</button><b class="cadjv">${hoff > 0 ? '+' + nf(hoff) : nf(hoff)}</b><button data-adj="-1" aria-label="يوم أقل">−</button></div></div></section>
+  <h2>المناسبات القادمة</h2><p class="sub" style="margin:-6px 4px 10px">اضغط على مناسبة لتعرف موعدها. المواعيد تقديرية حتى تثبت الرؤية.</p><div class="list">${upcoming(8).map((u) => `<a class="item" href="#/calendar/e/${u.i}"><span class="wi">${icon(u.ic)}</span><span class="grow"><b>${u.t}</b><br><small>${nf(u.d)} ${MONTHS[u.m - 1]}</small></span><span class="meta gold">${u.days === 0 ? 'اليوم' : u.days === 1 ? 'غدًا' : 'بعد ' + nf(u.days) + ' يومًا'}</span>${icon('fwd')}</a>`).join('')}</div>
   <h2>تحويل التاريخ</h2><div class="card"><label class="sub" for="g2h">ميلادي إلى هجري</label><input type="text" id="g2h" placeholder="YYYY-MM-DD" inputmode="numeric" dir="ltr"><p id="g2ho" style="margin:8px 0 14px"></p><label class="sub" for="h2g">هجري إلى ميلادي</label><input type="text" id="h2g" placeholder="YYYY-MM-DD (هجري) مثال 1448-06-18" inputmode="numeric" dir="ltr"><p id="h2go" style="margin-top:8px"></p></div>`;
 }
+const EIC = { 1: 'cal', 3: 'star', 7: 'moon', 8: 'moon', 9: 'moon', 10: 'star', 12: 'sun' };
+export function upcoming(n) {
+  const t = noon(new Date()), out = [];
+  for (let i = 0; i < 400 && out.length < n; i++) { const x = addDays(t, i), h = hij(x); EVENTS.forEach((e, k) => { if (e[0] === h.m && e[1] === h.d) out.push({ i: k, t: e[2], m: e[0], d: e[1], days: i, date: x, ic: EIC[e[0]] || 'star' }); }); }
+  return out;
+}
+export function occasion(k) {
+  const { nf, icon } = C, e = EVENTS[+k]; if (!e) return '<div class="card empty">المناسبة غير موجودة.</div>';
+  const u = upcoming(40).find((x) => x.i === +k), g = u ? new Intl.DateTimeFormat('ar-EG', { dateStyle: 'full' }).format(u.date) : '';
+  return `<div class="top"><div><a class="sub" href="#/calendar">${icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} التقويم</a><h1>${e[2]}</h1></div></div>
+  <section class="wh kh0"><span class="wh-ic">${icon(EIC[e[0]] || 'star')}</span><h2>${nf(e[1])} ${MONTHS[e[0] - 1]}</h2>${u ? `<p>${u.days === 0 ? 'اليوم' : u.days === 1 ? 'غدًا' : 'بعد ' + nf(u.days) + ' يومًا'} · ${g} (تقديري)</p>` : ''}</section>
+  <p class="sub" style="margin:12px 4px">الموعد محسوب بتقويم أم القرى ويختلف يومًا عن رؤية الهلال في بلدك. لا نذكر فضلًا أو عملًا مخصوصًا لهذه المناسبة إلا بعد توثيقه من مصدر موثوق، فما لم يثبت لا نضيفه.</p>`;
+}
 export function bindCalendar() {
+  document.querySelectorAll('[data-adj]').forEach((b) => b.onclick = () => { const v = Math.max(-2, Math.min(2, (C.DB.get('hoff', 0) || 0) + (+b.dataset.adj))); C.DB.set('hoff', v); C.route(); });
   document.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { C.DB.set('_cal', b.dataset.c); C.route(); });
   const { nf } = C;
   document.getElementById('g2h').oninput = (e) => { const m = e.target.value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), o = document.getElementById('g2ho'); if (!m) { o.textContent = ''; return; } const d = new Date(+m[1], m[2] - 1, +m[3], 12); if (isNaN(d) || d.getMonth() !== m[2] - 1) { o.textContent = 'تاريخ غير صالح'; return; } const h = hij(d); o.textContent = `${nf(h.d)} ${MONTHS[h.m - 1]} ${nf(h.y).replace(/[٬,]/g, "")} هـ`; };
@@ -53,7 +73,9 @@ export function moon(d = new Date()) {
   const k = Math.cos(2 * Math.PI * ph), rx = Math.abs(k) * 20, waxing = ph < .5, R = 20, cx = 24, cy = 24;
   const sweepOuter = waxing ? 1 : 0, crescent = k > 0; // k>0: less than half lit
   const path = `M${cx} ${cy - R} A${R} ${R} 0 0 ${sweepOuter} ${cx} ${cy + R} A${rx.toFixed(2)} ${R} 0 0 ${(crescent ? sweepOuter ? 0 : 1 : sweepOuter) } ${cx} ${cy - R}Z`;
-  return { age, illum, name, path };
+  const T = (jd - 2451545) / 36525, rad = Math.PI / 180, D = (297.8501921 + 445267.1114034 * T) * rad, M = (357.5291092 + 35999.0502909 * T) * rad, Mp = (134.9633964 + 477198.8675055 * T) * rad;
+  const dist = 385000.56 - 20905.355 * Math.cos(Mp) - 3699.111 * Math.cos(2 * D - Mp) - 2955.968 * Math.cos(2 * D) - 569.925 * Math.cos(2 * Mp) + 48.888 * Math.cos(M) + 246.158 * Math.cos(2 * D - 2 * Mp) - 152.138 * Math.cos(2 * D - M - Mp) - 170.733 * Math.cos(2 * D + Mp) - 204.586 * Math.cos(2 * D - M) - 129.62 * Math.cos(Mp - M) + 108.743 * Math.cos(D) + 104.755 * Math.cos(Mp + M);
+  return { age, illum, name, path, dist };
 }
 
 export function hijriLabel(d) { const h = hij(d); return `${C.nf(h.d)} ${MONTHS[h.m - 1]} ${C.nf(h.y).replace(/[٬,]/g, '')}`; }

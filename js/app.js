@@ -460,6 +460,7 @@ async function route() {
   else if (a === 'duas') html = Extra.duas();
   else if (a === 'notifications') { html = Health.view(); after = Health.bind; }
   else if (a === 'reminders') { html = Extra.reminders(); after = Extra.bindReminders; }
+  else if (a === 'calendar' && b === 'e') { html = Cal.occasion(c); }
   else if (a === 'calendar') { html = Cal.calendar(ctx.state.cal); after = Cal.bindCalendar;  }
   else if (a === 'more') { html = More(); after = bindMore; }
   else if (a === 'favorites') { const f = b ? decodeURIComponent(b) : ''; html = Extra.favorites(f, ctx.state.fq || ''); after = () => Extra.bindFavorites(f); ctx.state.fq = ''; }
