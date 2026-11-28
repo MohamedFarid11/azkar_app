@@ -66,7 +66,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/customize', '/feedback', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
+  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/customize', '/feedback', '/downloads', '/sources', '/tour', '/wird', '/khatma', '/hifz', '/profile', '/account', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">سكينة</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -442,6 +442,7 @@ async function route() {
   }
   else if (a === 'customize') { html = Customize(); after = bindCustomize; }
   else if (a === 'feedback') { html = Info.feedback(b); after = Info.bindFeedback; }
+  else if (a === 'downloads') { try { await Quran.load(); } catch {} html = await Info.downloads(); after = Info.bindDownloads; }
   else if (a === 'sources') html = Info.sources();
   else if (a === 'tour') html = Info.tour();
   else if (a === 'prayer' && b === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }

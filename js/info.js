@@ -1,6 +1,7 @@
 // Help pages: feedback (real in-app send), privacy, sources and rights, app tour.
 import { FIREBASE } from './fbconfig.js';
 import { BUILD } from './version.js';
+import * as Quran from './quran.js';
 let C;
 export function init(ctx) { C = ctx; }
 const back = () => `<a class="sub" href="#/more">${C.icon('back').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} المزيد</a>`;
@@ -85,4 +86,36 @@ const TOUR = [
 ];
 export function tour() {
   return `<div class="top"><div>${back()}<h1>جولة في التطبيق</h1></div></div><section class="card tour">${TOUR.map(([i, t, d], n) => `<div class="trow"><span class="wi">${C.icon(i === 'home' ? 'sun' : i)}</span><div><b>${n + 1}. ${t}</b><p>${d}</p></div></div>`).join('')}</section><a class="btn" href="#/" style="width:100%;min-height:52px;margin-top:12px;display:flex;align-items:center;justify-content:center">ابدأ</a>`;
+}
+
+/* ---------- offline audio downloads ---------- */
+const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+let dlBusy = null;
+export async function downloads() {
+  const r = Quran.recCur(), has = {};
+  try { const c = await caches.open(Quran.AUDIO_CACHE); for (const k of await c.keys()) { const m = k.url.match(/\/data\/([^/]+)\/(\d{3})(\d{3})\.mp3$/); if (m && m[1] === r.folder) has[+m[2]] = (has[+m[2]] || 0) + 1; } } catch {}
+  let est = ''; try { const e = await navigator.storage.estimate(); est = e.usage ? `المساحة التي يستخدمها التطبيق الآن: ${mb(e.usage)} ميغابايت` : ''; } catch {}
+  const rows = []; for (let n = 1; n <= 114; n++) { const t = Quran.slen(n), d = has[n] || 0, bytes = C.DB.get(`dl:${r.folder}:${n}`, 0), full = d >= t;
+    rows.push(`<div class="hrow"><span class="hn">${n}</span><span class="grow"><b class="amiri">سورة ${Quran.surahName(n)}</b><small>${t} آية${full ? ' · محمّلة' + (bytes ? ' · ' + mb(bytes) + ' ميغابايت' : '') : d ? ` · نزل ${d} من ${t}` : ''}</small></span>${full ? `<button class="hst d" data-del="${n}">حذف</button>` : `<button class="hrv" data-dl="${n}">${d ? 'أكمل' : 'نزّل'}</button>`}</div>`); }
+  return `<div class="top"><div>${back()}<h1>التنزيلات</h1></div></div>
+  <section class="card"><p style="margin:0">تلاوة <b>${C.esc(r.name)}</b> (${r.style}). نزّل السور التي تريد سماعها دون إنترنت. التنزيل يخص هذا القارئ، ويمكنك تغيير القارئ من صفحة الاستماع.</p><p class="sub" style="margin:8px 0 0">حجم السورة يظهر بعد التنزيل، والطويلة منها تأخذ عشرات الميغابايت. استخدم شبكة واي فاي إن أمكن. ${est}</p><p class="fbres" id="dlst" role="status" aria-live="polite" hidden></p></section>
+  <section class="card hlist" style="margin-top:12px">${rows.join('')}</section>`;
+}
+export function bindDownloads() {
+  const r = Quran.recCur(), st = document.getElementById('dlst'), say = (t) => { st.hidden = false; st.className = 'fbres ok'; st.textContent = t; };
+  document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { const n = +b.dataset.del; if (!(await C.confirmBox('حذف التنزيل', `سيُحذف صوت سورة ${Quran.surahName(n)} من جهازك. يمكنك تنزيله لاحقًا.`, 'حذف'))) return; const c = await caches.open(Quran.AUDIO_CACHE); for (let v = 1; v <= Quran.slen(n); v++) await c.delete(Quran.ayahUrl(r.folder, n, v)); C.DB.del(`dl:${r.folder}:${n}`); C.route(); });
+  document.querySelectorAll('[data-dl]').forEach((b) => b.onclick = async () => {
+    if (dlBusy) { C.toast('انتظر انتهاء التنزيل الحالي'); return; } if (!navigator.onLine) { C.toast('لا يوجد اتصال بالإنترنت'); return; }
+    const n = +b.dataset.dl, t = Quran.slen(n); dlBusy = n; document.querySelectorAll('[data-dl]').forEach((x) => x.disabled = true);
+    try {
+      const c = await caches.open(Quran.AUDIO_CACHE); let bytes = C.DB.get(`dl:${r.folder}:${n}`, 0), done = 0;
+      for (let v = 1; v <= t; v++) {
+        const u = Quran.ayahUrl(r.folder, n, v); if (await c.match(u)) { done++; continue; }
+        const res = await fetch(u, { mode: 'cors' }); if (!res.ok) throw new Error('http ' + res.status);
+        const blob = await res.blob(); bytes += blob.size; await c.put(u, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } })); done++;
+        if (v % 3 === 0 || v === t) say(`سورة ${Quran.surahName(n)}: ${done} من ${t}`);
+      }
+      C.DB.set(`dl:${r.folder}:${n}`, bytes); dlBusy = null; C.toast('اكتمل التنزيل'); C.route();
+    } catch { dlBusy = null; say('توقف التنزيل قبل اكتماله. ما نزل محفوظ، اضغط "أكمل" لاحقًا.'); st.className = 'fbres bad'; document.querySelectorAll('[data-dl]').forEach((x) => x.disabled = false); }
+  });
 }

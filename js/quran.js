@@ -4,6 +4,15 @@ const pad = (n) => String(n).padStart(3, '0');
 // [name, everyayah folder, style (m = murattal, j = mujawwad), country]
 const RECS = [['مشاري راشد العفاسي','Alafasy_128kbps','m','الكويت'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps','m','السعودية'],['سعود الشريم','Saood_ash-Shuraym_128kbps','m','السعودية'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','m','السعودية'],['سعد الغامدي','Ghamadi_40kbps','m','السعودية'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps','m','مصر'],['عبد الباسط عبد الصمد','Abdul_Basit_Mujawwad_128kbps','j','مصر'],['محمود خليل الحصري','Husary_128kbps','m','مصر'],['محمود خليل الحصري','Husary_128kbps_Mujawwad','j','مصر'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps','m','مصر'],['محمد صديق المنشاوي','Minshawy_Mujawwad_192kbps','j','مصر'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps','j','مصر'],['محمد جبريل','Muhammad_Jibreel_128kbps','m','مصر'],['محمد عبد الكريم','Muhammad_AbdulKareem_128kbps','m','مصر'],['أحمد نعينع','Ahmed_Neana_128kbps','j','مصر'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps','j','مصر'],['علي حجاج السويسي','Ali_Hajjaj_AlSuesy_128kbps','m','مصر'],['ياسر سلامة','Yaser_Salamah_128kbps','m',''],['هاني الرفاعي','Hani_Rifai_192kbps','m','السعودية'],['علي الحذيفي','Hudhaify_128kbps','m','السعودية'],['عبد الله بصفر','Abdullah_Basfar_192kbps','m','السعودية'],['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps','m','السعودية'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps','m','السعودية'],['أحمد بن علي العجمي','ahmed_ibn_ali_al_ajamy_128kbps','m','السعودية'],['صلاح بوخاطر','Salaah_AbdulRahman_Bukhatir_128kbps','m','الإمارات'],['خليفة الطنيجي','khalefa_al_tunaiji_64kbps','m','الإمارات'],['محسن القاسم','Muhsin_Al_Qasim_192kbps','m','السعودية'],['صلاح البدير','Salah_Al_Budair_128kbps','m','السعودية'],['عبد الله مطرود','Abdullah_Matroud_128kbps','m','السعودية'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps','m','السعودية'],['خالد القحطاني','Khaalid_Abdullaah_al-Qahtaanee_192kbps','m','السعودية'],['سهل ياسين','Sahl_Yassin_128kbps','m','السعودية'],['فارس عباد','Fares_Abbad_64kbps','m','السعودية'],['علي جابر','Ali_Jaber_64kbps','m','السعودية'],['أيمن سويد','Ayman_Sowaid_64kbps','m','سوريا'],['محمد أيوب','Muhammad_Ayyoub_128kbps','m','السعودية']];
 const recIdx = () => { const i = C.DB.get('q:rec', 0); return RECS[i] ? i : 0; };
+export const AUDIO_CACHE = 'sakina-audio';
+export const recCur = () => ({ i: recIdx(), name: RECS[recIdx()][0], style: RECS[recIdx()][2] === 'j' ? 'مجوّد' : 'مرتّل', folder: RECS[recIdx()][1] });
+export const ayahUrl = (folder, s, v) => `https://everyayah.com/data/${folder}/${pad(s)}${pad(v)}.mp3`;
+let blobUrl = '';
+async function playAyah(audio, s, v, fail) {
+  const url = audioUrl(s, v); let src = url;
+  try { const c = await caches.open(AUDIO_CACHE), hit = await c.match(url); if (hit) { if (blobUrl) URL.revokeObjectURL(blobUrl); src = blobUrl = URL.createObjectURL(await hit.blob()); } } catch {}
+  audio.src = src; audio.play().catch(fail);
+}
 const audioUrl = (s, v) => `https://everyayah.com/data/${RECS[recIdx()][1]}/${pad(s)}${pad(v)}.mp3`;
 const nz = (s) => s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ۥ|ۦ/g, '');
 export async function load() {
@@ -142,7 +151,7 @@ function play(s, v) {
   cur = { s, v, rep: cur?.rep || false };
   document.querySelectorAll('.ayah').forEach((a) => a.style.background = +a.dataset.v === v ? 'var(--bg)' : '');
   document.getElementById('a' + v)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  audio.src = audioUrl(s, v); audio.play().catch(() => toast('تعذّر تشغيل الصوت. التلاوة تحتاج اتصالًا بالإنترنت.'));
+  playAyah(audio, s, v, () => toast('تعذّر تشغيل الصوت. التلاوة تحتاج اتصالًا بالإنترنت.'));
   bar.hidden = false;
   bar.innerHTML = `<div class="row" style="gap:10px"><button class="icon-btn" id="pp" aria-label="إيقاف مؤقت">❚❚</button><div style="flex:1"><b>آية ${nf(v)}</b> <small class="sub">· مشاري العفاسي</small><input type="range" id="seek" min="0" max="1000" value="0" aria-label="موضع التلاوة" style="width:100%"></div><button class="icon-btn" id="rep" aria-pressed="${cur.rep}" aria-label="تكرار الآية">↻</button><button class="icon-btn" id="stop" aria-label="إغلاق">✕</button></div>`;
   const pp = document.getElementById('pp'), seek = document.getElementById('seek');
@@ -224,7 +233,7 @@ export function bindPage(p) {
   let rep = false; const playBtn = document.getElementById('mplay');
   const run = (k) => { const [s, v] = k.split(':').map(Number); cur = { s, v }; hl(k); choose(k);
     if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
-    audio.src = audioUrl(s, v); audio.play().catch(() => toast('التلاوة تحتاج اتصالًا بالإنترنت'));
+    playAyah(audio, s, v, () => toast('التلاوة تحتاج اتصالًا بالإنترنت'));
     audio.onplay = () => playBtn.textContent = '❚❚'; audio.onpause = () => playBtn.textContent = '▶';
     audio.onerror = () => toast('تعذّر تحميل التلاوة. تحقق من الاتصال.');
     audio.onended = () => { if (rep) return run(k); const i = vs.findIndex(([a, b]) => a === s && b === v); if (i < vs.length - 1) run(vs[i + 1].join(':')); else { playBtn.textContent = '▶'; hl(''); if (p < 604) { location.hash = '#/quran/p/' + (p + 1) + '/play'; } } }; };
