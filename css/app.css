@@ -894,7 +894,6 @@ body.mushaf main{padding:0!important}
 .pchips svg{width:16px;height:16px;flex:none;color:var(--gold)}
 .pchips small{font-size:.72rem;opacity:.85;white-space:nowrap}
 .pchips b{font-size:.82rem;width:100%;white-space:nowrap}
-:root:not([data-theme=dark]) .pchips span{background:rgba(255,255,255,.55)}
 .home-head h1{font-size:1.5rem!important;line-height:1.35}
 .card.moon .hnote{display:none}
 .qcard .qhead{margin-bottom:4px}
@@ -908,3 +907,5 @@ body.mushaf .nav{display:flex!important}
 }
 @media(min-width:900px){body.mushaf .mpage{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 .nav{position:fixed;z-index:30}
+.pchips span{background:rgba(255,255,255,.12)}.pchips{color:#f3eee2}.pchips svg{color:#e2c27c}
+.fam2 .card.now:first-child,.fam2 .card.now:first-child b{color:#f6f1e4}.fam2 .card.now:first-child .meta{color:#d3e6db}
