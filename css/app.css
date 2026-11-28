@@ -827,3 +827,4 @@ input[type=range]{accent-color:var(--primary)}
 .pgc-def i{background:linear-gradient(135deg,#F5F3EA 50%,#0f1f19 50%)}.pgc-cream i{background:#f8f0d8}.pgc-sepia i{background:#eadcc0}.pgc-night i{background:#14171c}
 #dlg b{display:block;margin-top:8px}
 #dlg .row b{margin-top:0}
+.qd{margin-bottom:10px}.qdt{font-family:var(--font-read);font-size:calc(1.35rem*var(--qfs,1.6)/1.6);line-height:2.2;text-align:center;margin:4px 0 10px}

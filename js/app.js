@@ -491,6 +491,7 @@ async function route() {
   else if (a === 'profile') { html = Profile(); after = Account.bindPhotoOnly; }
   else if (a === 'account') { html = Account.enabled ? Account.page() : ''; after = Account.bind; }
   else if (a === 'welcome') { html = Account.enabled ? Account.screen() : ''; after = Account.bind; }
+  else if (a === 'duas' && b === 'quran') { html = Extra.quranDuas(); after = Extra.bindQuranDuas; }
   else if (a === 'duas') html = Extra.duas();
   else if (a === 'notifications') { html = Health.view(); after = Health.bind; }
   else if (a === 'reminders') { html = Extra.reminders(); after = Extra.bindReminders; }

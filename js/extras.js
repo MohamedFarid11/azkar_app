@@ -5,7 +5,7 @@ export function init(ctx) { C = ctx; }
 const GROUPS = [['الصباح والمساء والنوم', ['morning', 'evening', 'sleep', 'wake']], ['الهم والحزن والكرب', ['distress', 'karb']], ['الاستغفار والصلاة على النبي ﷺ', ['istighfar', 'salawat']], ['السفر والطعام والمنزل', ['travel', 'food', 'home-in', 'home-out', 'mosque', 'wudu']], ['الحماية والرقية', ['ruqyah']], ['أدعية متنوعة', ['misc', 'tasbeeh-list']]];
 export function duas() {
   const { esc, nf, icon } = C, cats = Object.fromEntries(C.DATA.categories.map((c) => [c.id, c]));
-  return `<div class="top"><div><h1>الأدعية</h1><p class="sub">من حصن المسلم</p></div></div>` + GROUPS.map(([t, ids]) => `<h2>${t}</h2><div class="list">${ids.map((id) => `<a class="item" href="#/adhkar/${id}">${icon(cats[id].icon)}<span class="grow"><b>${esc(cats[id].title)}</b><br><small>${nf(cats[id].count)} · ${esc(cats[id].description)}</small></span>${icon('fwd')}</a>`).join('')}</div>`).join('');
+  return `<div class="top"><div><h1>الأدعية</h1></div></div><div class="list"><a class="item" href="#/duas/quran">${icon('quran')}<span class="grow"><b>أدعية من القرآن الكريم</b><br><small>نص الآيات مع مواضعها</small></span>${icon('fwd')}</a></div>` + GROUPS.map(([t, ids]) => `<h2>${t}</h2><div class="list">${ids.map((id) => `<a class="item" href="#/adhkar/${id}">${icon(cats[id].icon)}<span class="grow"><b>${esc(cats[id].title)}</b><br><small>${nf(cats[id].count)} · ${esc(cats[id].description)}</small></span>${icon('fwd')}</a>`).join('')}</div>`).join('');
 }
 /* collections + notes */
 export const cols = () => C.DB.get('cols', {});
@@ -76,4 +76,16 @@ export function schedule() {
       schedule();
     }, ms));
   });
+}
+
+export function quranDuas() {
+  return `<div class="top"><div><a class="sub" href="#/duas">الأدعية</a><h1>أدعية من القرآن</h1><p class="sub">نص الآيات من المصحف داخل التطبيق</p></div></div><div id="qd" class="list"><p class="sub">جارٍ التحميل…</p></div><p class="sub" style="margin:10px 4px">المصدر: قائمة مراجعة المواضع في <a href="#/sources">المصادر</a></p>`;
+}
+export async function bindQuranDuas() {
+  const { esc, nf, toast } = C, box = document.getElementById('qd');
+  try {
+    const L = await (await fetch('data/duas-quran.json')).json();
+    box.innerHTML = L.map((d, i) => `<div class="card qd"><p class="qdt" dir="rtl">${esc(d.t)}</p><div class="row" style="justify-content:space-between"><a class="pill" href="#/quran/s/${d.s}/${d.a}">${esc(d.n)} · ${nf(d.a)}${d.b > d.a ? '-' + nf(d.b) : ''}</a><button class="btn ghost sm" data-i="${i}">نسخ</button></div></div>`).join('');
+    box.onclick = async (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const d = L[+b.dataset.i]; try { await navigator.clipboard.writeText(`${d.t}\n[${d.n}: ${d.a}${d.b > d.a ? '-' + d.b : ''}]\nمن تطبيق سكينة`); toast('تم النسخ'); } catch { toast('تعذّر النسخ'); } };
+  } catch { box.innerHTML = '<p class="sub">تعذّر التحميل.</p>'; }
 }
