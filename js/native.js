@@ -1,7 +1,9 @@
 // Native Android notifications (Capacitor Local Notifications). Active only inside the APK.
 // In the browser/PWA this file does nothing and the page-timer path is used instead.
 const cap = window.Capacitor;
-const LN = cap?.isNativePlatform?.() ? cap.Plugins?.LocalNotifications : null;
+const plug = (name) => { try { return cap?.Plugins?.[name] || cap?.registerPlugin?.(name); } catch { return null; } };
+const LN = cap?.isNativePlatform?.() ? plug('LocalNotifications') : null;
+const HP = cap?.isNativePlatform?.() ? plug('AzkariHealth') : null;
 export const on = !!LN;
 const CH = { prayer: 'azkari_prayer', rem: 'azkari_rem' };
 const SND = ['adhan1', 'adhan2', 'adhan3'];
@@ -38,6 +40,21 @@ export async function pendingCount() { try { return (await LN.getPending()).noti
 
 // Save real prayer times where the Android home-screen widget can read them.
 export async function saveWidget(data) {
-  const P = cap?.Plugins?.Preferences; if (!on || !P) return;
+  const P = plug('Preferences'); if (!on || !P) return;
   try { if (data) await P.set({ key: 'widget', value: JSON.stringify(data) }); else await P.remove({ key: 'widget' }); } catch (e) { console.warn('widget data', e); }
+}
+
+// ---- notification health + test ----
+export const health = async () => { if (!HP) return null; try { return await HP.status(); } catch (e) { console.warn('health', e); return null; } };
+export const openSetting = async (what, id) => { try { await HP[what](id ? { id } : {}); } catch (e) { console.warn('open setting', e); } };
+export async function pending() { try { return (await LN.getPending()).notifications || []; } catch { return []; } }
+export async function requestPerm() { try { const r = await LN.requestPermissions(); return r.display === 'granted'; } catch { return false; } }
+export async function enabled() { try { return (await LN.areEnabled()).value; } catch { return false; } }
+// Schedule one test notification after `sec` seconds on the same channel the real prayer alarms use.
+export async function test(sec, sound, title, body) {
+  if (!on) return false;
+  try {
+    await LN.schedule({ notifications: [{ id: 900 + (sec > 5 ? 1 : 0), title, body, channelId: chFor('prayer', { sound }), smallIcon: 'ic_stat', iconColor: '#123D32', extra: { link: '/notifications' }, schedule: { at: new Date(Date.now() + sec * 1000), allowWhileIdle: true } }] });
+    return true;
+  } catch (e) { console.warn('test notif', e); return false; }
 }

@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [apk-test]
+    branches: [apk-test, main]
 permissions:
   contents: write
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - name: Android config (permissions, icons)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/><application#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do set -- $d; python3 -c "from PIL import Image;Image.open('icons/icon-512.png').convert('RGBA').resize(($2,$2)).save('$R/mipmap-$1/ic_launcher.png')"; cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png; rm -f $R/mipmap-$1/ic_launcher_foreground.png; done
@@ -33,6 +33,18 @@ jobs:
           P=android/app/src/main/java/app/azkari/android; test -d $P
           cp android-extra/java/*.java $P/
           cp -r android-extra/res/* android/app/src/main/res/
+          cat > $P/MainActivity.java <<'JAVA'
+          package app.azkari.android;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AzkariHealth.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
           M=android/app/src/main/AndroidManifest.xml
           RC='<receiver android:name=".AzkariWidgetSmall" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="app.azkari.android.WIDGET_REFRESH"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/azkari_widget_small_info"/></receiver><receiver android:name=".AzkariWidgetMedium" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/azkari_widget_medium_info"/></receiver>'
           sed -i "s#</application>#$RC</application>#" $M

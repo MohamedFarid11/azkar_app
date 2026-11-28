@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import * as Quran from './quran.js';
 import * as Prayer from './prayer.js';
 import * as Cal from './calendar.js';
+import * as Health from './health.js';
 import * as Extra from './extras.js';
 const $ = (s, r = document) => r.querySelector(s);
 const nf = (n) => Number(n).toLocaleString('ar-EG');
@@ -52,7 +53,7 @@ function applyPrefs() {
 }
 
 const ctx = { shiftH: (d) => Cal.shiftH(d), today: () => today(), DB, icon, nf, esc, toast, confirmBox, today, route: () => route(), markActive, applyPrefs, norm: (s) => norm(s || ''), get DATA() { return DATA; }, state: {} };
-[Quran, Prayer, Cal, Extra].forEach((m) => m.init(ctx));
+[Quran, Prayer, Cal, Extra, Health].forEach((m) => m.init(ctx));
 ctx.widget = () => { try { Native.saveWidget(Prayer.widgetData((d) => Cal.hijriLabel(d))); } catch {} };
 function leaveAll() { Quran.leave(); Prayer.leave(); try { speechSynthesis.cancel(); } catch {} }
 /* ---------- nav ---------- */
@@ -60,7 +61,7 @@ const NAV = [['/quran', 'القرآن الكريم', 'quran'], ['/prayer', 'ال
 const nIcon = (k, on) => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${NAVIC[k][on ? 'f' : 'r']}</svg>`;
 function renderNav(path) {
   const base = '/' + (path.split('/')[1] || '');
-  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/more'];
+  const moreSet = ['/tasbeeh', '/favorites', '/stats', '/settings', '/about', '/privacy', '/terms', '/duas', '/calendar', '/reminders', '/notifications', '/more'];
   $('#nav').innerHTML = `<div class="brand">أذكاري</div>` + NAV.map(([h, l, i]) => {
     const cur = h === '/' ? path === '/' : h === '/more' ? moreSet.includes(base) : h === '/prayer' ? (base === '/prayer' || base === '/qibla') : base === h;
     return `<a href="#${h}" class="${h === '/' ? 'home-btn' : ''}" ${cur ? 'aria-current="page"' : ''}>${nIcon(i, cur || h === '/')}<span>${l}</span></a>`;
@@ -308,6 +309,7 @@ function Settings() {
   <div class="set"><span>هدف التسبيح اليومي</span>${seg('goal:tsb', [[0, 'بدون'], [100, '١٠٠'], [300, '٣٠٠'], [1000, '١٠٠٠']], DB.get('goal:tsb', 0))}</div>
   <div class="set" style="flex-wrap:wrap"><span>التاريخ الهجري</span>${seg('hoff', [[-1, 'يوم أقل'], [0, 'أم القرى'], [1, 'يوم أكثر']], DB.get('hoff', 0))}<p class="sub" style="flex-basis:100%;margin:6px 0 0">التقويم محسوب (أم القرى). إن أعلنت دار الإفتاء المصرية بداية شهر بالرؤية تختلف عنه يومًا، عدّله من هنا.</p></div>
   <div class="set"><span>المنطقة الزمنية للجهاز</span><b dir="ltr">${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || '')}</b></div>${(() => { const z = Intl.DateTimeFormat().resolvedOptions().timeZone, cf = DB.get('p:cfg', {}); return cf.lat > 22 && cf.lat < 31.7 && cf.lon > 25 && cf.lon < 36 && z !== 'Africa/Cairo' ? '<p class="sub" style="color:var(--warn,#b45309)">تنبيه: موقعك في مصر لكن منطقة جهازك ليست توقيت القاهرة، فقد تظهر المواقيت والتاريخ بفارق. فعّل الوقت التلقائي في إعدادات الجهاز.</p>' : ''; })()}
+  <div class="set"><span>صحة الإشعارات والتجربة</span><a class="btn sm" href="#/notifications">فتح</a></div>
   <div class="set"><span>الاهتزاز</span>${seg('haptic', [[true, 'تشغيل'], [false, 'إيقاف']], DB.get('haptic', true))}</div>
   <div class="set"><span>الصوت</span>${seg('sound', [[true, 'تشغيل'], [false, 'إيقاف']], DB.get('sound', false))}</div></div>
   <h2>بياناتك</h2><div class="card"><p class="sub" style="margin-bottom:12px">كل بياناتك محفوظة على جهازك فقط. لا حسابات ولا تتبّع. موضع القراءة والإعدادات والمفضلة والتقدّم لا تُصفَّر من تلقاء نفسها، ما عدا عدّادات الأذكار فتبدأ من جديد كل يوم وسجلّها يبقى في الإحصاءات. ${DB.persisted ? 'حماية التخزين من حذف المتصفح: مفعّلة.' : 'حماية التخزين من حذف المتصفح: لم يمنحها المتصفح، فاحتفظ بنسخة احتياطية.'}</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" id="exp">تصدير نسخة احتياطية</button><button class="btn ghost sm" id="imp">استعادة نسخة</button><button class="btn ghost sm" id="clr" style="color:#b3402f">مسح كل البيانات</button></div><input type="file" id="file" accept="application/json" hidden></div>
@@ -353,6 +355,7 @@ async function route() {
   else if (a === 'prayer') { html = Prayer.prayer(); after = Prayer.bindPrayer; }
   else if (a === 'qibla') { html = Prayer.qibla(); after = Prayer.bindQibla; }
   else if (a === 'duas') html = Extra.duas();
+  else if (a === 'notifications') { html = Health.view(); after = Health.bind; }
   else if (a === 'reminders') { html = Extra.reminders(); after = Extra.bindReminders; }
   else if (a === 'calendar') { html = Cal.calendar(ctx.state.cal); after = Cal.bindCalendar;  }
   else if (a === 'more') html = More();
@@ -382,7 +385,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
   await DB.init(); applyPrefs();
   try { DATA = await (await fetch('data/adhkar.json')).json(); } catch { view.innerHTML = '<div class="card empty">تعذّر تحميل الأذكار. تحقق من الاتصال وأعد المحاولة.</div>'; return; }
   route(); Extra.schedule(); Prayer.schedule();
-  { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && chk()); }
+  { let ld = today(); const chk = () => { const t = today(); if (t !== ld) { ld = t; route(); Prayer.schedule(); Extra.schedule(); } }; setInterval(chk, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { chk(); Prayer.schedule(); } }); }
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;
     const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
