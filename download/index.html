@@ -53,6 +53,28 @@ ol li b{display:block}ol li span{color:var(--muted);font-size:.92rem}
 .sb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px;border-radius:14px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font:600 .95rem Plex,system-ui;text-decoration:none;cursor:pointer}
 .sb svg{width:18px;height:18px}
 .qrw{background:#fff;border-radius:14px;padding:8px}.qrw img{border:0}
+.mfoot2{text-align:center;margin:30px 0 8px;color:var(--muted)}
+.mfoot2 .orn{display:flex;align-items:center;gap:12px;color:var(--gold);margin-bottom:14px}.mfoot2 .orn i{flex:1;height:1px;background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.mf-app{color:var(--text);font-size:1.05rem;margin:0}.mf-app b{color:var(--brand)}
+.mf-sub{font-size:.9rem;margin:6px 0 14px}
+a.dev{display:flex;align-items:center;gap:12px;width:fit-content;margin:0 auto;padding:6px 8px 6px 18px;border-radius:999px;border:1.5px solid var(--gold);background:var(--surface);color:var(--text);text-decoration:none;font-size:.95rem}
+a.dev b{color:var(--brand)}
+a.dev:active{transform:scale(.97)}
+.dev-av{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:var(--brand);color:var(--bg);font:700 1.2rem/1 Georgia,serif}
+.mf-contact{margin:12px 0 0;font-size:.95rem}.mf-contact a{color:var(--brand);text-decoration:none}
+@keyframes sk-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes sk-glow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 0 rgba(184,145,59,0)}50%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 26px 4px rgba(184,145,59,.35)}}
+@media (prefers-reduced-motion:no-preference){
+.sk .logo{animation:sk-in .7s ease both,sk-float 5s ease-in-out .8s infinite,sk-glow 5s ease-in-out .8s infinite}
+.sk h1,.sk .tag,.sk .feat,.sk .dl,.sk .meta{animation:sk-in .6s ease both}
+.sk h1{animation-delay:.1s}.sk .tag{animation-delay:.18s}.sk .feat{animation-delay:.26s}.sk .dl{animation-delay:.34s}.sk .meta{animation-delay:.42s}
+.sk .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.sk .rv.in{opacity:1;transform:none}
+.dl,.sb,a.dev{transition:transform .15s ease,box-shadow .15s ease}
+.dl:active,.sb:active{transform:scale(.97)}
+.feat li{transition:transform .2s ease}.feat li:active{transform:scale(.95)}
+}
 .promise{margin-top:20px;text-align:center;color:var(--muted);font-size:.9rem}
 .links{display:flex;justify-content:center;gap:18px;margin-top:18px;font-size:.92rem}
 .promise a{color:var(--brand)}
@@ -119,15 +141,21 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 <p class="promise">للتواصل أو الإبلاغ عن مشكلة: <a href="mailto:sakina.app.support@gmail.com" dir="ltr">sakina.app.support@gmail.com</a></p>
 <details><summary>للتحقق من الملف</summary><div class="sha" id="sha"></div></details>
 <footer>سكينة للأندرويد</footer>
+<footer class="mfoot2 rv"><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 3.3 4-.6.6 4 3.3 2.4-2.3 3.3.6 4-4-.1L12 22l-2.6-3.7-4 .1.6-4L3.7 11.3 7 8.9l.6-4 4 .6z"/></svg><i></i></div>
+<p class="mf-app"><b>سكينة</b> · الإصدار <span dir="ltr" id="fv">28.2</span></p>
+<p class="mf-sub">مجاني بالكامل، صدقة جارية. لا تنسونا من صالح دعائكم</p>
+<a class="dev" href="https://www.facebook.com/share/1BJRSXU8S2/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر على فيسبوك"><span class="dev-t">من تطوير <b dir="ltr">Eng Mohamed Farid</b></span><span class="dev-av" aria-hidden="true">M</span></a>
+<p class="mf-contact"><a dir="ltr" href="tel:+201023226761">01023226761</a> · <a href="https://wa.me/201023226761" target="_blank" rel="noopener noreferrer">واتساب</a></p></footer>
 </main>
 <script>
+(function(){var r=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;r.classList.add('sk');var els=[].slice.call(document.querySelectorAll('main .card,main .note,main .share,main .promise,main .links,main details:not(.share),main .mfoot2,main footer'));els.forEach(function(e){e.classList.add('rv')});var io=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},4000)})();
 document.getElementById('cp').onclick=async()=>{const u='https://sakinamuslim.github.io/download/',m=document.getElementById('cpm');try{await navigator.clipboard.writeText(u);m.textContent='تم نسخ الرابط'}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');m.textContent='تم نسخ الرابط'}catch(_){m.textContent=u}t.remove()}};
 fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{
   const mb=(v.size/1048576).toLocaleString('ar-EG',{maximumFractionDigits:1});
   const d=v.date?new Date(v.date).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'';
   const parts=['الإصدار '+(v.version||v.build),mb+' م.ب'];if(d)parts.push(d);document.getElementById('meta').innerHTML=parts.map(t=>'<span class="mi">'+t+'</span>').join('');
   if(v.sha256)document.getElementById('sha').textContent='SHA-256: '+v.sha256;
-  document.getElementById('dl').href='sakina.apk?v='+v.build;
+  document.getElementById('dl').href='sakina.apk?v='+v.build;var fv=document.getElementById('fv');if(fv&&v.version)fv.textContent=v.version;
 }).catch(()=>{});
 </script>
 </body>
