@@ -26,10 +26,11 @@ main{width:100%;max-width:460px}
 .hero{text-align:center}
 .logo{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 h1{font-size:2.1rem;margin:14px 0 0;color:var(--brand);line-height:1.3}
-.tag{margin:4px 0 0;color:var(--muted)}
+.tag{margin:4px 0 18px;color:var(--muted)}
 .feat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px;padding:0;list-style:none}
 .feat li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.88rem}
 .dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 6px;padding:17px;border-radius:18px;background:var(--btn);color:var(--btnt);font:600 1.15rem Plex,system-ui;text-decoration:none;box-shadow:0 8px 22px rgba(18,61,50,.28)}
+button.dl{font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 .dl.web{background:transparent;color:var(--brand);border:2px solid var(--brand);box-shadow:none;margin-top:10px}
 .dl:active{transform:scale(.99)}.dl svg{width:24px;height:24px}
 .meta{text-align:center;color:var(--muted);font-size:.85rem;margin:6px 0 0}
@@ -91,7 +92,6 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 <img class="logo" src="../icons/icon-512.png" width="96" height="96" alt="شعار سكينة">
 <h1>سكينة</h1>
 <p class="tag">رفيقك اليومي لذكر الله</p>
-<ul class="feat"><li>أذكار الصباح والمساء</li><li>المصحف الشريف</li><li>مواقيت الصلاة</li><li>المسبحة</li></ul>
 </section>
 
 <a class="dl" id="dl" href="sakina.apk" download="sakina.apk">
@@ -100,6 +100,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 </a>
 <p class="meta" id="meta">ملف APK للأندرويد</p>
 <a class="dl web" href="../">افتح سكينة على الويب</a>
+<button class="dl web" id="sharebtn" type="button">شارك التطبيق</button>
 <p class="meta">يعمل على أي موبايل أو كمبيوتر من غير تحميل</p>
 
 <section class="card">
@@ -149,6 +150,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 </main>
 <script>
 (function(){var r=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;r.classList.add('sk');var els=[].slice.call(document.querySelectorAll('main .card,main .note,main .share,main .promise,main .links,main details:not(.share),main .mfoot2,main footer'));els.forEach(function(e){e.classList.add('rv')});var io=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},4000)})();
+document.getElementById('sharebtn').onclick=function(){var d=document.getElementById('share');d.open=true;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.classList.add('in');setTimeout(function(){d.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})},60);if(navigator.share){navigator.share({title:'سكينة، رفيقك اليومي لذكر الله',url:'https://sakinamuslim.github.io/download/'}).catch(function(){})}};
 document.getElementById('cp').onclick=async()=>{const u='https://sakinamuslim.github.io/download/',m=document.getElementById('cpm');try{await navigator.clipboard.writeText(u);m.textContent='تم نسخ الرابط'}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');m.textContent='تم نسخ الرابط'}catch(_){m.textContent=u}t.remove()}};
 fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{
   const mb=(v.size/1048576).toLocaleString('ar-EG',{maximumFractionDigits:1});
