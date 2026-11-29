@@ -160,7 +160,7 @@ document.getElementById('cp').onclick=async()=>{const u='https://sakinamuslim.gi
 fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{
   const mb=(v.size/1048576).toLocaleString('ar-EG',{maximumFractionDigits:1});
   const d=v.date?new Date(v.date).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'';
-  const parts=['الإصدار '+(v.version||v.build),mb+' م.ب'];if(d)parts.push(d);document.getElementById('meta').innerHTML=parts.map(t=>'<span class="mi">'+t+'</span>').join('');
+  const parts=['الإصدار '+(v.version||v.build),mb+' م.ب'];document.getElementById('meta').innerHTML=parts.map(t=>'<span class="mi">'+t+'</span>').join('');
   if(v.sha256)document.getElementById('sha').textContent='SHA-256: '+v.sha256;
   document.getElementById('dl').href='sakina.apk?v='+v.build;var fv=document.getElementById('fv');if(fv&&v.version)fv.textContent=v.version;
 }).catch(()=>{});
