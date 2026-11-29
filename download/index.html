@@ -41,6 +41,18 @@ ol li:before{content:counter(s,arabic-indic);position:absolute;right:0;top:8px;w
 ol li b{display:block}ol li span{color:var(--muted);font-size:.92rem}
 .note{margin-top:20px;border:1px solid var(--gold);border-radius:16px;padding:12px 16px;font-size:.92rem;background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .note b{color:var(--gold)}
+.share{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 18px}
+.share summary{font:600 1.1rem Plex,system-ui;color:var(--brand);padding:12px 0;list-style:none}
+.share summary::-webkit-details-marker{display:none}
+.share summary:after{content:'+';float:left;font-size:1.4rem;line-height:1}
+.share[open] summary:after{content:'\2212'}
+.sh{padding:6px 0 18px;border-top:1px solid var(--line)}
+.sh h3{font-size:.98rem;margin:12px 0 8px}
+.sh img,.sh video{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0b1310}
+.sh video{max-height:70vh;object-fit:contain}
+.sb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px;border-radius:14px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font:600 .95rem Plex,system-ui;text-decoration:none;cursor:pointer}
+.sb svg{width:18px;height:18px}
+.qrw{background:#fff;border-radius:14px;padding:8px}.qrw img{border:0}
 .promise{margin-top:20px;text-align:center;color:var(--muted);font-size:.9rem}
 .links{display:flex;justify-content:center;gap:18px;margin-top:18px;font-size:.92rem}
 .promise a{color:var(--brand)}
@@ -93,6 +105,14 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 </ol>
 </section>
 
+<details class="share" id="share"><summary>شارك التطبيق</summary>
+<div class="sh"><button class="sb" id="cp" type="button" style="margin-top:6px">نسخ الرابط</button><p class="meta" id="cpm" role="status" style="min-height:1.4em"></p></div>
+<div class="sh"><h3>رمز QR</h3><div class="qrw"><img src="share/sakina-qr.png" alt="رمز QR لصفحة سكينة" width="900" height="900" loading="lazy"></div><a class="sb" href="share/sakina-qr.png" download="sakina-qr.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تحميل رمز QR</a></div>
+<div class="sh"><h3>بوستر واتساب</h3><img src="share/sakina-poster-whatsapp.jpg" alt="بوستر واتساب" width="1080" height="1080" loading="lazy"><a class="sb" href="share/sakina-poster-whatsapp.jpg" download="sakina-poster-whatsapp.jpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تحميل البوستر</a></div>
+<div class="sh"><h3>بوستر فيسبوك</h3><img src="share/sakina-poster-facebook.jpg" alt="بوستر فيسبوك" width="1080" height="1350" loading="lazy"><a class="sb" href="share/sakina-poster-facebook.jpg" download="sakina-poster-facebook.jpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تحميل البوستر</a></div>
+<div class="sh"><h3>فيديو التعريف</h3><video controls playsinline preload="none" poster="share/video-poster.jpg" width="1080" height="1920"><source src="share/sakina-features.mp4" type="video/mp4"></video><a class="sb" href="share/sakina-features.mp4" download="sakina-features.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تحميل الفيديو (١٣ م.ب)</a></div>
+</details>
+
 <div class="note"><b>تنبيه:</b> قد يعرض أندرويد تحذيرًا من «تطبيق غير معروف»، لأن سكينة لا تُوزَّع من متجر Google Play. هذا طبيعي لأي تطبيق يُحمَّل من خارج المتجر.</div>
 
 <p class="promise">بدون إعلانات ولا تتبّع. بياناتك تبقى على جهازك. لا يُرسَل شيء إلا ملاحظة ترسلها بنفسك (تُحفظ في Firebase وتصلنا نسخة بالبريد عبر Web3Forms)، أو مزامنة حساب اختياري تنشئه بنفسك.</p>
@@ -102,6 +122,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--muted);font-size:.85re
 <footer>سكينة للأندرويد</footer>
 </main>
 <script>
+document.getElementById('cp').onclick=async()=>{const u='https://sakinamuslim.github.io/download/',m=document.getElementById('cpm');try{await navigator.clipboard.writeText(u);m.textContent='تم نسخ الرابط'}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');m.textContent='تم نسخ الرابط'}catch(_){m.textContent=u}t.remove()}};
 fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{
   const mb=(v.size/1048576).toLocaleString('ar-EG',{maximumFractionDigits:1});
   const d=v.date?new Date(v.date).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'';
